@@ -1,0 +1,9 @@
+name = "novrix-order-mailer"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+FROM_EMAIL = "Novrix Labs <notices@novrixlabs.shop>"
+OWNER_EMAIL = "novrixlabs@gmail.com"
+ALLOWED_ORIGINS = "https://novrixlabs.shop,https://www.novrixlabs.shop,https://novrixlabs.github.io,https://novrix-site-preview.novrixlabs.workers.dev"
+# Secret (never commit): wrangler secret put RESEND_API_KEY

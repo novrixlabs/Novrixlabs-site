@@ -17,7 +17,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Novrix Labs","url":"https://novrixlabs.shop/","logo":"https://novrixlabs.shop/logo.png","description":"Lab-tested research peptides, select batches third-party verified, with live availability. Sold strictly for laboratory research use only.","email":"support@novrixlabs.shop","sameAs":["https://discord.gg/XP9dz3jse"],"areaServed":"US"}</script>
 <meta name="twitter:image" content="https://novrixlabs.shop/og.png">
 <meta name="theme-color" content="#06060a">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://novrixlabs.shop; connect-src 'self' https://formsubmit.co; form-action https://formsubmit.co mailto:; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://novrixlabs.shop; connect-src 'self' https://formsubmit.co https://novrix-order-mailer.novrixlabs.workers.dev; form-action https://formsubmit.co mailto:; base-uri 'self'; object-src 'none'">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="https://novrixlabs.shop/logo.png">
 <link rel="apple-touch-icon" href="https://novrixlabs.shop/logo.png">
@@ -1910,9 +1910,25 @@ const US_NAMES = /\b(alabama|alaska|arizona|arkansas|california|colorado|connect
 const FOREIGN = /^(canada|mexico|méxico|united kingdom|uk|u\.k\.|great britain|england|scotland|wales|northern ireland|ireland|australia|new zealand|germany|deutschland|france|spain|españa|italy|italia|netherlands|holland|belgium|sweden|norway|denmark|finland|iceland|poland|portugal|switzerland|austria|czech republic|czechia|slovakia|hungary|romania|bulgaria|greece|turkey|türkiye|croatia|serbia|slovenia|lithuania|latvia|estonia|luxembourg|russia|ukraine|israel|united arab emirates|uae|dubai|saudi arabia|qatar|kuwait|bahrain|oman|egypt|morocco|south africa|nigeria|kenya|ghana|india|pakistan|bangladesh|china|hong kong|taiwan|japan|south korea|korea|singapore|malaysia|indonesia|thailand|vietnam|philippines|brazil|brasil|argentina|chile|colombia|peru|ecuador|bolivia|uruguay|paraguay|venezuela|costa rica|panama|guatemala|honduras|el salvador|nicaragua|belize|dominican republic|jamaica|bahamas|barbados|trinidad and tobago|trinidad|cayman islands|bermuda|aruba|curacao|curaçao|haiti|cuba|ontario|quebec|québec|british columbia|alberta|manitoba|saskatchewan|nova scotia|new brunswick|newfoundland)\.?$/i;
 function foreignAddr(a) { a = String(a || ""); if (/\b[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\s?\d[ABCEGHJ-NPRSTV-Z]\d\b/i.test(a)) return true; const segs = a.split(/[\n,]+/).map((x) => x.trim()).filter(Boolean); const last = segs[segs.length - 1] || ""; return FOREIGN.test(last) || FOREIGN.test(last.replace(/[\d\s-]+$/, "").trim()); }
 function usAddr(a) { a = String(a || ""); if (a.length < 10 || foreignAddr(a)) return false; for (const m of a.matchAll(/\b([A-Za-z]{2})\.?,?\s+(\d{5})(-\d{4})?\b/g)) if (US_ST.has(m[1].toUpperCase())) return true; return US_NAMES.test(a); }
+const ORDER_MAILER_URL = "https://novrix-order-mailer.novrixlabs.workers.dev/order-notice";
 async function sendDirect(subject, text, email) {
   for (let k = 0; k < 2; k++) { const ok = await sendOnce(subject, text, email, k ? 25000 : 15000); if (ok === true) return true; if (ok === false) break; }
   return false;
+}
+async function sendOrderNotice(payload, subject, text, email) {
+  if (ORDER_MAILER_URL) {
+    for (let k = 0; k < 2; k++) {
+      try {
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), k ? 10000 : 8000);
+        const r = await fetch(ORDER_MAILER_URL, {method: "POST", headers: {"Content-Type": "application/json", "Accept": "application/json"}, body: JSON.stringify(payload), signal: ctl.signal});
+        clearTimeout(t);
+        if (r.ok) { const j = await r.json().catch(() => ({})); if (j && (j.ok === true || j.success === true)) return { ok: true, via: "resend" }; }
+        if (r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429) break;
+      } catch (e) { if (e && e.name === "AbortError") break; }
+    }
+  }
+  const ok = await sendDirect(subject, text, email);
+  return { ok, via: ok ? "formsubmit" : "none" };
 }
 async function sendOnce(subject, text, email, ms) {
   try {
@@ -2727,11 +2743,19 @@ draw(); tray();
     if (selfRef(fv("name"), em)) { REFCODE = ""; try { localStorage.removeItem("novrix-ref"); } catch (e) {} tray(); if (window.__coRefresh) window.__coRefresh(); err.textContent = "That referral code is yours. Codes are for friends, so we removed it. Check your total, then place your order."; return; }
     if (famRef(fv("name"))) { REFCODE = ""; try { localStorage.removeItem("novrix-ref"); } catch (e) {} tray(); if (window.__coRefresh) window.__coRefresh(); err.textContent = "Referral codes can\u2019t be used by someone with the same last name as the code\u2019s owner, so we removed it. Check your total, then place your order."; return; }
     try { if (document.getElementById("cf-save")?.checked) localStorage.setItem("novrix-cust", JSON.stringify(Object.fromEntries(F.map((k) => [k, fv(k)])))); else localStorage.removeItem("novrix-cust"); localStorage.setItem("novrix-last", PCODE); localStorage.setItem("novrix-lastorder", JSON.stringify({at: new Date().toISOString().slice(0, 10), code: PCODE, items: [...picks.keys()].map((k) => [k, qty(k)])})); } catch (e) {}
-    const body = fullOrder(), G = total();
+    const body = fullOrder(), G = total(), f = pm === "crypto" ? (PAY.cryptoFee || 0) : ((PAY[pm] || {}).fee || 0), due = Math.round(G.grand * (100 + f)) / 100;
     try { navigator.clipboard.writeText(body).catch(() => {}); } catch (e) {}
     const subj = "New Novrix order – " + fv("name") + " – " + money(G.grand) + " – " + PCODE;
+    const orderPayload = {
+      kind: "order_notice", subject: subj, text: body, payCode: PCODE, vip: !!VIPON, kitLine: FGK.line() || "",
+      lang: (document.documentElement.lang || "en").toLowerCase().startsWith("es") ? "es" : "en",
+      customer: { name: fv("name"), phone: fv("phone"), email: em, delivery: ful.v === "pickup" ? "Local pickup" : ful.v === "std" ? "Standard (3–5 days)" : "2-Day Air", deliveryMode: ful.v, pickup: ful.v === "pickup" ? puTxt() : "", address: ful.v === "pickup" ? "" : fv("addr").replace(/\n+/g, ", "), notes: fv("notes") || "", standingOrderDays: fv("repeat") || "", foundUs: (document.getElementById("cf-found") || {}).value || "", ruoConfirmed: true },
+      payment: { method: pm ? (methods.find((m) => m[0] === pm) || [, ""])[1] : "-", methodKey: pm || "", feePct: f, feeAmount: Math.round((due - G.grand) * 100) / 100, amountDue: due, cryptoTx: pm === "crypto" && TXV ? TXV : "" },
+      items: [...picks.keys()].map((k) => ({ name: k, qty: qty(k), unitPrice: PRICE[k] || 0, lineTotal: Math.round(qty(k) * (PRICE[k] || 0) * 100) / 100 })),
+      totals: { subtotal: G.sub, regularTotal: G.reg, vipSavings: G.vip || 0, dealSavings: G.deal || 0, promoName: G.pct ? G.pname : "", promoPct: G.pct || 0, promoDiscount: G.disc || 0, referralCode: (G.ref || G.refZ) ? REFCODE : "", referralDiscount: G.ref || 0, standingOrderPct: G.so ? SO_PCT : 0, standingOrderCode: G.so ? SOCODE : "", standingOrderDiscount: G.so || 0, shipping: G.ship || 0, firstOrderFreeShip: !!G.first, credsCode: G.credsCode || "", credsDiscount: G.creds || 0, orderTotal: G.grand }
+    };
     sb.disabled = true; const st0 = sb.textContent; sb.textContent = "Placing your order\u2026";
-    const ok = await sendDirect(subj, body, em); sb.disabled = false; sb.textContent = st0;
+    const { ok } = await sendOrderNotice(orderPayload, subj, body, em); sb.disabled = false; sb.textContent = st0;
     if (!ok) mailtoOpen(subj, body);
     const dn = document.getElementById("co-done"), li = dn.querySelectorAll("ol li"), hb = dn.querySelector(":scope > b");
     dn.classList.toggle("is-ok", !!ok);
