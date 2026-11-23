@@ -1133,7 +1133,7 @@ html.is-vip b.dealp{color:#ff9a5c}
 .nxh{position:sticky;top:0;z-index:40;height:var(--nx-hdr);background:rgba(7,7,11,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--nx-l1)}
 .nxh-in{max-width:1120px;height:100%;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:8px}
 .nxh-brand{display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:44px}
-.nxh-brand img{width:28px;height:33px;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 70%,transparent 100%)}
+.nxh-brand img{width:26px;height:34px;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 70%,transparent 100%)}
 .nxh-wm{font-family:Michroma,Arial,sans-serif;font-size:.9rem;letter-spacing:.2em;color:#e9e8f3;white-space:nowrap}
 .nxh-wm small{font-size:.5rem;letter-spacing:.3em;margin-left:6px;color:#b9a6ff}
 .nxh-tabs{display:none}.nxh-sp{flex:1}
@@ -1169,7 +1169,7 @@ html.is-vip b.dealp{color:#ff9a5c}
 <div id="nxbg" aria-hidden="true"></div>
 <header class="nxh" id="nxh">
   <div class="nxh-in">
-    <a class="nxh-brand" href="#top" aria-label="Novrix Labs home"><img src="assets/emblem.webp" alt="" width="28" height="33"><span class="nxh-wm" data-noes>NOVRIX<small>LABS</small></span></a>
+    <a class="nxh-brand" href="#top" aria-label="Novrix Labs home"><img src="assets/n-chrome.webp" alt="" width="26" height="34"><span class="nxh-wm" data-noes>NOVRIX<small>LABS</small></span></a>
     <nav class="nxh-tabs" aria-label="Main">
       <a class="nxt" href="#top" data-nxv="shop">Shop</a>
       <a class="nxt fg-tab" href="#forge" data-nxv="forge" aria-label="THE FORGE"><span class="fg-tab-full">THE FORGE</span><span class="fg-tab-short">Forge</span></a>
@@ -1204,9 +1204,10 @@ html.is-vip b.dealp{color:#ff9a5c}
     <div class="nx-ctas"><a class="nxbtn nxbtn-p" href="#shop">Shop compounds</a><a class="nxbtn nxbtn-g" href="#lab-reports">View lab reports</a></div>
   </div>
   <div class="nx-reactor" id="nx-reactor" aria-hidden="true">
-    <span class="nx-ring nx-r1"></span><span class="nx-ring nx-r2"></span><span class="nx-core"></span>
     <div class="nx-r3d">
-      <img class="nx-emblem" src="assets/emblem.webp" alt="" width="137" height="160" fetchpriority="high">
+      <img class="nx-n-glow" src="assets/n-chrome.webp" alt="" width="320" height="420">
+      <img class="nx-emblem" src="assets/n-chrome.webp" alt="" width="320" height="420" fetchpriority="high">
+      <span class="nx-n-sweep"><i></i></span>
     </div>
     <span class="nx-float nx-f1" id="nx-f1"></span><span class="nx-float nx-f2" id="nx-f2"></span>
   </div>
@@ -6760,6 +6761,116 @@ html.is-vip .nxpr:has(b.vipp),html.is-vip .dose .pr:has(b.vipp),html.is-vip .nxc
   };
   bnRew();
   new MutationObserver(bnRew).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+})();
+</script>
+<style id="visual-polish">
+/* visual-polish: restrained, bold. One neon accent per screen; the chrome N carries the hero. CSS-first; motion is transform/opacity only and off under prefers-reduced-motion. */
+:root{--vp-neon:#a35cff;--vp-neon2:#ff5ad0;--vp-blue:#2f8cff;--vp-chrome:linear-gradient(180deg,#ffffff 0%,#e9e8f2 38%,#a9a8ba 62%,#f4f3fa 100%);--vp-helix:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14' viewBox='0 0 60 14'%3E%3Cpath d='M0 7C7.5 0 22.5 0 30 7S52.5 14 60 7' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Cpath d='M0 7C7.5 14 22.5 14 30 7S52.5 0 60 7' fill='none' stroke='%23000' stroke-opacity='.55' stroke-width='1.7'/%3E%3Cpath d='M15 3.2v7.6M45 3.2v7.6' stroke='%23000' stroke-opacity='.45' stroke-width='1.1'/%3E%3C/svg%3E")}
+
+/* ---------- 1. Hero: the glowing chrome N (no ring, no disc) ---------- */
+.nx-reactor .nx-ring,.nx-reactor .nx-core{display:none!important}
+.nx-reactor{perspective:900px}
+.nx-reactor .nx-r3d{width:62%;aspect-ratio:320/420;transform:none;animation:vpNFloat 9s ease-in-out infinite;will-change:transform}
+.nx-reactor .nx-r3d .nx-emblem{position:relative;z-index:2;width:100%;height:auto;mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none;filter:drop-shadow(0 0 1px rgba(214,190,255,.9)) drop-shadow(0 0 10px rgba(163,92,255,.55));animation:vpNIn 1.1s cubic-bezier(.2,.8,.2,1) both}
+.nx-reactor .nx-n-glow{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain;filter:brightness(0) drop-shadow(0 0 14px #a35cff) drop-shadow(0 0 34px rgba(123,63,228,.85));opacity:.85;pointer-events:none;animation:vpNGlowIn 1.4s ease-out both,vpNBreathe 4.8s ease-in-out 1.4s infinite;will-change:opacity}
+.nx-reactor .nx-n-sweep{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none;-webkit-mask:url("assets/n-chrome.webp") center/100% 100% no-repeat;mask:url("assets/n-chrome.webp") center/100% 100% no-repeat;mix-blend-mode:screen}
+.nx-reactor .nx-n-sweep i{position:absolute;top:-10%;bottom:-10%;left:0;width:55%;background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,0) 32%,#fff 49%,rgba(220,200,255,.7) 55%,transparent 70%);transform:translateX(-130%) skewX(-12deg);animation:vpSweep 7s cubic-bezier(.45,.05,.25,1) .9s infinite}
+@keyframes vpNIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes vpNGlowIn{from{opacity:0}to{opacity:.85}}
+@keyframes vpNBreathe{0%,100%{opacity:.85}50%{opacity:.45}}
+@keyframes vpNFloat{0%,100%{transform:translateY(0) rotateY(-7deg) rotateX(3deg)}50%{transform:translateY(-10px) rotateY(7deg) rotateX(-2deg)}}
+@keyframes vpSweep{0%{transform:translateX(-130%) skewX(-12deg)}22%,100%{transform:translateX(260%) skewX(-12deg)}}
+/* headline: chrome letters, one neon word */
+.nxhero .nx-h1m{background:var(--vp-chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nxhero .nx-h1m em{background:linear-gradient(90deg,#c08bff 0%,#9b4dff 45%,#5d7dff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* hero underline becomes the DNA strand */
+.nxhero .nx-uline{width:120px;height:14px;border-radius:0;box-shadow:none;background:linear-gradient(90deg,var(--vp-neon2),var(--vp-neon) 45%,var(--vp-blue));-webkit-mask:var(--vp-helix) 0 50%/60px 14px repeat-x;mask:var(--vp-helix) 0 50%/60px 14px repeat-x;animation:vpHelix 6s linear infinite}
+@keyframes vpHelix{to{-webkit-mask-position:60px 50%;mask-position:60px 50%}}
+/* quieter secondary chips: keep the dots, drop the competing tints */
+.nxhero .nx-cut{background:rgba(255,255,255,.035)!important;border-color:rgba(214,220,235,.14)!important;color:#dcdae8!important}
+.nxpur{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012))!important;border-color:rgba(214,220,235,.12)!important}
+.nxpur small,.nxpur small.nxpur-n{color:#a9a7bb!important}
+/* header mark: transparent chrome N with a soft edge glow */
+.nxh-brand img{filter:drop-shadow(0 0 6px rgba(163,92,255,.55))}
+.nxh::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(163,92,255,.45) 30%,rgba(47,140,255,.35) 70%,transparent);opacity:.6}
+
+/* ---------- 2. DNA helix section dividers (the carried motif) ---------- */
+.sh h2::after{width:120px!important;height:14px!important;border-radius:0!important;background:linear-gradient(90deg,var(--vp-neon2),var(--vp-neon) 45%,var(--vp-blue))!important;-webkit-mask:var(--vp-helix) 0 50%/60px 14px repeat-x;mask:var(--vp-helix) 0 50%/60px 14px repeat-x;opacity:.9}
+.sh h2::after{transition:clip-path .9s cubic-bezier(.2,.8,.2,1),opacity .6s ease!important;clip-path:inset(0 0 0 0)}
+html.fxu .sh:not(.drawn) h2::after{transform:none!important;clip-path:inset(0 100% 0 0);opacity:.2}
+.nxgrp-h{position:relative;padding-bottom:12px;margin-bottom:16px}
+.nxgrp-h::after{content:"";position:absolute;left:2px;right:0;bottom:0;height:8px;background:linear-gradient(90deg,var(--g1,#9b4dff),var(--g2,#2f8cff) 30%,transparent 75%);opacity:.38;-webkit-mask:var(--vp-helix) 0 50%/34px 8px repeat-x;mask:var(--vp-helix) 0 50%/34px 8px repeat-x;pointer-events:none}
+
+/* ---------- 3. Product cards: neon edge that follows the cursor ---------- */
+html.vp-fine article.nxc{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .28s ease}
+html.vp-fine article.nxc::before{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;padding:1.5px;pointer-events:none;background:radial-gradient(320px 240px at var(--vpx,50%) var(--vpy,0%),#ffffff 0%,#c79bff 14%,var(--vp-neon) 30%,rgba(47,140,255,.55) 52%,rgba(255,255,255,.08) 80%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .28s ease}
+html.vp-fine article.nxc:hover{transform:translateY(-5px);border-color:transparent;box-shadow:0 22px 48px -18px rgba(110,60,255,.55),0 0 0 1px rgba(163,92,255,.08)}
+html.vp-fine article.nxc:hover::before{opacity:1}
+html.vp-fine article.nxc .nxc-plate::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(180px 140px at var(--vpx,50%) var(--vpy,40%),rgba(163,92,255,.32),transparent 70%);opacity:0;transition:opacity .3s ease}
+html.vp-fine article.nxc:hover .nxc-plate::before{opacity:1}
+article.nxc:active{transform:translateY(-1px) scale(.995)}
+
+/* ---------- 4. Buttons: chrome edge, press feel ---------- */
+.nxbtn,.cta,.tbtn,.nxc-go,.co-sub{transition:transform .14s ease,filter .2s ease,box-shadow .2s ease,border-color .2s ease}
+.nxbtn-p,.nxc-go:not([disabled]),.co-sub{box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.25),0 10px 26px -10px rgba(123,63,228,.75)}
+.nxbtn:active,.cta:active,.tbtn:active,.nxc-go:active,.co-sub:active{transform:translateY(1px) scale(.985)}
+.nxbtn-g:hover{background:rgba(163,92,255,.08)}
+/* one consistent focus ring wherever a control lacks its own */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid #c9b3ff;outline-offset:2px}
+
+/* ---------- 5. Product sheet: fact card + calmer frame ---------- */
+.nxsheet{border-top:1px solid rgba(214,190,255,.18)}
+.vp-fact{margin:16px 0 4px;border:1px solid rgba(214,220,235,.12);border-radius:14px;background:rgba(255,255,255,.02);overflow:hidden}
+.vp-fact summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 16px;font:700 .86rem/1.2 Inter,system-ui,sans-serif;color:#e6e4f2}
+.vp-fact summary::-webkit-details-marker{display:none}
+.vp-fact summary::after{content:"";width:8px;height:8px;border-right:2px solid #c9b3ff;border-bottom:2px solid #c9b3ff;transform:rotate(45deg) translateY(-2px);transition:transform .2s ease}
+.vp-fact[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+.vp-fact summary small{display:block;font-weight:500;font-size:.74rem;color:#a9a7bb;margin-top:2px}
+.vp-fact img{display:block;width:100%;max-width:420px;height:auto;aspect-ratio:4/5;margin:0 auto 16px;border-radius:10px;background:#0b0b12}
+.vp-fact[open] img{animation:vpFade .35s ease both}
+@keyframes vpFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- 6. Cart and checkout: clearer steps ---------- */
+.co-bar li.on button span{box-shadow:0 0 0 3px rgba(163,92,255,.22),0 0 14px rgba(163,92,255,.45)!important}
+.co-bar li.on button{color:#fff!important}
+#nx-pill{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 12px 30px -10px rgba(123,63,228,.8)}
+
+/* ---------- reduced motion: a static glowing N, nothing moves ---------- */
+@media (prefers-reduced-motion:reduce){
+  .nx-reactor .nx-r3d,.nx-reactor .nx-r3d .nx-emblem,.nx-reactor .nx-n-glow,.nx-reactor .nx-n-sweep i,.nxhero .nx-uline,.vp-fact[open] img{animation:none!important}
+  .nx-reactor .nx-r3d{transform:none!important}
+  .nx-reactor .nx-n-glow{opacity:.8}
+  .nx-reactor .nx-n-sweep{display:none}
+  article.nxc,article.nxc:hover,article.nxc:active,.nxbtn:active,.cta:active,.tbtn:active,.nxc-go:active,.co-sub:active{transform:none!important}
+}
+</style>
+<script id="visual-polish-js">
+(() => {
+  /* card glow follows the pointer (real mouse only; touch never gets it; rAF-throttled, no layout reads beyond one rect) */
+  {
+    let raf = 0, ev = null;
+    document.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; if (!document.documentElement.classList.contains("vp-fine")) document.documentElement.classList.add("vp-fine"); ev = e; if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const c = ev.target && ev.target.closest && ev.target.closest("article.nxc"); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty("--vpx", ((ev.clientX - r.left) / r.width * 100).toFixed(1) + "%"); c.style.setProperty("--vpy", ((ev.clientY - r.top) / r.height * 100).toFixed(1) + "%"); }); }, {passive: true});
+  }
+  /* fact cards in the product sheet (10 products; lazy, only fetched when opened) */
+  const FACTS = {"bpc-157": "BPC-157", "ghk-cu": "GHK-Cu", "klow": "KLOW", "mots-c": "MOTS-c", "nad-plus-buffered": "NAD+", "neurosync": "Neurosync", "semax": "Semax", "tb-500": "TB-500", "tri-heal-blend": "Tri-Heal", "wolverine-blend": "Wolverine"};
+  const body = document.getElementById("nx-sh-b"); if (!body) return;
+  const es = () => (document.documentElement.lang || "").toLowerCase().startsWith("es");
+  const add = () => {
+    let slug = ""; try { slug = decodeURIComponent((location.hash || "").slice(1)); } catch (e) {}
+    const name = FACTS[slug], have = body.querySelector(".vp-fact");
+    if (have && have.dataset.slug === slug) return;
+    if (have) have.remove();
+    if (!name) return;
+    const d = document.createElement("details"); d.className = "vp-fact"; d.dataset.slug = slug; d.setAttribute("data-noes", "");
+    const s = document.createElement("summary"); const t = document.createElement("span");
+    t.textContent = es() ? "Ficha de investigación" : "Research fact card";
+    const sm = document.createElement("small"); sm.textContent = es() ? "Qué es, secuencia y etapa de investigación" : "What it is, sequence and research stage"; t.append(sm);
+    s.append(t); d.append(s);
+    d.addEventListener("toggle", () => { if (!d.open || d.querySelector("img")) return; const im = new Image(640, 800); im.loading = "lazy"; im.decoding = "async"; im.alt = (es() ? "Ficha de investigación de " : "Research fact card for ") + name; im.src = "assets/facts/" + slug + ".webp"; d.append(im); });
+    body.append(d);
+  };
+  new MutationObserver(() => { if (!body.querySelector(".vp-fact")) add(); }).observe(body, {childList: true});
+  addEventListener("hashchange", add);
 })();
 </script>
 </body></html>
