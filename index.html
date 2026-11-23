@@ -6703,6 +6703,16 @@ html.is-vip .nxpr:has(b.vipp),html.is-vip .dose .pr:has(b.vipp),html.is-vip .nxc
 @keyframes fgkp{0%{box-shadow:0 0 0 0 rgba(155,77,255,.7)}100%{box-shadow:0 0 0 12px rgba(155,77,255,0)}}
 #tray-order.fgk-off{opacity:.5}
 @media (prefers-reduced-motion:reduce){.fgk-lock.fgk-ping{animation:none}}
+
+/* layout-fixes (Nov 23): at 900px+ the live-board stats column is never narrower than its labels (the empty 3rd column gives way first), and the longer Spanish trust rail + weekly pick share the row without overflowing. */
+@media (min-width:900px){
+  .nxboard-g{grid-template-columns:minmax(max-content,1.1fr) auto minmax(0,.9fr)!important}
+  .nxstats{grid-template-columns:repeat(3,minmax(max-content,1fr))!important}
+  html[lang="es"] .nxrail .nxtrust{flex:1 1 0!important;min-width:0!important}
+  html[lang="es"] .nxrail .nxtrust .nxtr{flex:1 1 auto!important;min-width:0!important}
+  html[lang="es"] .nxrail .nxtrust .nxtr:has(#nx-rv-b){flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:none!important}
+  html[lang="es"] .nxrail #potw.potw{flex:0 0 auto!important;min-width:max-content}
+}
 </style>
 <script>
 (() => {
