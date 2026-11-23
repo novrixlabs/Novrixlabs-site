@@ -1189,6 +1189,7 @@ html.is-vip b.dealp{color:#ff9a5c}
     <button class="nxib" id="nx-search" type="button" aria-label="Search products"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button>
     <span class="nxh-lng" id="nxh-lng"></span>
     <button class="nxib" id="nx-cart" type="button" aria-label="Open cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.2 11.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L21 8H6.1"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg><span class="nxbadge" id="nx-cart-n" hidden>0</span></button>
+    <button class="nxib nxh-burger" id="nx-menu" type="button" aria-label="Menu" aria-controls="nxm" aria-expanded="false" data-noes><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
   </div>
 </header>
 <div class="wrap" id="top">
@@ -6050,23 +6051,64 @@ const priceOf = (it, d) => { const k = keyOf(it, d), P = N.PRICE[k], NP = N.NPRI
 const priceEl = (it, d, cls) => { const p = priceOf(it, d), s = mk("span", cls || "nxpr"); if (p.was && p.was > p.now) s.append(mk("s", null, N.moneyUI(p.was)), " ", mk("b", p.tag, N.moneyUI(p.now))); else s.append(mk("b", null, p.now != null ? N.moneyUI(p.now) : "–")); return s; };
 /* vial art: cap colour from the CAPS line */
 const DEFS = (() => { const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("width", "0"); sv.setAttribute("height", "0"); sv.setAttribute("aria-hidden", "true"); sv.style.position = "absolute";
-  sv.innerHTML = '<defs><linearGradient id="nxg" x1="0" x2="1"><stop offset="0" stop-color="#cfd3e6" stop-opacity=".22"/><stop offset=".18" stop-color="#fff" stop-opacity=".5"/><stop offset=".4" stop-color="#9aa0c0" stop-opacity=".1"/><stop offset=".85" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#8d90a0" stop-opacity=".35"/></linearGradient><linearGradient id="nxr" x1="0" x2="1"><stop offset="0" stop-color="#8d90a0"/><stop offset=".45" stop-color="#f4f5f8"/><stop offset="1" stop-color="#6f7282"/></linearGradient><linearGradient id="nxl" x1="0" x2="1"><stop offset="0" stop-color="#9b4dff"/><stop offset=".55" stop-color="#5d5dff"/><stop offset="1" stop-color="#2f8cff"/></linearGradient></defs>';
+  /* shared defs for every vial: glass, crimp, holographic label, rule, sheen, label clip */
+  sv.innerHTML = '<defs><linearGradient id="nxg" x1="0" x2="1"><stop offset="0" stop-color="#cfd3e6" stop-opacity=".28"/><stop offset=".14" stop-color="#fff" stop-opacity=".55"/><stop offset=".3" stop-color="#9aa0c0" stop-opacity=".06"/><stop offset=".86" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#8d90a0" stop-opacity=".4"/></linearGradient><linearGradient id="nxr" x1="0" x2="1"><stop offset="0" stop-color="#7d808e"/><stop offset=".3" stop-color="#e9ebf1"/><stop offset=".48" stop-color="#fbfcff"/><stop offset=".75" stop-color="#a3a6b4"/><stop offset="1" stop-color="#5d606c"/></linearGradient><linearGradient id="nxl" x1="0" x2="1"><stop offset="0" stop-color="#2f8cff"/><stop offset=".5" stop-color="#9b4dff"/><stop offset="1" stop-color="#ff4fb4"/></linearGradient><linearGradient id="nxholo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a2fd6"/><stop offset=".28" stop-color="#0b1050"/><stop offset=".5" stop-color="#3b1a9e"/><stop offset=".72" stop-color="#7a2be0"/><stop offset="1" stop-color="#14207a"/></linearGradient><linearGradient id="nxcyl" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".1" stop-color="#000" stop-opacity=".06"/><stop offset=".28" stop-color="#fff" stop-opacity=".16"/><stop offset=".36" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity=".02"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient><linearGradient id="nxsheen" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#7ad7ff" stop-opacity=".0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset=".56" stop-color="#ff7ad9" stop-opacity=".25"/><stop offset=".64" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="nxpow" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9d6e2"/></radialGradient><clipPath id="nxlab"><rect x="12" y="66" width="76" height="80"/></clipPath><clipPath id="nxbody"><path d="M30 46h40v4c10 3 18 7 18 16v88a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8V66c0-9 8-13 18-16z"/></clipPath></defs>';
   document.body.prepend(sv); return sv.firstChild; })();
 const capId = (c) => { const id = "nxcap" + c.replace(/[^0-9a-f]/gi, ""); if (!document.getElementById(id)) { const g = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient"); g.id = id; g.setAttribute("x1", "0"); g.setAttribute("x2", "1");
   g.innerHTML = `<stop offset="0" stop-color="${c}" stop-opacity=".75"/><stop offset=".35" stop-color="${c}"/><stop offset=".55" stop-color="#fff" stop-opacity=".55"/><stop offset=".7" stop-color="${c}"/><stop offset="1" stop-color="#000" stop-opacity=".6"/>`; DEFS.append(g); } return id; };
+/* Vial mockup: clear 3 ml glass vial, silver crimp + flip-top (cap colour from the CAPS line), and the Novrix holographic label:
+   iridescent blue/purple shards, dark angled centre panel with the product name and strength as live text, a blue-to-pink rule,
+   RESEARCH USE ONLY, and NOVRIX / LABS running vertically on the right edge. One template for every product, drawn from DATA. */
+const vialLines = (name) => {
+  const n = String(name).replace(/\s+blend$/i, "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim().toUpperCase();
+  if (n.length <= 12 || !n.includes(" ")) return [n];
+  const w = n.split(" "); let best = [n], diff = Infinity;
+  for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(" "), b = w.slice(i).join(" "), df = Math.abs(a.length - b.length); if (df < diff) { diff = df; best = [a, b]; } }
+  return best;
+};
 function vial(rec, d) {
-  const cap = (d && d.cap) || (rec.doses.find((x) => x.s === "in") || rec.doses[0]).cap, c = /^#[0-9a-f]{3,8}$/i.test((N.CAPS[cap] || [])[0] || "") ? N.CAPS[cap][0] : "#7b3fe4", ci = capId(c);
-  const nm0 = rec.it.name.replace(/\s+blend$/i, ""), nm = nm0.length > 11 ? nm0.split(/[ (]/)[0] : nm0;
-  const nameSize = nm.length > 8 ? 9 : 11, fit = 42;
-  return `<svg class="nxvial" viewBox="0 0 80 150" aria-hidden="true"><rect x="18" y="6" width="44" height="20" rx="4" fill="url(#${ci})"/><rect x="21" y="26" width="38" height="9" fill="url(#nxr)"/><path d="M24 35h32v6c6 2 10 5 10 11v84a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8V52c0-6 4-9 10-11z" fill="#0d0d16" fill-opacity=".55" stroke="rgba(255,255,255,.35)"/><path d="M16 118h48v18a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6z" fill="#f2efe9" fill-opacity=".92"/><rect x="14" y="66" width="52" height="44" fill="#0b0b12"/><rect x="14" y="66" width="52" height="2" fill="url(#nxl)"/><rect x="14" y="108" width="52" height="2" fill="url(#nxl)"/><text class="nxv-nm" x="40" y="85" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="${nameSize}" fill="#fff">${esc(nm.toUpperCase())}</text><text class="nxv-br" x="40" y="96" text-anchor="middle" font-family="Michroma,Arial" font-size="4.15" fill="#b9a6ff" textLength="${fit}" lengthAdjust="spacing">NOVRIX LABS</text><text class="nxv-ru" x="40" y="104" text-anchor="middle" font-family="Arial" font-size="3.45" fill="#8d8ca0" textLength="${fit}" lengthAdjust="spacing">RESEARCH USE ONLY</text><path d="M14 52c0-6 4-9 10-11h32c6 2 10 5 10 11v84a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z" fill="url(#nxg)"/></svg>`;
+  const dd = d || rec.doses.find((x) => x.s === "in") || rec.doses[0];
+  const cap = (dd && dd.cap) || (rec.doses.find((x) => x.s === "in") || rec.doses[0]).cap, c = /^#[0-9a-f]{3,8}$/i.test((N.CAPS[cap] || [])[0] || "") ? N.CAPS[cap][0] : "#7b3fe4", ci = capId(c);
+  const L = vialLines(rec.it.name), two = L.length > 1, st = dd ? dz(dd) : "";
+  const nmY = two ? [93, 103] : [101], nmS = two ? 9 : (L[0].length > 8 ? 11 : 13.5);
+  const nmT = L.map((t, k) => `<text class="nxv-nm" x="42" y="${nmY[k]}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="${nmS}" fill="#fff" data-noes="">${esc(t)}</text>`).join("");
+  return `<svg class="nxvial" viewBox="0 0 100 172" aria-hidden="true" data-noes="">`
+    + `<ellipse class="nxv-floor" cx="50" cy="166" rx="40" ry="4.5" fill="#000" fill-opacity=".55"/>`
+    /* glass body */
+    + `<path d="M30 46h40v4c10 3 18 7 18 16v88a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8V66c0-9 8-13 18-16z" fill="#c9cde0" fill-opacity=".04" stroke="rgba(255,255,255,.45)" stroke-width=".8"/>`
+    + `<g clip-path="url(#nxbody)"><path d="M12 146h76v20H12z" fill="url(#nxpow)" fill-opacity=".95"/><ellipse cx="50" cy="146.5" rx="38" ry="2.2" fill="#fff"/></g>`
+    /* holographic label */
+    + `<g class="nxv-lab" clip-path="url(#nxlab)"><rect x="12" y="66" width="76" height="80" fill="url(#nxholo)"/>`
+    + `<path d="M12 66h34L12 100z" fill="#2f6bff" fill-opacity=".9"/><path d="M12 66h16L12 82z" fill="#7ad7ff" fill-opacity=".55"/><path d="M12 116l44-26-30 56H12z" fill="#1f45ff" fill-opacity=".85"/><path d="M12 146l18-34 10 34z" fill="#45b8ff" fill-opacity=".6"/><path d="M54 66h34v34z" fill="#b04bff" fill-opacity=".75"/><path d="M70 66h18v14z" fill="#ff7ad9" fill-opacity=".45"/><path d="M88 104v42H52z" fill="#8a3bff" fill-opacity=".8"/><path d="M60 146l26-30v30z" fill="#d36bff" fill-opacity=".45"/>`
+    + `<path d="M12 128L70 72M12 140L84 80M28 146L88 96M64 66L12 114M12 104L44 66" stroke="#bfefff" stroke-opacity=".75" stroke-width=".7"/><path d="M14 90L58 66M48 146L88 118M66 146L88 128" stroke="#ff9ae9" stroke-opacity=".6" stroke-width=".6"/><path d="M12 122L50 66" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/>`
+    /* dark angled centre panel */
+    + `<path d="M19 77L66 71L74 79L74 133L66 140L16 138L14 84z" fill="#06060a" fill-opacity=".92"/><path d="M19 77L66 71L74 79" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".5"/>`
+    + nmT
+    + `<text class="nxv-st" x="43" y="${two ? 116 : 115}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="9" fill="#fff" data-noes="">${esc(st)}</text>`
+    + `<rect x="26" y="${two ? 120 : 119.5}" width="34" height="1.3" rx=".6" fill="url(#nxl)"/>`
+    + `<text x="43" y="${two ? 127 : 126.5}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="3.3" fill="#e4e6f2" textLength="34" lengthAdjust="spacing" data-noes="">RESEARCH USE ONLY</text>`
+    /* NOVRIX / LABS on the right edge */
+    + `<text x="0" y="0" transform="translate(83 106) rotate(-90)" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="8.4" fill="#fff" textLength="40" lengthAdjust="spacingAndGlyphs" data-noes="">NOVRIX</text>`
+    + `<text x="0" y="0" transform="translate(86.6 106) rotate(-90)" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="3" fill="#fff" fill-opacity=".9" textLength="16" lengthAdjust="spacing" data-noes="">LABS</text>`
+    + `<rect class="nxv-sheen" x="-60" y="66" width="80" height="80" fill="url(#nxsheen)"/><rect x="12" y="66" width="76" height="80" fill="url(#nxcyl)"/></g>`
+    /* neck, crimp, flip-top */
+    + `<rect x="30" y="38" width="40" height="10" fill="#c9cde0" fill-opacity=".1" stroke="rgba(255,255,255,.35)" stroke-width=".6"/>`
+    + `<path d="M24 18h52v17a3 3 0 0 1-3 3H27a3 3 0 0 1-3-3z" fill="url(#nxr)"/><path d="M24 33h52" stroke="#000" stroke-opacity=".18"/>`
+    + `<path d="M22 8c0-3 2-5 5-5h46c3 0 5 2 5 5v8c0 2-1 3-3 3H25c-2 0-3-1-3-3z" fill="url(#${ci})"/><ellipse cx="50" cy="5" rx="22" ry="1.3" fill="#fff" fill-opacity=".25"/>`
+    /* glass highlights over everything */
+    + `<path d="M12 66c0-9 8-13 18-16h40c10 3 18 7 18 16v88a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z" fill="url(#nxg)" fill-opacity=".3"/><rect x="16" y="64" width="2.6" height="92" rx="1.3" fill="#fff" fill-opacity=".38"/>`
+    + `</svg>`;
 }
 function fitVial(root) {
-  const maxW = 42, nodes = root && root.matches && root.matches("svg.nxvial") ? [root] : [...((root && root.querySelectorAll) ? root.querySelectorAll("svg.nxvial") : [])];
-  for (const svg of nodes) {
-    const t = svg.querySelector(".nxv-nm"); if (!t) continue;
-    try { t.removeAttribute("textLength"); t.removeAttribute("lengthAdjust"); if (t.getBBox().width > maxW) { t.setAttribute("textLength", String(maxW)); t.setAttribute("lengthAdjust", "spacingAndGlyphs"); } } catch (e) {}
+  const nodes = root && root.matches && root.matches("svg.nxvial") ? [root] : [...((root && root.querySelectorAll) ? root.querySelectorAll("svg.nxvial") : [])];
+  for (const svg of nodes) for (const [sel, maxW] of [[".nxv-nm", 54], [".nxv-st", 50]]) for (const t of svg.querySelectorAll(sel)) {
+    try { /* shrink the type first (keeps the label's wide bold look), squeeze only as a last resort */
+      t.removeAttribute("textLength"); t.removeAttribute("lengthAdjust"); const f0 = +(t.dataset.fs || (t.dataset.fs = t.getAttribute("font-size"))); t.setAttribute("font-size", String(f0));
+      const w = t.getBBox().width; if (w > maxW) { const f = Math.max(f0 * .62, f0 * maxW / w); t.setAttribute("font-size", f.toFixed(2)); if (t.getBBox().width > maxW) { t.setAttribute("textLength", String(maxW)); t.setAttribute("lengthAdjust", "spacingAndGlyphs"); } } } catch (e) {}
   }
 }
+/* the card's vial shows the strength picked in its size menu */
+document.addEventListener("change", (e) => { const sel = e.target; if (!sel || !sel.matches || !sel.matches("article.nxc .nxc-sel")) return; const a = sel.closest("article.nxc"), rec = BY.get(a.dataset.slug), d = rec && rec.doses[+sel.value], t = a.querySelector(".nxc-plate .nxv-st"); if (t && d) { t.textContent = dz(d); fitVial(t.closest("svg")); } });
 document.fonts && document.fonts.ready && document.fonts.ready.then(() => fitVial(document)).catch(() => {});const bestPur = (rec) => { const v = rec.doses.flatMap((d) => N.coaList(d).map((c) => parseFloat(c.purity))).filter((x) => x > 0); return v.length ? Math.max(...v) : 0; };
 let tt; const toast = (m) => { const t = $("#nx-toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); };
 
@@ -6885,6 +6927,23 @@ article.nxc:active{transform:translateY(-1px) scale(.995)}
   article.nxc,article.nxc:hover,article.nxc:active,.nxbtn:active,.cta:active,.tbtn:active,.nxc-go:active,.co-sub:active{transform:none!important}
 }
 </style>
+<style id="nx-clean-menu">
+/* clean-menu: one big vial mockup per card (the Novrix holographic label), quiet plate, same card controls */
+.nxcards{gap:12px}
+article.nxc .nxc-plate{height:204px;background:radial-gradient(70% 38% at 50% 92%,rgba(123,63,228,.34),transparent 72%),radial-gradient(55% 55% at 50% 42%,rgba(47,107,255,.09),transparent 72%),linear-gradient(180deg,#16161f,#0a0a10)!important;border-bottom:1px solid rgba(214,220,235,.08)}
+article.nxc .nxc-plate::after{display:none}
+.nxc-plate .nxvial{height:178px;position:relative;z-index:1;filter:drop-shadow(0 14px 16px rgba(0,0,0,.5));transition:transform .35s cubic-bezier(.2,.9,.25,1)}
+.nxc:hover .nxvial{transform:translateY(-5px)}
+.nxv-sheen{transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.nxc:hover .nxv-sheen,.nxc:focus-within .nxv-sheen,.nxsh-top .nxv-sheen{transform:translateX(160px)}
+.nxsh-top .nxv-sheen{animation:nxvsheen 5.5s ease-in-out infinite}
+@keyframes nxvsheen{0%,55%{transform:translateX(0)}85%,100%{transform:translateX(160px)}}
+.nxc-plate .nxpill,.nxc-plate .nxcoa{z-index:2}
+.nxrep-v .nxvial{height:46px}
+.nxsh-top .nxc-plate{height:206px}.nxsh-top .nxvial{height:184px}
+@media (min-width:900px){article.nxc .nxc-plate{height:268px}.nxc-plate .nxvial{height:236px}.nxsh-top .nxc-plate{height:240px}.nxsh-top .nxvial{height:214px}}
+@media (prefers-reduced-motion:reduce){.nxv-sheen,.nxc-plate .nxvial{transition:none!important;animation:none!important}}
+</style>
 <script id="visual-polish-js">
 (() => {
   /* card glow follows the pointer (real mouse only; touch never gets it; rAF-throttled, no layout reads beyond one rect) */
@@ -6912,6 +6971,95 @@ article.nxc:active{transform:translateY(-1px) scale(.995)}
   };
   new MutationObserver(() => { if (!body.querySelector(".vp-fact")) add(); }).observe(body, {childList: true});
   addEventListener("hashchange", add);
+})();
+</script>
+<style id="nx-clean-nav">
+/* clean-menu nav: round outlined icon buttons; phone gets a burger + drawer, language moves into the drawer */
+.nxh .nxib{border-radius:50%;border:1px solid rgba(214,220,235,.14);width:40px;height:40px;transition:border-color .2s ease,background .2s ease}
+.nxh .nxib:hover{border-color:rgba(185,166,255,.6);background:rgba(155,77,255,.08)}
+.nxh-in{gap:10px}
+.nxh-burger{display:none!important}
+@media (max-width:899.98px){.nxh-burger{display:grid!important}.nxh-lng{display:none!important}}
+.nxm{position:fixed;inset:0;z-index:2147482000;display:flex;justify-content:flex-end}
+.nxm[hidden]{display:none}
+.nxm-bg{position:absolute;inset:0;background:rgba(4,4,8,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.nxm-p{position:relative;width:min(360px,88vw);height:100%;overflow:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#14141c,#0a0a10);border-left:1px solid rgba(214,220,235,.1);padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;box-shadow:-30px 0 60px rgba(0,0,0,.5);animation:nxmIn .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes nxmIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.nxm-h{display:flex;align-items:center;justify-content:space-between}
+.nxm-h .nxh-brand{pointer-events:none}
+.nxm-x{all:unset;box-sizing:border-box;cursor:pointer;width:40px;height:40px;border-radius:50%;border:1px solid rgba(214,220,235,.16);display:grid;place-items:center;color:#e6e4f2}
+.nxm-x svg,.nxm-i svg,.nxm-b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nxm-nav{border:1px solid rgba(214,220,235,.1);border-radius:16px;background:rgba(255,255,255,.02);overflow:hidden}
+.nxm-nav a{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;color:#e9e7f5;text-decoration:none;font-weight:600;font-size:.95rem}
+.nxm-nav a+a{border-top:1px solid rgba(214,220,235,.07)}
+.nxm-i{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#1a1a24;border:1px solid rgba(214,220,235,.08);color:#b9a6ff}
+.nxm-nav a[aria-current=page]{background:linear-gradient(90deg,rgba(155,77,255,.16),transparent 70%)}
+.nxm-nav a[aria-current=page]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#9b4dff,#5d5dff)}
+.nxm-nav a[aria-current=page] .nxm-i{color:#fff;background:linear-gradient(135deg,#7b3fe4,#4a4ad8)}
+.nxm-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nxm-b{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;border:1px solid rgba(214,220,235,.16);color:#e9e7f5;font-weight:600;font-size:.88rem;text-align:center;padding:0 12px}
+.nxm-b.wide{grid-column:1/-1}
+.nxm-b:hover{border-color:rgba(185,166,255,.6)}
+.nxm-ship{border:1px solid rgba(214,220,235,.1);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;font-size:.84rem;color:#a9a7bb}
+.nxm-ship b{color:#e9e7f5;font-weight:700}
+.nxm-ruo{margin-top:auto;font-size:.72rem;line-height:1.45;color:#8d8ca0}
+.nxm-x:focus-visible,.nxm-b:focus-visible{outline:2px solid #b9a6ff;outline-offset:2px}
+.nxm-nav a:focus-visible{outline:2px solid #b9a6ff;outline-offset:-3px;border-radius:14px}
+html.nxm-open,html.nxm-open body{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.nxm-p{animation:none}}
+</style>
+<script id="nx-clean-nav-js">
+(() => {
+  /* phone drawer: built from the header's own tabs so labels, routes and the active tab stay in one place */
+  const btn = document.getElementById("nx-menu"); if (!btn) return;
+  const es = () => document.documentElement.lang === "es", L = () => es() ? {m: "Menú", c: "Cerrar menú"} : {m: "Menu", c: "Close menu"};
+  const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const S = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>';
+  const C = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.2 11.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L21 8H6.1"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>';
+  const G = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>';
+  let m = null, last = null;
+  const build = () => {
+    m = document.createElement("div"); m.className = "nxm"; m.id = "nxm"; m.hidden = true;
+    m.innerHTML = '<div class="nxm-bg"></div><div class="nxm-p" role="dialog" aria-modal="true"><div class="nxm-h"><span class="nxh-brand"><img src="assets/n-chrome.webp" alt="" width="26" height="34"><span class="nxh-wm" data-noes>NOVRIX<small>LABS</small></span></span><button class="nxm-x" type="button" data-noes>' + X + '</button></div><nav class="nxm-nav"></nav><div class="nxm-acts"><button class="nxm-b" type="button" data-a="search">' + S + '<span></span></button><button class="nxm-b" type="button" data-a="lng" data-noes>' + G + '<span></span></button><button class="nxm-b wide" type="button" data-a="cart">' + C + '<span></span></button></div><div class="nxm-ship"><b>Same-day dispatch</b><span>On most orders paid by 4 PM ET</span></div><p class="nxm-ruo">For research use only. Not for human or animal consumption.</p></div>';
+    const nav = m.querySelector(".nxm-nav");
+    document.querySelectorAll("#nxh .nxh-tabs .nxt").forEach((t) => {
+      const a = document.createElement("a"), v = t.dataset.nxv, ic = document.querySelector('#nxbn a[data-nxv="' + v + '"] svg');
+      a.href = t.getAttribute("href"); a.dataset.nxv = v; if (t.getAttribute("aria-current")) a.setAttribute("aria-current", "page");
+      const i = document.createElement("span"); i.className = "nxm-i"; if (ic) i.append(ic.cloneNode(true));
+      const full = t.querySelector(".fg-tab-full"), s = document.createElement("span"); s.textContent = (full || t).textContent.trim(); if (full) s.setAttribute("data-noes", "");
+      a.append(i, s); a.addEventListener("click", () => close(false)); nav.append(a);
+    });
+    m.querySelector(".nxm-bg").addEventListener("click", () => close(true));
+    m.querySelector(".nxm-x").addEventListener("click", () => close(true));
+    m.querySelector(".nxm-acts").addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a;
+      close(false); const t = document.getElementById(a === "search" ? "nx-search" : a === "lng" ? "lng" : "nx-cart"); if (t) t.click(); });
+    m.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { e.preventDefault(); close(true); return; }
+      if (e.key !== "Tab") return;
+      const f = [...m.querySelectorAll("a[href],button:not([disabled])")].filter((x) => x.offsetParent !== null); if (!f.length) return;
+      const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
+    document.body.append(m);
+  };
+  const fill = () => {
+    const l = L(), p = m.querySelector(".nxm-p"); p.setAttribute("aria-label", l.m); m.querySelector(".nxm-x").setAttribute("aria-label", l.c);
+    const sb = document.getElementById("nx-search"), cb = document.getElementById("nx-cart"), lg = document.getElementById("lng"), n = document.getElementById("nx-cart-n");
+    m.querySelector('[data-a="search"] span').textContent = es() ? "Buscar" : "Search";
+    m.querySelector('[data-a="search"]').setAttribute("data-noes", "");
+    m.querySelector('[data-a="lng"] span').textContent = lg ? lg.textContent : "Español";
+    if (lg) m.querySelector('[data-a="lng"]').setAttribute("lang", lg.lang || "es");
+    const cart = m.querySelector('[data-a="cart"]'); cart.setAttribute("data-noes", "");
+    cart.querySelector("span").textContent = (es() ? "Carrito" : "Cart") + (n && !n.hidden && n.textContent !== "0" ? " (" + n.textContent + ")" : "");
+    const cur = document.body.dataset.nxv; m.querySelectorAll(".nxm-nav a").forEach((a) => { if (a.dataset.nxv === cur) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  };
+  const open = () => { if (!m) build(); fill(); last = document.activeElement; m.hidden = false; document.documentElement.classList.add("nxm-open"); btn.setAttribute("aria-expanded", "true");
+    const t = m.querySelector('.nxm-nav a[aria-current=page]') || m.querySelector(".nxm-nav a"); if (t) t.focus(); };
+  const close = (back) => { if (!m || m.hidden) return; m.hidden = true; document.documentElement.classList.remove("nxm-open"); btn.setAttribute("aria-expanded", "false"); if (back && last && last.focus) last.focus(); };
+  const lbl = () => { const l = L(); btn.setAttribute("aria-label", l.m); };
+  lbl(); new MutationObserver(lbl).observe(document.documentElement, {attributes: true, attributeFilter: ["lang"]});
+  btn.addEventListener("click", () => (m && !m.hidden ? close(true) : open()));
+  matchMedia("(min-width:900px)").addEventListener("change", (e) => { if (e.matches) close(false); });
 })();
 </script>
 </body></html>
