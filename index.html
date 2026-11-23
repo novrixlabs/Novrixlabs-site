@@ -1600,7 +1600,17 @@ window.NX_ES = {t: {
 "SS-31 50mg is in your cart. It doesn't count toward kit discounts.": "SS-31 50mg está en tu carrito. No cuenta para los descuentos del kit.",
 "Doesn't count toward kit discounts": "No cuenta para los descuentos del kit",
 "applied at checkout": "se aplica al pagar",
-"vials": "viales"
+"vials": "viales",
+"Restocking. Leave your email and you\u2019ll get one message when it\u2019s back in stock. No spam.": "Reabasteciendo. Deja tu correo y recibirás un único aviso cuando vuelva a estar disponible. Sin spam.",
+"Out of stock. Leave your email and you\u2019ll get one message when it\u2019s back in stock. No spam.": "Agotado. Deja tu correo y recibirás un único aviso cuando vuelva a estar disponible. Sin spam.",
+"Low stock. Leave your email and you\u2019ll get one message when it\u2019s back in stock. No spam.": "Pocas unidades. Deja tu correo y recibirás un único aviso cuando vuelva a estar disponible. Sin spam.",
+"Soon. Leave your email and you\u2019ll get one message when it\u2019s back in stock. No spam.": "Próximamente. Deja tu correo y recibirás un único aviso cuando vuelva a estar disponible. Sin spam.",
+"In testing. Leave your email and you\u2019ll get one message when it\u2019s back in stock. No spam.": "En prueba. Deja tu correo y recibirás un único aviso cuando vuelva a estar disponible. Sin spam.",
+"Please enter a valid email.": "Escribe un correo válido.",
+"Sending\u2026": "Enviando\u2026",
+"You\u2019re on the list": "Ya estás en la lista",
+"Your email app just opened with your request filled in. Tap Send there to join the list.": "Tu app de correo se abrió con tu solicitud lista. Toca Enviar ahí para unirte a la lista.",
+"Email didn\u2019t open? Tap to try again": "¿No se abrió tu correo? Toca para intentar de nuevo"
 }, a: {
 "Friend’s referral code": "Código de tu amigo",
 "Text my referral link": "Enviar mi enlace de referido por mensaje",
@@ -1626,6 +1636,9 @@ window.NX_ES = {t: {
 "you@email.com": "tucorreo@email.com",
 "Results pending": "Resultados pendientes"
 }, rx: [
+["^(.+)\\. Leave your email and you\u2019ll get one message when it\u2019s back in stock\\. No spam\\.$", "$1. Deja tu correo y recibirás un único aviso cuando vuelva a estar disponible. Sin spam."],
+["^You\u2019ll get one email the moment (.+) is back in stock\\.$", "Recibirás un correo en cuanto $1 vuelva a estar disponible."],
+["^Your email app just opened with your request filled in\\. Tap Send there to join the list, and you\u2019ll get an email the moment (.+) is back\\.$", "Tu app de correo se abrió con tu solicitud lista. Toca Enviar ahí para unirte a la lista, y recibirás un correo en cuanto $1 vuelva a estar disponible."],
 ["^Free shipping on every order · (\\d+)% off orders of \\$(\\d+)\\+ · Veterans & families: message me for VIP pricing · Ends Nov (\\d+)$", "Envío gratis en todos los pedidos · $1% de descuento en pedidos de $$$2+ · Veteranos y familias: escríbeme para precios VIP · Termina el $3\u00a0de nov."], ["^Free shipping on every order · (\\d+)% off orders of \\$(\\d+)\\+ · Veterans & families: message me for VIP pricing · Ends (.+)$", "Envío gratis en todos los pedidos · $1% de descuento en pedidos de $$$2+ · Veteranos y familias: escríbeme para precios VIP · Termina $3"],
 ["^Free shipping on every order · (\\d+)% off orders of \\$(\\d+)\\+ · Veterans & families: message me for VIP pricing$", "Envío gratis en todos los pedidos · $1% de descuento en pedidos de $$$2+ · Veteranos y familias: escríbeme para precios VIP"],
 ["^Free shipping on every order · \\$10 back in Nov Creds on \\$150\\+ · Ends Nov (\\d+)$", "Envío gratis en todos los pedidos · $10 de vuelta en Nov Creds en compras de $150+ · Termina el $1\u00a0de nov."], ["^Free shipping on every order · \\$10 back in Nov Creds on \\$150\\+ · Ends (.+)$", "Envío gratis en todos los pedidos · $10 de vuelta en Nov Creds en compras de $150+ · Termina $1"],
