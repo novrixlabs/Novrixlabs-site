@@ -1951,6 +1951,23 @@ async function sendOrderNotice(payload, subject, text, email) {
   const ok = await sendDirect(subject, text, email);
   return { ok, via: ok ? "formsubmit" : "none" };
 }
+// Site form notices (not orders) go to the same Worker from notices@novrixlabs.shop; FormSubmit stays the fallback.
+const NOTICE_URL = ORDER_MAILER_URL ? ORDER_MAILER_URL.replace(/\/order-notice$/, "/notice") : "";
+async function noticeViaWorker(kind, subject, text, email) {
+  if (!NOTICE_URL) return false;
+  for (let k = 0; k < 2; k++) {
+    try {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), k ? 10000 : 8000);
+      const r = await fetch(NOTICE_URL, {method: "POST", headers: {"Content-Type": "application/json", "Accept": "application/json"}, body: JSON.stringify({kind, subject, text, email: email || ""}), signal: ctl.signal});
+      clearTimeout(t);
+      if (r.ok) { const j = await r.json().catch(() => ({})); if (j && j.ok === true) return true; }
+      if (r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429) break;
+    } catch (e) { if (e && e.name === "AbortError") break; }
+  }
+  return false;
+}
+async function sendNotice(kind, subject, text, email) { return (await noticeViaWorker(kind, subject, text, email)) || sendDirect(subject, text, email); }
+async function sendNoticeNoMailto(kind, subject, text, email) { return (await noticeViaWorker(kind, subject, text, email)) || sendReview(subject, text, email); }
 async function sendOnce(subject, text, email, ms) {
   try {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
@@ -1988,7 +2005,7 @@ function openNotify(key, label) {
   go.addEventListener("click", async () => { if (go.disabled) return; const v = em.value.trim(); err.textContent = ""; if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { err.textContent = "Please enter a valid email."; em.focus(); return; }
     try { const c = JSON.parse(localStorage.getItem("novrix-cust") || "{}"); if (!c.email) { c.email = v; localStorage.setItem("novrix-cust", JSON.stringify(c)); } } catch (e) {}
     const subj = "Restock alert \u2013 " + key, body = "Please email me when " + key + " is back in stock.\n\nName: " + nm.value.trim() + "\nEmail: " + v;
-    go.disabled = true; go.textContent = "Sending\u2026"; const ok = await sendDirect(subj, body, v); go.disabled = false; if (!ok) mailtoOpen(subj, body);
+    go.disabled = true; go.textContent = "Sending\u2026"; const ok = await sendNotice("restock", subj, body, v); go.disabled = false; if (!ok) mailtoOpen(subj, body);
     done.replaceChildren(el("b", null, ok ? "You\u2019re on the list" : "One last step: tap Send"), el("p", null, ok ? "You\u2019ll get one email the moment " + key + " is back in stock." : "Your email app just opened with your request filled in. Tap Send there to join the list."));
     WAITED.add(key); try { localStorage.setItem("novrix-waited", JSON.stringify([...WAITED])); } catch (e) {}
     done.hidden = false; if (ok) { go.hidden = true; } else { go.textContent = "Email didn\u2019t open? Tap to try again"; go.classList.add("nf-again"); } draw(); });
@@ -2008,7 +2025,7 @@ function openStatus() {
   const close = () => { dlg.remove(); document.body.classList.remove("co-open"); };
   x.addEventListener("click", close); dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
   const sendReq = async (o, v) => { const subj = "Order status \u2013 " + o, body = "Please send me the status of my order.\n\nOrder: " + o + "\nEmail: " + v;
-    go.disabled = true; go.textContent = "Sending\u2026"; const ok = await sendDirect(subj, body, v); go.disabled = false; if (!ok) mailtoOpen(subj, body);
+    go.disabled = true; go.textContent = "Sending\u2026"; const ok = await sendNotice("order_status", subj, body, v); go.disabled = false; if (!ok) mailtoOpen(subj, body);
     done.replaceChildren(el("b", null, ok ? "Request sent" : "One last step: tap Send"), el("p", null, ok ? "Your order status and tracking will be emailed to the address on your order, usually within the hour." : "Your email app just opened with your request filled in. Tap Send there, and your order status and tracking come back to you, usually within the hour."));
     done.hidden = false; if (ok) { go.hidden = true; } else { go.textContent = "Email didn\u2019t open? Tap to try again"; go.classList.add("nf-again"); } };
   go.addEventListener("click", async () => { if (go.disabled) return; const o = on.value.trim().toUpperCase(), v = em.value.trim(); err.textContent = "";
@@ -2194,7 +2211,7 @@ function openReview() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { err.textContent = "Please enter the email you ordered with. It’s only used to mark you as a verified researcher."; em.focus(); return; }
     if (t.length < 10) { err.textContent = "Write a sentence or two about your order."; tx.focus(); return; }
     const subj = "Review – " + stars + "★ – " + n, body = "Stars: " + stars + "\nName: " + n + "\nEmail: " + v + "\nProduct: " + (it.value.trim() || "-") + "\n\nReview:\n" + t;
-    go.disabled = true; go.textContent = "Submitting\u2026"; const ok = await sendReview(subj, body, v); go.disabled = false; go.textContent = "Submit review";
+    go.disabled = true; go.textContent = "Submitting\u2026"; const ok = await sendNoticeNoMailto("review", subj, body, v); go.disabled = false; go.textContent = "Submit review";
     if (!ok) { err.textContent = "Couldn\u2019t send just now. Check your connection and tap Submit review again."; return; }
     done.hidden = false; for (const c of [...box.children]) if (c !== done && c !== top) c.hidden = true; });
   const top = el("div", "co-top"); top.append(el("h2", null, "Write a review"), x);
@@ -2773,7 +2790,7 @@ draw(); tray();
     if (bad.length) { document.getElementById("cf-sv-e").click(); err.textContent = "Please add " + bad.map((c) => c[2]).join(", ") + "."; document.getElementById("cf-" + bad[0][0]).focus(); return; }
     if (intl) { const G = total(), body = ["INTERNATIONAL ORDER REQUEST (needs your approval; not an order yet)", "Do not import this as an order. Approve or decline it by replying to the customer.", "", "Name: " + fv("name"), "Phone: " + fv("phone"), "Email: " + em, "Address: " + fv("addr").replace(/\n+/g, ", "), fv("notes") ? "Notes: " + fv("notes") : null, "Research use only: confirmed by customer", "", "Items:", ...[...picks.keys()].map((k) => "- " + qty(k) + "x " + k + " @ " + money(PRICE[k] || 0)), "", "Cart total before shipping: " + money(G.grand - (G.ship || 0)), REFCODE ? "Referral code entered: " + REFCODE : null, VIPON ? "VIP code used" : null].filter((x) => x !== null).join("\n");
       const subj = "International order request \u2013 " + fv("name") + " \u2013 needs approval";
-      sb.disabled = true; const st0 = sb.textContent; sb.textContent = "Sending\u2026"; const ok = await sendDirect(subj, body, em); sb.disabled = false; sb.textContent = st0;
+      sb.disabled = true; const st0 = sb.textContent; sb.textContent = "Sending\u2026"; const ok = await sendNotice("intl_request", subj, body, em); sb.disabled = false; sb.textContent = st0;
       if (!ok) mailtoOpen(subj, body);
       try { if (document.getElementById("cf-save")?.checked) localStorage.setItem("novrix-cust", JSON.stringify(Object.fromEntries(F.map((k) => [k, fv(k)])))); else localStorage.removeItem("novrix-cust"); } catch (e) {}
       sb.hidden = true; document.getElementById("co-ireq").hidden = false; document.getElementById("co-ireq").scrollIntoView({block: "nearest"}); return; }
@@ -2806,7 +2823,7 @@ draw(); tray();
   document.getElementById("ps-send").addEventListener("click", async (e) => { const b = e.currentTarget; if (b.disabled) return; const from = document.getElementById("ps-from").value.trim(), er = document.getElementById("ps-err"); er.textContent = ""; if (from.length < 2) { er.textContent = "Add the name on the account you paid from."; return; }
     const G = total(), f = pm === "crypto" ? (PAY.cryptoFee || 0) : ((PAY[pm] || {}).fee || 0), due = Math.round(G.grand * (100 + f)) / 100, meth = (methods.find((m) => m[0] === pm) || [, ""])[1];
     const subj = "Payment sent \u2013 " + PCODE, body = "PAYMENT SENT\n\nPayment code: " + PCODE + "\nMethod: " + meth + "\nAmount: " + money(due) + "\nSent from: " + from + "\nName: " + fv("name") + "\nEmail: " + (fv("email") || "-") + (pm === "crypto" && TXV ? "\nCrypto transaction: " + TXV : "");
-    b.disabled = true; b.textContent = "Sending\u2026"; const ok = await sendDirect(subj, body, fv("email")); b.disabled = false; b.textContent = "Confirm payment sent"; if (!ok) mailtoOpen(subj, body);
+    b.disabled = true; b.textContent = "Sending\u2026"; const ok = await sendNotice("payment_sent", subj, body, fv("email")); b.disabled = false; b.textContent = "Confirm payment sent"; if (!ok) mailtoOpen(subj, body);
     document.getElementById("ps-f").hidden = true; document.getElementById("ps-ok").hidden = false; });
   document.getElementById("co-copy").addEventListener("click", (e) => { const b = e.currentTarget; try { navigator.clipboard.writeText(fullOrder()).then(() => { b.textContent = "Copied"; }); } catch (x) {} });
   const open = () => { if (!picks.size) return; if (FGK.block()) return; document.body.classList.remove("nx-tray-on"); { const tr = document.getElementById("tray"); if (tr) tr.hidden = true; const sc = document.getElementById("nx-tray-scrim"); if (sc) sc.hidden = true; const ca = document.getElementById("cart"); if (ca) ca.hidden = true; const tg = document.getElementById("tray-toggle"); if (tg) tg.setAttribute("aria-expanded", "false"); const to = document.getElementById("nx-toast"); if (to) to.classList.remove("on"); } if (!document.getElementById("co-ireq").hidden) { document.getElementById("co-ireq").hidden = true; document.getElementById("co-submit").hidden = false; } if (sent) { PCODE = mkCode(); sent = false; const _dn = document.getElementById("co-done"); _dn.hidden = true; _dn.classList.remove("is-ok"); document.getElementById("co-submit").hidden = false; document.getElementById("ps-open").hidden = false; document.getElementById("ps-f").hidden = true; document.getElementById("ps-ok").hidden = true; document.getElementById("ps-from").value = ""; } draw2(); co.hidden = false; document.body.classList.add("co-open", "nx-co-on"); document.getElementById("co-x").focus(); };
@@ -3001,14 +3018,14 @@ list.addEventListener("pointermove", (e) => { const c = e.target.closest(".card.
   const okEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
   function labVote(n) {
     const b = dlg("Vote for the next test"), em = inp("Your email", "email", saved.email), go = el("button", "cta nf-go", "Vote for " + n.replace(/\s+blend$/i, "")), err = el("p", "co-err"), done = el("div", "co-done"); done.hidden = true; go.type = "button";
-    go.addEventListener("click", async () => { const v = em.value.trim(); if (!okEmail(v)) { err.textContent = "Please enter your email (one vote per person)."; em.focus(); return; } go.disabled = true; go.textContent = "Sending…"; const subj = "Lab vote – " + n, body = "LAB VOTE\nRound: " + (F.round || 1) + "\nVote: " + n + "\nEmail: " + v; const ok = await sendDirect(subj, body, v); if (!ok) mailtoOpen(subj, body); try { localStorage.setItem(RK, n); } catch (e) {} done.replaceChildren(el("b", null, ok ? "Vote counted ✓" : "One last step: tap Send"), el("p", null, ok ? "Thanks! Vote totals update within the hour." : "Your email app opened with your vote filled in. Tap Send there.")); done.hidden = false; go.hidden = true; });
+    go.addEventListener("click", async () => { const v = em.value.trim(); if (!okEmail(v)) { err.textContent = "Please enter your email (one vote per person)."; em.focus(); return; } go.disabled = true; go.textContent = "Sending…"; const subj = "Lab vote – " + n, body = "LAB VOTE\nRound: " + (F.round || 1) + "\nVote: " + n + "\nEmail: " + v; const ok = await sendNotice("lab_vote", subj, body, v); if (!ok) mailtoOpen(subj, body); try { localStorage.setItem(RK, n); } catch (e) {} done.replaceChildren(el("b", null, ok ? "Vote counted ✓" : "One last step: tap Send"), el("p", null, ok ? "Thanks! Vote totals update within the hour." : "Your email app opened with your vote filled in. Tap Send there.")); done.hidden = false; go.hidden = true; });
     b.append(el("p", "nf-s", "Your email just makes sure it’s one vote per person. It’s never shown."), em, go, err, done); setTimeout(() => em.focus(), 50);
   }
   function labChip(amt, tgt) {
     const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let code = ""; for (const x of crypto.getRandomValues(new Uint8Array(4))) code += A[x % A.length]; code = "LAB-" + code;
     const b = dlg("Chip in " + moneyUI(amt)), nm = inp("Full name", "", saved.name), em = inp("Email (for your Nov Creds)", "email", saved.email), go = el("button", "cta nf-go", "I’m in for " + moneyUI(amt)), err = el("p", "co-err"), done = el("div", "co-done"); done.hidden = true; go.type = "button";
     const pay = el("div", "lf-pay"); pay.innerHTML = "Send <b>" + moneyUI(amt) + "</b> by Zelle to <b>" + PAY.zelle.handle + "</b>, Venmo (Friends & Family only) <b>@" + PAY.venmo.handle + "</b> or Cash App <b>$" + PAY.cashapp.handle + "</b>, with this code in the note:";
-    go.addEventListener("click", async () => { const n = nm.value.trim(), v = em.value.trim(); if (n.split(/\s+/).length < 2) { err.textContent = "Please enter your first and last name."; nm.focus(); return; } if (!okEmail(v)) { err.textContent = "Please enter your email so your Nov Creds land on your account."; em.focus(); return; } go.disabled = true; go.textContent = "Sending…"; const subj = "Lab fund – " + code, body = "LAB FUND PLEDGE\nRound: " + (F.round || 1) + "\nTest: " + (tgt || "") + "\nName: " + n + "\nEmail: " + v + "\nAmount: $" + amt + "\nPayment code: " + code; const ok = await sendDirect(subj, body, v); if (!ok) mailtoOpen(subj, body); done.replaceChildren(el("b", null, ok ? "You’re a backer ✓" : "One last step: tap Send"), el("p", null, (ok ? "" : "Your email app opened with your pledge filled in. Tap Send there. ") + "Now send " + moneyUI(amt) + " with " + code + " in the note. You’ll get " + moneyUI(amt) + " in Nov Creds when the report is posted.")); done.hidden = false; go.hidden = true; });
+    go.addEventListener("click", async () => { const n = nm.value.trim(), v = em.value.trim(); if (n.split(/\s+/).length < 2) { err.textContent = "Please enter your first and last name."; nm.focus(); return; } if (!okEmail(v)) { err.textContent = "Please enter your email so your Nov Creds land on your account."; em.focus(); return; } go.disabled = true; go.textContent = "Sending…"; const subj = "Lab fund – " + code, body = "LAB FUND PLEDGE\nRound: " + (F.round || 1) + "\nTest: " + (tgt || "") + "\nName: " + n + "\nEmail: " + v + "\nAmount: $" + amt + "\nPayment code: " + code; const ok = await sendNotice("lab_fund", subj, body, v); if (!ok) mailtoOpen(subj, body); done.replaceChildren(el("b", null, ok ? "You’re a backer ✓" : "One last step: tap Send"), el("p", null, (ok ? "" : "Your email app opened with your pledge filled in. Tap Send there. ") + "Now send " + moneyUI(amt) + " with " + code + " in the note. You’ll get " + moneyUI(amt) + " in Nov Creds when the report is posted.")); done.hidden = false; go.hidden = true; });
     b.append(el("p", "nf-s", "Your money goes toward the independent test" + (tgt ? " of " + tgt : "") + ". When the report is posted, you get the full " + moneyUI(amt) + " back in Nov Creds for your next order."), nm, em, pay, el("div", "lf-code", code), go, err, done); setTimeout(() => (nm.value ? em : nm).focus(), 50);
   }
 })();
@@ -3051,7 +3068,7 @@ list.addEventListener("pointermove", (e) => { const c = e.target.closest(".card.
     if (!emOk) { err.textContent = "Enter your email so I can get back to you."; f.email.focus(); return; }
     btn.disabled = true; btn.textContent = "Sending…";
     const text = "Product request\n\nProduct: " + pr + "\nVials: " + vi + "\nMilligrams per vial: " + mg + "\nEmail: " + em + (nt ? "\nNotes: " + nt : "") + "\n\nSent from novrixlabs.shop";
-    const sent = await sendReview("Product request: " + pr.slice(0, 50) + " " + mg.slice(0, 12) + " × " + vi, text, em);
+    const sent = await sendNoticeNoMailto("product_request", "Product request: " + pr.slice(0, 50) + " " + mg.slice(0, 12) + " × " + vi, text, em);
     btn.disabled = false; btn.textContent = "Send request";
     if (sent) { f.reset(); ok.hidden = false; btn.hidden = true; setTimeout(() => { ok.hidden = true; btn.hidden = false; }, 8000); }
     else err.textContent = "Couldn't send. Email support@novrixlabs.shop or ask in the Discord.";

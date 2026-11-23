@@ -1,4 +1,5 @@
 import { buildOrderNoticeHtml, buildOrderText, cleanSingleLine, hasExcludedTerm } from "./template.js";
+import { validateForm, buildFormNoticeHtml, formIdempotencyKey } from "./forms.js";
 
 const DEFAULT_ORIGINS = [
   "https://novrixlabs.shop",
@@ -52,7 +53,7 @@ export default {
       return new Response(null, { status: 204, headers: cors });
     }
 
-    if (request.method !== "POST" || (url.pathname !== "/" && url.pathname !== "/order-notice")) {
+    if (request.method !== "POST" || (url.pathname !== "/" && url.pathname !== "/order-notice" && url.pathname !== "/notice")) {
       return json({ ok: false, error: "not_found" }, 404, cors);
     }
 
@@ -75,6 +76,8 @@ export default {
     if (!payload || typeof payload !== "object") {
       return json({ ok: false, error: "invalid_payload" }, 400, cors);
     }
+
+    if (url.pathname === "/notice") return sendFormNotice(payload, env, cors, fetchImpl);
 
     const payCode = cleanSingleLine(payload.payCode || "", 16).toUpperCase();
     if (!PAYCODE_RE.test(payCode)) {
@@ -138,3 +141,36 @@ export default {
     }
   }
 };
+
+// Non-order site forms (payment sent, international request, order status, restock, review, lab vote, lab fund,
+// product request). The text is sent unchanged so the BOH reads it exactly like the FormSubmit message.
+async function sendFormNotice(payload, env, cors, fetchImpl) {
+  const bad = validateForm(payload);
+  if (bad) return json({ ok: false, error: bad }, 400, cors);
+  const apiKey = String(env.RESEND_API_KEY || "").trim();
+  if (!apiKey) return json({ ok: false, error: "mailer_not_configured" }, 503, cors);
+  const subject = cleanSingleLine(payload.subject, 200);
+  const text = String(payload.text);
+  const email = cleanSingleLine(payload.email || "", 160);
+  const body = {
+    from: env.FROM_EMAIL || "Novrix Labs <notices@novrixlabs.shop>",
+    to: [env.OWNER_EMAIL || "novrixlabs@gmail.com"],
+    subject,
+    html: buildFormNoticeHtml({ ...payload, subject, text }),
+    text,
+    tags: [{ name: "kind", value: payload.kind }]
+  };
+  if (EMAIL_RE.test(email)) body.reply_to = email;
+  try {
+    const res = await fetchImpl("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": await formIdempotencyKey(payload.kind, subject, text) },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.id) return json({ ok: false, error: "resend_error", status: res.status }, 502, cors);
+    return json({ ok: true, id: data.id, kind: payload.kind }, 200, cors);
+  } catch {
+    return json({ ok: false, error: "resend_unreachable" }, 502, cors);
+  }
+}
