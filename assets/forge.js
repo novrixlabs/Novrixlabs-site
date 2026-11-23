@@ -90,6 +90,7 @@
      sale tiers count every item (including Reconstitution Solution); MULTI skips reconstitution.
      From Dec 1, SS-31 is omitted from this display count only. */
   function countsForKit(k) {
+    if (N && N.fgk && typeof N.fgk.counts === "function") return N.fgk.counts(k); /* one source of truth with the order Kit line */
     if (ssNoteOn() && SS(k)) return false;
     if (N && N.saleOn && N.SALE) return true;
     if (N && N.MULTI && N.MULTI.skip && N.MULTI.skip.test(k)) return false;
@@ -250,7 +251,7 @@
       }
       if (bad || !isSealed(countOf(m))) continue;
       out.push({ id: "pop-" + out.length, name, m });
-      if (out.length >= 4) break;
+      if (out.length >= 6) break;
     }
     return out;
   }
@@ -534,12 +535,12 @@
       }
       w.append(row); box.append(w);
     };
-    const pop = popular(), popNames = new Set(pop.map((x) => x.name.toLowerCase()));
-    const quick = presets().filter((x) => !popNames.has(x.name.toLowerCase()));
+    const pop = popular();
+    const quick = pop.length ? pop : presets();
     const lk = lastKit();
     if (lk) { const n = countOf(lk.m); quick.unshift({ id: "reforge", name: T2("Forge it again", "Forjar de nuevo"), sub: n + T2(" vials, still in stock", " viales, aún en stock"), m: lk.m, note: lk.dropped }); }
-    sec(T2("Quick start", "Inicio rápido"), quick, "fg-qs-quick");
-    sec(T2("Popular builds", "Kits populares"), pop, "fg-qs-pop");
+    if (pop.length) sec(T2("Popular builds", "Kits populares"), quick, "fg-qs-quick fg-qs-pop");
+    else sec(T2("Quick start", "Inicio rápido"), quick, "fg-qs-quick");
     box.hidden = !box.childNodes.length;
   }
   function loadSet(m, dropped) {
