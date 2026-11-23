@@ -210,13 +210,15 @@
   /* Starter kits: names, taglines and vials from the team's starter_kits.md review draft. Neutral names only.
      A starter shows only when every vial is in stock within capQ (otherwise it's skipped). */
   const STARTERS = [
-    { id: "bestsellers", name: "Bestsellers", tag: ["A one-tap Core kit of shop favorites.", "Un kit Core en un solo toque con los favoritos de la tienda."], v: ["BPC-157 10mg", "MOTS-c 40mg", "Semax 10mg", "KLOW 80mg", "Tri-Heal 30mg"] },
-    { id: "lab-staples", name: "Lab staples", tag: ["Everyday catalog stock, sealed as a Core kit.", "Básicos del catálogo, sellados como kit Core."], v: ["Wolverine 20mg", "Tri-Heal 30mg", "KLOW 80mg", "BPC-157 10mg", "MOTS-c 40mg"] },
-    { id: "catalog-five", name: "Catalog five", tag: ["A one-tap Core kit drawn from live stock.", "Un kit Core en un solo toque con inventario disponible ahora."], v: ["Wolverine 20mg", "BPC-157 10mg", "MOTS-c 40mg", "Semax 10mg", "Tri-Heal 30mg"] },
-    { id: "bench-set", name: "Bench set", tag: ["Five catalog vials, ready to forge.", "Cinco viales del catálogo, listos para forjar."], v: ["Wolverine 20mg", "KLOW 80mg", "MOTS-c 40mg", "Semax 10mg", "Tri-Heal 30mg"] },
-    { id: "house-blends", name: "House blends", tag: ["Three house blends and two singles, all in stock.", "Tres mezclas de la casa y dos péptidos individuales, todo disponible."], v: ["Wolverine 20mg", "Tri-Heal 30mg", "KLOW 80mg", "BPC-157 10mg", "GHK-Cu 100mg"] },
-    { id: "shop-favorites", name: "Shop favorites", tag: ["A straightforward five-vial starter from the current shelf.", "Un kit inicial sencillo de cinco viales del inventario actual."], v: ["BPC-157 10mg", "Wolverine 20mg", "Semax 10mg", "KLOW 80mg", "MOTS-c 40mg"] }
+    { id: "bestsellers", name: "Bestsellers", tag: ["Our five best sellers, sealed in one tap.", "Nuestros cinco más vendidos, sellados en un toque."], v: ["BPC-157 10mg", "MOTS-c 40mg", "Semax 10mg", "KLOW 80mg", "Tri-Heal 30mg"] },
+    { id: "lab-staples", name: "Lab staples", tag: ["Five everyday catalog vials as a Core kit.", "Cinco viales básicos del catálogo, en un kit Core."], v: ["Wolverine 20mg", "Tri-Heal 30mg", "KLOW 80mg", "BPC-157 10mg", "MOTS-c 40mg"] },
+    { id: "catalog-five", name: "Catalog five", tag: ["Five in-stock catalog vials, one tap.", "Cinco viales del catálogo en stock, en un toque."], v: ["Wolverine 20mg", "BPC-157 10mg", "MOTS-c 40mg", "Semax 10mg", "Tri-Heal 30mg"] },
+    { id: "bench-set", name: "Bench set", tag: ["Five catalog vials, ready to seal.", "Cinco viales del catálogo, listos para sellar."], v: ["Wolverine 20mg", "KLOW 80mg", "MOTS-c 40mg", "Semax 10mg", "Tri-Heal 30mg"] },
+    { id: "house-blends", name: "House blends", tag: ["Three house blends plus two singles.", "Tres mezclas de la casa y dos individuales."], v: ["Wolverine 20mg", "Tri-Heal 30mg", "KLOW 80mg", "BPC-157 10mg", "GHK-Cu 100mg"] },
+    { id: "shop-favorites", name: "Shop favorites", tag: ["Five shop favorites, sealed in one tap.", "Cinco favoritos de la tienda, sellados en un toque."], v: ["BPC-157 10mg", "Wolverine 20mg", "Semax 10mg", "KLOW 80mg", "MOTS-c 40mg"] }
   ];
+  const KIT_ES = { "bestsellers": "Más vendidos", "lab staples": "Básicos de laboratorio", "catalog five": "Cinco del catálogo", "bench set": "Set de mesa", "house blends": "Mezclas de la casa", "shop favorites": "Favoritos de la tienda" };
+  const kitLabel = (nm) => (es() && KIT_ES[String(nm).toLowerCase()]) || nm;
   const short = (k) => { const e = catalog().byKey.get(k); return e ? (e.it.name.replace(/\s+blend$/i, "") + " " + String(e.d.dose).replace(/\s*vial$/i, "")).toLowerCase() : ""; };
   function presets() {
     const out = [];
@@ -272,16 +274,19 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
   /* ---------- markup ---------- */
-  const NIMG = (w, h, cls) => `<img class="${cls || ""}" src="assets/forge-n.webp" width="${w}" height="${h}" alt="" decoding="async">`;
+  const NIMG = (w, h, cls) => `<img class="${cls || ""}" src="assets/n-chrome.webp" width="${w}" height="${h}" alt="" decoding="async">`;
+  /* Hero mark: same build as the #42 shop hero (glow layer + chrome N + light sweep), no ring, no disc. */
+  const NMARK = () => `<span class="fg-n3d"><img class="fg-n-glow" src="assets/n-chrome.webp" width="320" height="420" alt="" decoding="async"><img class="fg-n-img" src="assets/n-chrome.webp" width="320" height="420" alt="" decoding="async"><span class="fg-n-sweep"><i></i></span></span>`;
   function shell() {
     root.innerHTML = `
       <div class="fg-hero" id="fg-hero">
         <canvas class="fg-embers" id="fg-embers" aria-hidden="true"></canvas>
         <div class="fg-hero-in">
-          <div class="fg-stamp">${NIMG(92, 108)}</div>
+          <div class="fg-stamp" aria-hidden="true">${NMARK()}</div>
           <p class="fg-ey">Research · US only · 21+</p>
-          <h2 class="fg-name" id="fg-h">THE FORGE</h2>
-          <p class="fg-tag">Build a Kit</p>
+          <h2 class="fg-name" id="fg-h"><span class="fg-name-k">THE </span><em>FORGE</em></h2>
+          <i class="fg-uline" aria-hidden="true"></i>
+          <p class="fg-tag">Build a kit</p>
           <p class="fg-lede" id="fg-lede"></p>
           <p class="fg-ruo">For research use only. Not for human or animal consumption.</p>
         </div>
@@ -322,8 +327,11 @@
   }
 
   function drawStatic() {
-    $("#fg-lede").textContent = T2("Mix and match in-stock vials in steps of 5: Core 5, Elite 10, Titan 15 or Apex 20. A kit goes to the cart once it is sealed.", "Combina viales en stock en grupos de 5: Core 5, Elite 10, Titan 15 o Apex 20. El kit pasa al carrito cuando está sellado.");
-    $("#fg-hint").textContent = T2("Tap a vial to add it. On a computer, you can also drag it into the case.", "Toca un vial para agregarlo. En computadora también puedes arrastrarlo al estuche.");
+    $("#fg-lede").textContent = T2("Pick any in-stock vials in sets of 5: Core, Elite, Titan or Apex. Seal the kit and it drops into your cart.", "Elige viales en stock en grupos de 5: Core, Elite, Titan o Apex. Sella el kit y pasa directo a tu carrito.");
+    { const h = $("#fg-h"); if (h) { const k = T2("THE ", "LA "), w = T2("FORGE", "FORJA"); if (h.textContent !== k + w) { h.firstChild.textContent = k; h.lastChild.textContent = w; } } }
+    { const t = $(".fg-tag", root); if (t) t.textContent = T2("Build a kit", "Arma tu kit"); }
+    { const r = $(".fg-ruo", root); if (r) r.textContent = T2("For research use only. Not for human or animal consumption.", "Solo para uso en investigación. No apto para consumo humano o animal."); }
+    $("#fg-hint").textContent = T2("Tap a vial to add it, or drag it into the case.", "Toca un vial para agregarlo o arrástralo al estuche.");
     $("#fg-save-l").textContent = T2("You save", "Ahorras");
     $("#fg-total-l").textContent = T2("Kit total", "Total del kit");
     $("#fg-pick-t").textContent = T2("Available vials", "Viales disponibles");
@@ -369,7 +377,7 @@
     const plate = $("#fg-plate");
     if (plate) {
       plate.hidden = !sealed;
-      if (sealed) { const word = tierWord(n); const txt = es() ? word + " SELLADO" : word.toUpperCase() + " SEALED"; plate.innerHTML = NIMG(16, 19, "fg-plate-n") + "<b>" + [...(es() ? word.toUpperCase() + " SELLADO" : txt)].map((ch, j) => "<span style=\"--j:" + j + "\">" + (ch === " " ? "&nbsp;" : esc(ch)) + "</span>").join("") + "</b>"; plate.setAttribute("aria-label", es() ? "Kit " + word + " sellado" : word + " kit sealed"); plate.setAttribute("role", "img"); }
+      if (sealed) { const word = tierWord(n); const txt = es() ? word + " SELLADO" : word.toUpperCase() + " SEALED"; plate.innerHTML = NIMG(15, 19, "fg-plate-n") + "<b>" + [...(es() ? word.toUpperCase() + " SELLADO" : txt)].map((ch, j) => "<span style=\"--j:" + j + "\">" + (ch === " " ? "&nbsp;" : esc(ch)) + "</span>").join("") + "</b>"; plate.setAttribute("aria-label", es() ? "Kit " + word + " sellado" : word + " kit sealed"); plate.setAttribute("role", "img"); }
     }
     box.replaceChildren();
     for (let i = 0; i < size; i++) {
@@ -516,28 +524,29 @@
       for (const p of list) {
         const b = document.createElement("button"); b.type = "button"; b.className = "fg-qs-b"; b.dataset.id = p.id;
         const n = countOf(p.m), kinds = p.m.size;
-        const t = document.createElement("b"); t.textContent = p.name;
+        const t = document.createElement("b"); t.textContent = kitLabel(p.name);
         const s = document.createElement("small"); s.textContent = (p.sub || "") || (n + T2(" vials · ", " viales · ") + kinds + (es() ? (kinds === 1 ? " compuesto" : " compuestos") : (kinds === 1 ? " compound" : " compounds")));
         const v = document.createElement("span"); v.className = "fg-qs-v"; v.textContent = [...p.m.keys()].map((k) => k.replace(/\s+blend\b/i, "")).join(" · ");
         b.append(t, s, v);
-        b.setAttribute("aria-label", p.name + ", " + s.textContent + ": " + [...p.m].map(([k, q]) => q + "× " + k).join(", "));
+        b.setAttribute("aria-label", kitLabel(p.name) + ", " + s.textContent + ": " + [...p.m].map(([k, q]) => q + "× " + k).join(", "));
         b.addEventListener("click", () => loadSet(p.m, p.note));
         row.append(b);
       }
       w.append(row); box.append(w);
     };
-    const quick = presets();
+    const pop = popular(), popNames = new Set(pop.map((x) => x.name.toLowerCase()));
+    const quick = presets().filter((x) => !popNames.has(x.name.toLowerCase()));
     const lk = lastKit();
-    if (lk) { const n = countOf(lk.m); quick.unshift({ id: "reforge", name: T2("Forge it again", "Forjar de nuevo"), sub: n + T2(" vials, rechecked against stock", " viales, revisados con el stock"), m: lk.m, note: lk.dropped }); }
+    if (lk) { const n = countOf(lk.m); quick.unshift({ id: "reforge", name: T2("Forge it again", "Forjar de nuevo"), sub: n + T2(" vials, still in stock", " viales, aún en stock"), m: lk.m, note: lk.dropped }); }
     sec(T2("Quick start", "Inicio rápido"), quick, "fg-qs-quick");
-    sec(T2("Popular builds", "Kits populares"), popular(), "fg-qs-pop");
+    sec(T2("Popular builds", "Kits populares"), pop, "fg-qs-pop");
     box.hidden = !box.childNodes.length;
   }
   function loadSet(m, dropped) {
     const c = clean([...m]);
     draft = c.m; saveDraft(); lsSet(AKEY, null); pinned = 0;
     const gone = [...new Set([...(dropped || []), ...c.dropped])];
-    flash = gone.length ? T2("Changed with stock: ", "Cambió por el stock: ") + gone.join(", ") : "";
+    flash = gone.length ? T2("Removed, now out of stock: ", "Quitado, ya agotado: ") + gone.join(", ") : "";
     paint({ fromN: 0 });
   }
 
@@ -612,7 +621,7 @@
     const pct = T.pct || pctAt(n, T.sub);
     box.classList.add("is-sealed");
     if (n >= 20) box.classList.add("fg-apex");
-    const seal = document.createElement("div"); seal.className = "fg-seal" + (opts && opts.stamp && !reduce() ? " is-stamp" : ""); seal.innerHTML = NIMG(64, 75) + "<i class=\"fg-seal-ring\"></i>";
+    const seal = document.createElement("div"); seal.className = "fg-seal" + (opts && opts.stamp && !reduce() ? " is-stamp" : ""); seal.innerHTML = NIMG(57, 75);
     const tx = document.createElement("div"); tx.className = "fg-seal-t";
     const sm = document.createElement("small"); sm.textContent = T2("Kit sealed", "Kit sellado");
     const h = document.createElement("h3"); h.className = "fg-case-h"; h.id = "fg-case-h"; h.textContent = nameOf(n) + (n > 20 ? " · " + n : "");
@@ -711,7 +720,7 @@
     fx.setAttribute("aria-hidden", "true");
     fx.style.setProperty("--fy", Math.round(((vTop + vBot) / 2 - r.top) / r.height * 100) + "%");
     fx.innerHTML = '<div class="fg-sfx-lid"></div><div class="fg-sfx-ring"><i class="fg-sfx-spin"></i></div><canvas class="fg-sfx-sparks"></canvas>' +
-      '<i class="fg-sfx-flash"></i><i class="fg-sfx-wave"></i><div class="fg-sfx-n"><img src="assets/forge-n.webp" width="137" height="160" alt="" decoding="async"><i class="fg-sfx-shine"></i></div>';
+      '<i class="fg-sfx-flash"></i><i class="fg-sfx-wave"></i><div class="fg-sfx-n"><img src="assets/n-chrome.webp" width="320" height="420" alt="" decoding="async"><i class="fg-sfx-shine"></i></div>';
     w.append(fx);
     w.classList.remove("is-sealing"); void w.offsetWidth; w.classList.add("is-sealing");
     const timers = [], st = { raf: 0, on: true };
@@ -892,7 +901,7 @@
   }
   function cardLink() { const c = myCode(); return c ? "novrixlabs.shop/?ref=" + c : "novrixlabs.shop/#forge"; }
   let cardImg = null;
-  const loadN = () => cardImg || (cardImg = new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = "assets/forge-n.webp"; }));
+  const loadN = () => cardImg || (cardImg = new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = "assets/n-chrome.webp"; }));
   /* Card fonts (subset woff2, ~48 KB total) load only when the card is opened. */
   let cardFonts = null;
   function loadCardFonts() {
@@ -942,7 +951,7 @@
     glowText("FORGE", x0, 408, '400 84px NxCardNeon, Michroma, Arial, sans-serif', gold ? "#fff6dc" : "#fceeff", 22);
     // chrome N
     const img = await loadN();
-    if (img) { x.save(); x.shadowColor = GLOW; x.shadowBlur = 38; x.drawImage(img, xr - 150, 300, 146, 170); x.restore(); }
+    if (img) { const NW = 134, NH = 176, NX = xr - 146, NY = 292; x.save(); x.shadowColor = GLOW; x.shadowBlur = 46; x.globalAlpha = .9; x.drawImage(img, NX, NY, NW, NH); x.shadowBlur = 18; x.globalAlpha = 1; x.drawImage(img, NX, NY, NW, NH); x.restore(); x.drawImage(img, NX, NY, NW, NH); }
     // kit name in script
     const title = name || (es() ? nameOf(n).replace(/^(\w+) Kit$/, "Kit $1") : nameOf(n));
     const ts = fitFont(x, title, '400 %px NxCardScript, "Exo 2", Georgia, serif', 78, 40, xr - 190 - x0);
@@ -1190,7 +1199,7 @@
     el.setAttribute("aria-label", title);
     el.innerHTML = '<div class="fg-in-glow"></div><div class="fg-in-doors"><div class="fg-in-door fg-in-door-t"></div><div class="fg-in-door fg-in-door-b"></div></div>' +
       '<div class="fg-in-seam"></div><canvas class="fg-in-sparks" id="fg-in-sparks" aria-hidden="true"></canvas>' +
-      '<div class="fg-in-stage"><div class="fg-in-mark"><i class="fg-in-shock"></i><img src="assets/forge-n.webp" width="137" height="160" alt="">' +
+      '<div class="fg-in-stage"><div class="fg-in-mark"><i class="fg-in-shock"></i><img src="assets/n-chrome.webp" width="320" height="420" alt="">' +
       '<i class="fg-in-sweep"></i></div><div class="fg-in-title">' + letters + '</div><p class="fg-in-tag">' + esc(tag) + '</p></div>' +
       '<button type="button" class="fg-in-skip" id="fg-in-skip">' + (es() ? "Saltar" : "Skip") + '</button>';
     document.body.append(el);
