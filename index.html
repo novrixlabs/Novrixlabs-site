@@ -1705,7 +1705,7 @@ window.NX_ES = {t: {
 ["^Remove (.+) from kit$", "Quitar $1 del kit"],
 ["^Empty slot (\\d+) of (\\d+)$", "Espacio vacío $1 de $2"],
 ["^Add (.+), doesn't count toward kit discounts$", "Agregar $1, no cuenta para los descuentos del kit"],
-["^(\\d+) products$", "$1 productos"], ["^View (.+) details$", "Ver detalles de $1"], ["^Select options for (.+)$", "Elegir opciones de $1"], ["^(.+) vial$", "Vial de $1"], ["^Add to cart: (.+)$", "Agregar al carrito: $1"], ["^Restocking: (.+)$", "Reabasteciendo: $1"], ["^Sold out: (.+)$", "Agotado: $1"], ["^Add (.+) to your cart$", "Agregar $1 a tu carrito"],
+["^(\\d+) products$", "$1 productos"], ["^View (.+) details$", "Ver detalles de $1"], ["^Select options for (.+)$", "Elegir opciones de $1"], ["^(.+) vial$", "Vial de $1"], ["^Add to cart: (.+)$", "Agregar al carrito: $1"], ["^Add to cart (\\$[\\d,.]+), (.+)$", "Agregar al carrito $1, $2"], ["^Add to cart, (.+)$", "Agregar al carrito, $1"], ["^Restocking: (.+)$", "Reabasteciendo: $1"], ["^Sold out: (.+)$", "Agotado: $1"], ["^Add (.+) to your cart$", "Agregar $1 a tu carrito"],
 ["^(\\d+) of (\\d+) reviews are five stars$", "$1 de $2 reseñas son de cinco estrellas"], ["^(\\d+) sizes$", "$1 tamaños"], ["^Verify at (.+)$", "Verificar en $1"], ["^Restocking · (.+)$", "Reabasteciendo · $1"], ["^Limit (\\d+) per order$", "Máximo $1 por pedido"], ["^(\\d\\.\\d) from researchers$", "$1 de reseñas"], ["^Open cart, (\\d+) items?$", "Abrir carrito, $1 artículos"], ["^Choose a size of (.+)$", "Elige un tamaño de $1"], ["^Get an email when (.+) is back$", "Recibe un correo cuando $1 vuelva"], ["^(\\d+) reports$", "$1 informes"], ["^(\\d+) of (\\d+) sizes$", "$1 de $2 tamaños"], ["^(.+) in testing$", "$1 en prueba"], ["^(.+)% pure$", "$1% de pureza"], ["^(.+) · (\\d+\\.\\d+)%$", "$1 · $2%"]
 ]};
 </script>
@@ -6312,7 +6312,6 @@ function drawSheet() {
     const row = mk("div", "nxsz" + (x === d ? " on" : "") + (avail ? "" : " na")); row.setAttribute("role", "listitem");
     const info = mk("button", "nxsz-i"); info.type = "button"; info.setAttribute("data-sz-btn", xk + "-i");
     info.setAttribute("aria-pressed", String(x === d));
-    info.setAttribute("aria-label", dz(x) + ", " + SL[x.s] + (waiting ? ", results pending" : ""));
     const l = mk("span", "nxsz-l"); l.append(mk("i", "nxdot nx-" + x.s), mk("b", null, dz(x)), priceEl(it, x));
     const meta = mk("span", "nxsz-meta"); meta.append(SL[x.s]);
     if (x.s === "low") meta.append(" · Limit " + cap + " per order");
@@ -6376,7 +6375,7 @@ function drawSheet() {
     const go = mk("button", "nxc-go nxsh-add"); go.type = "button"; go.setAttribute("data-sz-btn", "buy-go");
     go.append(mk("span", "nxc-go-l", on ? "Add to cart" : (d.s === "soon" ? "Restocking" : "Sold out")), mk("span", "nxc-go-p", on && p.now != null ? N.moneyUI(p.now * cur.add) : ""));
     go.disabled = !on || room <= 0;
-    go.setAttribute("aria-label", on ? ("Add to cart: " + cur.add + " \u00d7 " + k + (p.now != null ? ", " + N.moneyUI(p.now * cur.add) : "")) : ((d.s === "soon" ? "Restocking: " : "Sold out: ") + k));
+    go.setAttribute("aria-label", on ? ("Add to cart" + (p.now != null ? " " + N.moneyUI(p.now * cur.add) : "") + ", " + cur.add + " \u00d7 " + k) : ((d.s === "soon" ? "Restocking: " : "Sold out: ") + k));
     go.addEventListener("click", () => { const h = N.picks.has(k) ? N.qty(k) : 0; if (h >= N.capQ(k)) { N.capMsg(k); return; } const q = cur.add; cur.add = 1; addKey(rec, d, h + q); bump(go); });
     bar.append(st, go); F.append(bar); }
   if (focusBtn) shRefocus(focusBtn);
