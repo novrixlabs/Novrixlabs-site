@@ -7071,4 +7071,121 @@ html.nxm-open,html.nxm-open body{overflow:hidden}
   matchMedia("(min-width:900px)").addEventListener("change", (e) => { if (e.matches) close(false); });
 })();
 </script>
+
+<style id="top-spacing">
+/* Top-of-page spacing: visible chips, first-screen live board, sticky stack, shop jump. */
+/* Phone hero: shrink the emblem and tighten the stack so the live board clears the tab bar. */
+@media (max-width:899.98px){
+  .nxhero{padding:8px 0 0!important;gap:8px!important}
+  .nx-reactor{width:min(42vw,148px)!important}
+  .nxhero .nx-uline{margin-top:8px!important}
+  .nx-lede{margin-top:12px!important}
+  .nx-cut{margin-top:12px!important}
+  .nx-ctas{margin-top:12px!important}
+  .nxboard{margin-top:16px!important}
+}
+@media (max-width:899.98px){
+  html[lang="es"] .nx-reactor{width:min(36vw,128px)!important}
+  html[lang="es"] .nxhero h1,html[lang="es"] .nx-h1m{font-size:clamp(2.05rem,8.8vw,3.1rem)!important}
+}
+@media (max-width:400px){
+  .nx-reactor{width:min(34vw,116px)!important}
+  .nx-lede{font-size:.9375rem!important;margin-top:8px!important}
+  .nxhero-copy>.nxey{letter-spacing:.1em!important}
+  html[lang="es"] .nx-reactor{width:min(30vw,100px)!important}
+  html[lang="es"] .nxhero h1,html[lang="es"] .nx-h1m{font-size:clamp(1.85rem,8.2vw,2.45rem)!important}
+  html[lang="es"] .nx-lede{font-size:.9rem!important}
+}
+
+/* Phone/tablet chips: wrap so every label stays fully on screen. No edge fade cutting text. */
+@media (max-width:1023.98px){
+  .nxchiprow{
+    flex-direction:column!important;
+    flex-wrap:nowrap!important;
+    align-items:stretch!important;
+    overflow:visible!important;
+    overflow-x:visible!important;
+    overflow-y:visible!important;
+    mask-image:none!important;
+    -webkit-mask-image:none!important;
+    padding:8px 0 10px!important;
+    gap:8px!important;
+  }
+  .nxchiprow.gutter-fade-l,
+  .nxchiprow.gutter-fade-r,
+  .nxchiprow.fade-l,
+  .nxchiprow.fade-r,
+  .nxchiprow.fade-l.fade-r{
+    mask-image:none!important;
+    -webkit-mask-image:none!important;
+  }
+  .nxchiprow::before,
+  .nxchiprow::after{display:none!important;content:none!important;width:0!important;opacity:0!important}
+  .nxchiprow .chips,
+  .nxchiprow .gchips,
+  .nxchiprow .fchips{
+    display:flex!important;
+    flex-wrap:wrap!important;
+    align-items:center!important;
+    overflow:visible!important;
+    overflow-x:visible!important;
+    overflow-y:visible!important;
+    width:100%!important;
+    max-width:100%!important;
+    margin:0!important;
+    padding:0!important;
+    gap:8px!important;
+    mask-image:none!important;
+    -webkit-mask-image:none!important;
+    scroll-snap-type:none!important;
+  }
+  .nxchiprow .chip{
+    flex:none!important;
+    max-width:100%;
+    white-space:nowrap!important;
+  }
+}
+
+/* Sticky chips / search sit flush under the sale + header; cards clear the real bar height. */
+/* html already has scroll-padding-top of sale + header + 16px; don't stack another header offset. */
+#shop.sh{scroll-margin-top:0!important}
+.nxgrp,article.nxc,.nxc{scroll-margin-top:calc(var(--chips-h,0px) + 8px)!important}
+@media (max-width:700px){
+  .nxchiprow{
+    top:calc(var(--nx-hdr) + var(--sale-h,0px))!important;
+    background:#06060a!important;
+  }
+}
+
+/* Product-count row: don't clip "Prices before any sale" on a narrow phone. */
+.nxmeta{flex-wrap:wrap!important;min-width:0}
+.nxmeta span{min-width:0;overflow-wrap:anywhere}
+
+/* Search + VIP stay on one even row on phones (input and Apply share a 44px height). */
+@media (max-width:1023.98px){
+  #vtop .codeb, .vtop .codeb{align-items:center!important}
+}
+</style>
+<script id="top-spacing-js">
+(() => {
+  const set = () => {
+    const mobile = matchMedia("(max-width:700px)").matches;
+    const el = mobile ? document.querySelector(".nxchiprow") : document.querySelector(".bar");
+    const on = el && getComputedStyle(el).display !== "none";
+    document.documentElement.style.setProperty("--chips-h", (on ? el.offsetHeight : 0) + "px");
+  };
+  const start = () => {
+    set();
+    if (typeof ResizeObserver === "function") {
+      const row = document.querySelector(".nxchiprow");
+      const bar = document.querySelector(".bar");
+      if (row) new ResizeObserver(set).observe(row);
+      if (bar) new ResizeObserver(set).observe(bar);
+    }
+    addEventListener("resize", set);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>
 </body></html>
