@@ -1189,6 +1189,7 @@ html.is-vip b.dealp{color:#ff9a5c}
     <button class="nxib" id="nx-search" type="button" aria-label="Search products"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button>
     <span class="nxh-lng" id="nxh-lng"></span>
     <button class="nxib" id="nx-cart" type="button" aria-label="Open cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.2 11.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L21 8H6.1"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg><span class="nxbadge" id="nx-cart-n" hidden>0</span></button>
+    <button class="nxib nxh-burger" id="nx-menu" type="button" aria-label="Menu" aria-controls="nxm" aria-expanded="false" data-noes><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
   </div>
 </header>
 <div class="wrap" id="top">
@@ -1527,7 +1528,7 @@ window.NX_ES = {t: {
 "Good to know": "Bueno saberlo", "How ordering works": "Cómo pedir", "Shipping & policies": "Envíos y políticas", "FAQ": "FAQ", "About": "Acerca de", "Request a product": "Pedir un producto", "Research": "Investigación",
 "Choose a size": "Elige un tamaño", "Lab report": "Informe de laboratorio", "No lab report for this size yet.": "Aún no hay informe de laboratorio para este tamaño.",
 "Lab test in progress.": "Prueba de laboratorio en curso.", "Tests waiting": "Pruebas en espera", "tests waiting": "pruebas en espera", "Results pending": "Resultados pendientes", "results pending": "resultados pendientes", "Sent to lab — results pending": "Enviado al laboratorio — resultados pendientes", "Explore in 3D": "Explorar en 3D", "All reports for this product": "Todos los informes de este producto",
-"Add to cart": "Agregar al carrito", "Update cart": "Actualizar carrito", "Remove": "Quitar", "Notify me": "Avísame", "Alert requested": "Aviso solicitado", "Alert set": "Aviso listo",
+"Add to cart": "Agregar al carrito", "Select options": "Elegir opciones", "Update cart": "Actualizar carrito", "Remove": "Quitar", "Notify me": "Avísame", "Alert requested": "Aviso solicitado", "Alert set": "Aviso listo",
 "Added to your cart": "Agregado a tu carrito", "Cart updated": "Carrito actualizado", "Removed from your cart": "Quitado de tu carrito",
 "limit 2 per order": "máximo 2 por pedido", "From": "Desde", "Sold out": "Agotado", "Best seller": "Más vendido", "Blend": "Mezcla",
 "For research use only. Not for human or animal consumption.": "Solo para uso en investigación. No apto para consumo humano o animal.",
@@ -1642,7 +1643,8 @@ window.NX_ES = {t: {
 "Street, city, region, postal code, country": "Calle, ciudad, región, código postal, país",
 "How soon you need it, anything else": "Para cuándo lo necesitas, u otra indicación",
 "you@email.com": "tucorreo@email.com",
-"Results pending": "Resultados pendientes"
+"Results pending": "Resultados pendientes",
+"Quantity": "Cantidad", "HPLC purity": "Pureza HPLC"
 }, rx: [
 ["^(.+)\\. Leave your email and you\u2019ll get one message when it\u2019s back in stock\\. No spam\\.$", "$1. Deja tu correo y recibirás un único aviso cuando vuelva a estar disponible. Sin spam."],
 ["^You\u2019ll get one email the moment (.+) is back in stock\\.$", "Recibirás un correo en cuanto $1 vuelva a estar disponible."],
@@ -1703,7 +1705,7 @@ window.NX_ES = {t: {
 ["^Remove (.+) from kit$", "Quitar $1 del kit"],
 ["^Empty slot (\\d+) of (\\d+)$", "Espacio vacío $1 de $2"],
 ["^Add (.+), doesn't count toward kit discounts$", "Agregar $1, no cuenta para los descuentos del kit"],
-["^(\\d+) products$", "$1 productos"], ["^View (.+) details$", "Ver detalles de $1"], ["^Add (.+) to your cart$", "Agregar $1 a tu carrito"],
+["^(\\d+) products$", "$1 productos"], ["^View (.+) details$", "Ver detalles de $1"], ["^Select options for (.+)$", "Elegir opciones de $1"], ["^(.+) vial$", "Vial de $1"], ["^Add to cart: (.+)$", "Agregar al carrito: $1"], ["^Add to cart (\\$[\\d,.]+), (.+)$", "Agregar al carrito $1, $2"], ["^Add to cart, (.+)$", "Agregar al carrito, $1"], ["^Restocking: (.+)$", "Reabasteciendo: $1"], ["^Sold out: (.+)$", "Agotado: $1"], ["^Add (.+) to your cart$", "Agregar $1 a tu carrito"],
 ["^(\\d+) of (\\d+) reviews are five stars$", "$1 de $2 reseñas son de cinco estrellas"], ["^(\\d+) sizes$", "$1 tamaños"], ["^Verify at (.+)$", "Verificar en $1"], ["^Restocking · (.+)$", "Reabasteciendo · $1"], ["^Limit (\\d+) per order$", "Máximo $1 por pedido"], ["^(\\d\\.\\d) from researchers$", "$1 de reseñas"], ["^Open cart, (\\d+) items?$", "Abrir carrito, $1 artículos"], ["^Choose a size of (.+)$", "Elige un tamaño de $1"], ["^Get an email when (.+) is back$", "Recibe un correo cuando $1 vuelva"], ["^(\\d+) reports$", "$1 informes"], ["^(\\d+) of (\\d+) sizes$", "$1 de $2 tamaños"], ["^(.+) in testing$", "$1 en prueba"], ["^(.+)% pure$", "$1% de pureza"], ["^(.+) · (\\d+\\.\\d+)%$", "$1 · $2%"]
 ]};
 </script>
@@ -6050,48 +6052,91 @@ const priceOf = (it, d) => { const k = keyOf(it, d), P = N.PRICE[k], NP = N.NPRI
 const priceEl = (it, d, cls) => { const p = priceOf(it, d), s = mk("span", cls || "nxpr"); if (p.was && p.was > p.now) s.append(mk("s", null, N.moneyUI(p.was)), " ", mk("b", p.tag, N.moneyUI(p.now))); else s.append(mk("b", null, p.now != null ? N.moneyUI(p.now) : "–")); return s; };
 /* vial art: cap colour from the CAPS line */
 const DEFS = (() => { const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("width", "0"); sv.setAttribute("height", "0"); sv.setAttribute("aria-hidden", "true"); sv.style.position = "absolute";
-  sv.innerHTML = '<defs><linearGradient id="nxg" x1="0" x2="1"><stop offset="0" stop-color="#cfd3e6" stop-opacity=".22"/><stop offset=".18" stop-color="#fff" stop-opacity=".5"/><stop offset=".4" stop-color="#9aa0c0" stop-opacity=".1"/><stop offset=".85" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#8d90a0" stop-opacity=".35"/></linearGradient><linearGradient id="nxr" x1="0" x2="1"><stop offset="0" stop-color="#8d90a0"/><stop offset=".45" stop-color="#f4f5f8"/><stop offset="1" stop-color="#6f7282"/></linearGradient><linearGradient id="nxl" x1="0" x2="1"><stop offset="0" stop-color="#9b4dff"/><stop offset=".55" stop-color="#5d5dff"/><stop offset="1" stop-color="#2f8cff"/></linearGradient></defs>';
+  /* shared defs for every vial: glass, crimp, holographic label, rule, sheen, label clip */
+  sv.innerHTML = '<defs><linearGradient id="nxg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".07" stop-color="#dfe6ff" stop-opacity=".1"/><stop offset=".5" stop-color="#cfd8ff" stop-opacity=".03"/><stop offset=".93" stop-color="#dfe6ff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".3"/></linearGradient><linearGradient id="nxr" x1="0" x2="1"><stop offset="0" stop-color="#6d707c"/><stop offset=".22" stop-color="#d9dce4"/><stop offset=".38" stop-color="#fbfcff"/><stop offset=".62" stop-color="#b9bcc8"/><stop offset=".85" stop-color="#8a8d99"/><stop offset="1" stop-color="#55586a"/></linearGradient><linearGradient id="nxl" x1="0" x2="1"><stop offset="0" stop-color="#2f8cff"/><stop offset=".5" stop-color="#9b4dff"/><stop offset="1" stop-color="#ff4fb4"/></linearGradient><linearGradient id="nxcyl" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".92"/><stop offset=".06" stop-color="#000" stop-opacity=".6"/><stop offset=".16" stop-color="#000" stop-opacity=".22"/><stop offset=".3" stop-color="#fff" stop-opacity=".07"/><stop offset=".42" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity=".06"/><stop offset=".84" stop-color="#000" stop-opacity=".22"/><stop offset=".95" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity=".95"/></linearGradient><linearGradient id="nxspec" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset=".245" stop-color="#fff" stop-opacity=".55"/><stop offset=".27" stop-color="#fff" stop-opacity=".22"/><stop offset=".33" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#fff" stop-opacity="0"/><stop offset=".885" stop-color="#fff" stop-opacity=".22"/><stop offset=".91" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="nxpow" x1="0" x2="1"><stop offset="0" stop-color="#a9a6b4"/><stop offset=".25" stop-color="#f4f2f8"/><stop offset=".55" stop-color="#fff"/><stop offset=".85" stop-color="#d4d1dc"/><stop offset="1" stop-color="#8f8c9a"/></linearGradient><linearGradient id="nxsheen" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#7ad7ff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset=".56" stop-color="#ff7ad9" stop-opacity=".2"/><stop offset=".64" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="nxholo" cx=".46" cy=".45" r=".7"><stop offset="0" stop-color="#05050a"/><stop offset=".45" stop-color="#0b0b1a"/><stop offset=".8" stop-color="#1b2390"/><stop offset="1" stop-color="#3a1fb0"/></radialGradient><linearGradient id="nxswo" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1e3bff"/><stop offset=".45" stop-color="#3f8cff"/><stop offset=".7" stop-color="#8a5bff"/><stop offset="1" stop-color="#d36bff"/></linearGradient><linearGradient id="nxspf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/><stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="nxspm" maskContentUnits="userSpaceOnUse"><rect x="0" y="56" width="100" height="104" fill="url(#nxspf)"/></mask><clipPath id="nxband"><path d="M14 89A36 5 0 0 0 86 89V133A36 5 0 0 1 14 133z"/></clipPath><clipPath id="nxbody"><path d="M31 44h38v3c9 2 17 6 17 15v92a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V62c0-9 8-13 17-15z"/></clipPath><path id="nxvb1" d="M15 106A32.0 4.5 0 0 0 79 106"/><path id="nxvb2a" d="M15 100.6A32.0 4.5 0 0 0 79 100.6"/><path id="nxvb2b" d="M15 108.6A32.0 4.5 0 0 0 79 108.6"/><path id="nxvbm1" d="M15 116A32.0 4.5 0 0 0 79 116"/><path id="nxvbm2" d="M15 117.4A32.0 4.5 0 0 0 79 117.4"/><path id="nxvbr1" d="M29 125.8A18.0 2.6 0 0 0 65 125.8"/><path id="nxvbr2" d="M29 126.4A18.0 2.6 0 0 0 65 126.4"/><path id="nxvpN" d="M78.4 130V94"/><path id="nxvpL" d="M80.9 130V94"/></defs>';
   document.body.prepend(sv); return sv.firstChild; })();
 const capId = (c) => { const id = "nxcap" + c.replace(/[^0-9a-f]/gi, ""); if (!document.getElementById(id)) { const g = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient"); g.id = id; g.setAttribute("x1", "0"); g.setAttribute("x2", "1");
   g.innerHTML = `<stop offset="0" stop-color="${c}" stop-opacity=".75"/><stop offset=".35" stop-color="${c}"/><stop offset=".55" stop-color="#fff" stop-opacity=".55"/><stop offset=".7" stop-color="${c}"/><stop offset="1" stop-color="#000" stop-opacity=".6"/>`; DEFS.append(g); } return id; };
+/* Vial mockup: clear 3 ml glass vial, silver crimp + flip-top (cap colour from the CAPS line), and the Novrix holographic label:
+   iridescent blue/purple shards, dark angled centre panel with the product name and strength as live text, a blue-to-pink rule,
+   RESEARCH USE ONLY, and NOVRIX / LABS running vertically on the right edge. One template for every product, drawn from DATA. */
+const vialLines = (name) => {
+  const n = String(name).replace(/\s+blend$/i, "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim().toUpperCase();
+  if (n.length <= 12 || !n.includes(" ")) return [n];
+  const w = n.split(" "); let best = [n], diff = Infinity;
+  for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(" "), b = w.slice(i).join(" "), df = Math.abs(a.length - b.length); if (df < diff) { diff = df; best = [a, b]; } }
+  return best;
+};
 function vial(rec, d) {
-  const cap = (d && d.cap) || (rec.doses.find((x) => x.s === "in") || rec.doses[0]).cap, c = /^#[0-9a-f]{3,8}$/i.test((N.CAPS[cap] || [])[0] || "") ? N.CAPS[cap][0] : "#7b3fe4", ci = capId(c);
-  const nm0 = rec.it.name.replace(/\s+blend$/i, ""), nm = nm0.length > 11 ? nm0.split(/[ (]/)[0] : nm0;
-  const nameSize = nm.length > 8 ? 9 : 11, fit = 42;
-  return `<svg class="nxvial" viewBox="0 0 80 150" aria-hidden="true"><rect x="18" y="6" width="44" height="20" rx="4" fill="url(#${ci})"/><rect x="21" y="26" width="38" height="9" fill="url(#nxr)"/><path d="M24 35h32v6c6 2 10 5 10 11v84a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8V52c0-6 4-9 10-11z" fill="#0d0d16" fill-opacity=".55" stroke="rgba(255,255,255,.35)"/><path d="M16 118h48v18a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6z" fill="#f2efe9" fill-opacity=".92"/><rect x="14" y="66" width="52" height="44" fill="#0b0b12"/><rect x="14" y="66" width="52" height="2" fill="url(#nxl)"/><rect x="14" y="108" width="52" height="2" fill="url(#nxl)"/><text class="nxv-nm" x="40" y="85" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="${nameSize}" fill="#fff">${esc(nm.toUpperCase())}</text><text class="nxv-br" x="40" y="96" text-anchor="middle" font-family="Michroma,Arial" font-size="4.15" fill="#b9a6ff" textLength="${fit}" lengthAdjust="spacing">NOVRIX LABS</text><text class="nxv-ru" x="40" y="104" text-anchor="middle" font-family="Arial" font-size="3.45" fill="#8d8ca0" textLength="${fit}" lengthAdjust="spacing">RESEARCH USE ONLY</text><path d="M14 52c0-6 4-9 10-11h32c6 2 10 5 10 11v84a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z" fill="url(#nxg)"/></svg>`;
+  const dd = d || rec.doses.find((x) => x.s === "in") || rec.doses[0];
+  const cap = (dd && dd.cap) || (rec.doses.find((x) => x.s === "in") || rec.doses[0]).cap, c = /^#[0-9a-f]{3,8}$/i.test((N.CAPS[cap] || [])[0] || "") ? N.CAPS[cap][0] : "#7b3fe4", ci = capId(c);
+  const L = vialLines(rec.it.name), two = L.length > 1, st = dd ? dz(dd) : "";
+  const T = (cls, href, size, w, fill, txt, extra) => `<text class="${cls}" font-family="Inter,Arial,sans-serif" font-weight="${w}" font-size="${size}" fill="${fill}" data-noes=""><textPath href="#${href}" startOffset="50%" text-anchor="middle"${extra || ""}>${esc(txt)}</textPath></text>`;
+  const nm = two ? T("nxv-nm", "nxvb2a", 7.6, 800, "#fff", L[0]) + T("nxv-nm", "nxvb2b", 7.6, 800, "#fff", L[1]) : T("nxv-nm", "nxvb1", L[0].length > 8 ? 9.5 : 11.5, 800, "#fff", L[0]);
+  return `<svg class="nxvial" viewBox="0 0 100 172" aria-hidden="true" data-noes="">`
+    + `<ellipse class="nxv-floor" cx="50" cy="163" rx="38" ry="4" fill="#000" fill-opacity=".6"/>`
+    /* lyophilised cake below the label, seen through the glass */
+    + `<g clip-path="url(#nxbody)"><path d="M14 133.6A36 5 0 0 1 86 133.6A36 5 0 0 1 14 133.6z" fill="#dcd9e4"/><path d="M14 133.6A36 5 0 0 0 86 133.6V160H14z" fill="url(#nxpow)"/><path d="M15 133.6A35 5 0 0 0 85 133.6" stroke="#fff" stroke-width=".6" fill="none" stroke-opacity=".7"/></g>`
+    /* label bounds (the band is this rect, clipped to the cylinder's curved edges) */
+    + `<g class="nxv-lab" clip-path="url(#nxband)"><rect x="14" y="84" width="72" height="56" fill="url(#nxholo)"/>`
+    /* holographic shards and streaks, inside the band only */
+    + `<path d="M14 133C34 130 58 131 86 110V140H14z" fill="url(#nxswo)" fill-opacity=".92"/><path d="M14 136C36 133 60 134 86 116" stroke="#9fe3ff" stroke-width=".7" stroke-opacity=".8" fill="none"/><path d="M14 114L42 140H14z" fill="#2140ff" fill-opacity=".85"/><path d="M14 124L30 112L24 140H14z" fill="#2f6bff" fill-opacity=".55"/><path d="M20 140L44 118L58 140z" fill="#45b8ff" fill-opacity=".35"/>`
+    + `<path d="M56 84H86V112z" fill="#8a3bff" fill-opacity=".9"/><path d="M66 84H86V98z" fill="#c45bff" fill-opacity=".5"/><path d="M86 120V140H62z" fill="#6a2be0" fill-opacity=".7"/><path d="M14 84H32L14 100z" fill="#3b4bff" fill-opacity=".6"/>`
+    + `<path d="M14 118L30 108M64 136L86 120M60 86L86 102" stroke="#9fe3ff" stroke-opacity=".6" stroke-width=".5" fill="none"/><path d="M14 120L44 98" stroke="#fff" stroke-opacity=".4" stroke-width="1.1"/>`
+    + nm
+    + T("nxv-st", two ? "nxvbm2" : "nxvbm1", two ? 6.6 : 8.2, 800, "#fff", st)
+    + `<path d="${two ? "M31 121.6A16 2.3 0 0 0 63 121.6" : "M31 120.8A16 2.3 0 0 0 63 120.8"}" stroke="url(#nxl)" stroke-width="1.1" fill="none" stroke-linecap="round"/>`
+    + T("nxv-ru", two ? "nxvbr2" : "nxvbr1", 2.7, 700, "#e4e6f2", "RESEARCH USE ONLY", ' textLength="30" lengthAdjust="spacing"')
+    /* NOVRIX / LABS on the right, where the label wraps away: glyphs squeezed across (foreshortened) */
+    + T("nxv-br", "nxvpN", 3.4, 800, "#fff", "NOVRIX", ' textLength="30" lengthAdjust="spacingAndGlyphs"')
+    + T("nxv-lb", "nxvpL", 1.5, 700, "#d9dcff", "LABS", ' textLength="11" lengthAdjust="spacing"')
+    + `<rect class="nxv-sheen" x="-60" y="84" width="80" height="56" fill="url(#nxsheen)"/><rect x="14" y="84" width="72" height="56" fill="url(#nxcyl)"/></g>`
+    /* band edges: a faint lip where the label meets the glass */
+    + `<path d="M14 89A36 5 0 0 1 86 89" stroke="#8f9cff" stroke-opacity=".22" stroke-width=".5" fill="none"/><path d="M14 89A36 5 0 0 0 86 89" stroke="#fff" stroke-opacity=".55" stroke-width=".5" fill="none"/><path d="M14 133A36 5 0 0 0 86 133" stroke="#000" stroke-opacity=".55" stroke-width=".6" fill="none"/>`
+    /* clear glass: faint tint, bright thin walls, thick base, shoulder glints */
+    + `<path d="${"M31 44h38v3c9 2 17 6 17 15v92a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V62c0-9 8-13 17-15z"}" fill="url(#nxg)" stroke="rgba(235,240,255,.55)" stroke-width=".6"/>`
+    + `<path d="M16.4 64V150M83.6 64V150" stroke="#fff" stroke-opacity=".12" stroke-width=".5" fill="none"/><path d="M18 155A32 4.4 0 0 0 82 155" stroke="#fff" stroke-opacity=".4" stroke-width="1.1" fill="none"/><path d="M20 58c3-4 7-6 11-7" stroke="#fff" stroke-opacity=".5" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M80 58c-2-3-5-5-8-6" stroke="#fff" stroke-opacity=".22" stroke-width=".8" fill="none" stroke-linecap="round"/>`
+    + `<g mask="url(#nxspm)"><rect x="14" y="56" width="72" height="104" fill="url(#nxspec)" clip-path="url(#nxbody)"/></g>`
+    /* neck, crimp (rolled lower edge), flip-top */
+    + `<rect x="31" y="35" width="38" height="10" fill="url(#nxg)" stroke="rgba(235,240,255,.45)" stroke-width=".5"/>`
+    + `<path d="M22 15h56v17A4.5 2.6 0 0 1 73.5 35H26.5A4.5 2.6 0 0 1 22 32z" fill="url(#nxr)"/><path d="M22 31A28 3.2 0 0 0 78 31" stroke="#000" stroke-opacity=".25" stroke-width=".7" fill="none"/><path d="M22 15A28 3.2 0 0 0 78 15" stroke="#fff" stroke-opacity=".45" stroke-width=".5" fill="none"/>`
+    + `<path d="M24 7.5h52v7.5A26 3 0 0 1 24 15z" fill="url(#${ci})"/><ellipse cx="50" cy="7.5" rx="26" ry="3.2" fill="url(#${ci})"/><ellipse cx="50" cy="7.5" rx="26" ry="3.2" fill="#fff" fill-opacity=".2"/><ellipse cx="50" cy="7.6" rx="9" ry="1.2" fill="#000" fill-opacity=".22"/>`
+    + `</svg>`;
 }
 function fitVial(root) {
-  const maxW = 42, nodes = root && root.matches && root.matches("svg.nxvial") ? [root] : [...((root && root.querySelectorAll) ? root.querySelectorAll("svg.nxvial") : [])];
-  for (const svg of nodes) {
-    const t = svg.querySelector(".nxv-nm"); if (!t) continue;
-    try { t.removeAttribute("textLength"); t.removeAttribute("lengthAdjust"); if (t.getBBox().width > maxW) { t.setAttribute("textLength", String(maxW)); t.setAttribute("lengthAdjust", "spacingAndGlyphs"); } } catch (e) {}
+  const nodes = root && root.matches && root.matches("svg.nxvial") ? [root] : [...((root && root.querySelectorAll) ? root.querySelectorAll("svg.nxvial") : [])];
+  for (const svg of nodes) for (const [sel, maxW] of [[".nxv-nm", 46], [".nxv-st", 40]]) for (const t of svg.querySelectorAll(sel)) {
+    try { /* shrink the type first (keeps the label's wide bold look), squeeze only as a last resort */
+      t.removeAttribute("textLength"); t.removeAttribute("lengthAdjust"); const f0 = +(t.dataset.fs || (t.dataset.fs = t.getAttribute("font-size"))); t.setAttribute("font-size", String(f0));
+      const w = t.getBBox().width; if (w > maxW) { const f = Math.max(f0 * .62, f0 * maxW / w); t.setAttribute("font-size", f.toFixed(2)); if (t.getBBox().width > maxW) { t.setAttribute("textLength", String(maxW)); t.setAttribute("lengthAdjust", "spacingAndGlyphs"); } } } catch (e) {}
   }
 }
+/* the card's vial shows the strength picked in its size menu */
+document.addEventListener("change", (e) => { const sel = e.target; if (!sel || !sel.matches || !sel.matches("article.nxc .nxc-sel")) return; const a = sel.closest("article.nxc"), rec = BY.get(a.dataset.slug), d = rec && rec.doses[+sel.value], t = a.querySelector(".nxc-plate .nxv-st"); if (t && d) { t.textContent = dz(d); fitVial(t.closest("svg")); } });
 document.fonts && document.fonts.ready && document.fonts.ready.then(() => fitVial(document)).catch(() => {});const bestPur = (rec) => { const v = rec.doses.flatMap((d) => N.coaList(d).map((c) => parseFloat(c.purity))).filter((x) => x > 0); return v.length ? Math.max(...v) : 0; };
+/* product photos: one pre-rendered WebP per product and strength (assets/vials/<slug>-<strength>.webp); SVG vial if a photo is missing */
+const VIMG = new Set(["5-amino-1mq-500mg","5-amino-1mq-50mg","adalank-10mg","adamax-1032-10mg","ara-290-30mg","bpc-157-10mg","cartalax-20mg","cjc-1295-no-dac-and-ipamorelin-10mg","cjc-1295-no-dac-and-ipamorelin-20mg","dsip-10mg","eloralintide-10mg","eros-12mg","ghk-cu-100mg","hcg-10000iu","igf-1-lr3-1mg","ipamorelin-10mg","kisspeptin-10-10mg","klow-80mg","korean-pink-glutathione-1200mg","kpv-10mg","melanotan-2-10mg","mots-c-40mg","nad-plus-buffered-1000mg","neurosync-21mg","nvl-r3-100mg","nvl-r3-10mg","nvl-r3-20mg","nvl-r3-30mg","nvl-r3-40mg","nvl-r3-60mg","nvl-t2-120mg","nvl-t2-20mg","nvl-t2-30mg","nvl-t2-40mg","nvl-t2-60mg","pt-141-10mg","reconstitution-solution-10ml","selank-10mg","semax-10mg","ss-31-50mg","tb-500-10mg","tesamorelin-20mg","testagen-20mg","thymosin-alpha-1-10mg","tri-heal-blend-30mg","tri-heal-blend-60mg","wolverine-blend-20mg","wolverine-blend-30mg"]);
+const vkey = (d) => dz(d).toLowerCase().replace(/[^a-z0-9]/g, "");
+function vialPhoto(rec, d, eager) {
+  const f = rec.slug + "-" + vkey(d), pl = mk("div", "nxc-plate nxph");
+  if (!VIMG.has(f)) { pl.classList.remove("nxph"); pl.innerHTML = vial(rec, d); fitVial(pl); return pl; }
+  const im = document.createElement("img"); im.src = "assets/vials/" + f + ".webp"; im.width = 600; im.height = 750; im.decoding = "async"; im.loading = eager ? "eager" : "lazy";
+  im.alt = rec.it.name + " " + dz(d) + " vial"; pl.append(im); return pl;
+}
+const priceSpan = (rec) => { const ps = rec.doses.map((d) => priceOf(rec.it, d)).filter((p) => p.now != null); if (rec.doses.length < 2 || !ps.length) return priceEl(rec.it, rec.doses[0], "nxpr nxc-price");
+  const lo = Math.min(...ps.map((p) => p.now)), hi = Math.max(...ps.map((p) => p.now)), s = mk("span", "nxpr nxc-price"), b = mk("b", ps.some((p) => p.was > p.now) ? (ps.find((p) => p.tag) || {}).tag || null : null, lo === hi ? N.moneyUI(lo) : N.moneyUI(lo) + " \u2013 " + N.moneyUI(hi)); s.append(b); return s; };
 let tt; const toast = (m) => { const t = $("#nx-toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); };
 
 /* ---------- product cards (rendered from the menu's own filter/search output) ---------- */
 const io = !RM && "IntersectionObserver" in window ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }, {rootMargin: "0px 0px -4% 0px"}) : null;
 function syncCardAdd(a) {
-  const rec = BY.get(a.dataset.slug); if (!rec) return;
-  const sel = a.querySelector(".nxc-sel"), qn = a.querySelector(".nxc-step-n"), go = a.querySelector(".nxc-go"), pr = a.querySelector(".nxc-selpr");
-  if (!sel || !qn || !go) return;
-  const d = rec.doses[+sel.value] || rec.doses[0], on = N.avail(d.s), k = keyOf(rec.it, d), p = priceOf(rec.it, d);
-  const have = N.picks.has(k) ? N.qty(k) : 0, cap = N.capQ(k), room = Math.max(0, cap - have);
-  let q = Math.max(1, parseInt(qn.textContent, 10) || 1);
-  if (room > 0) q = Math.min(q, room); else q = 1;
-  qn.textContent = String(q);
-  if (pr) { pr.replaceChildren(priceEl(rec.it, d)); if (q > 1 && p.now != null) pr.append(mk("span", "nxc-selpr-q", " ×" + q)); pr.hidden = !pr.querySelector("s"); }
-  const mn = a.querySelector(".nxc-step-m"), pl2 = a.querySelector(".nxc-step-p");
-  if (mn) mn.disabled = !on || q <= 1;
-  if (pl2) pl2.disabled = !on || room <= 0 || q >= room;
+  const rec = BY.get(a.dataset.slug), go = a.querySelector(".nxc-go"); if (!rec || !go) return;
+  if (rec.doses.length > 1) { const n = rec.doses.reduce((s, d) => s + (N.picks.has(keyOf(rec.it, d)) ? N.qty(keyOf(rec.it, d)) : 0), 0); go.classList.toggle("on", n > 0); return; }
+  const d = rec.doses[0], on = N.avail(d.s), k = keyOf(rec.it, d), p = priceOf(rec.it, d);
+  const have = N.picks.has(k) ? N.qty(k) : 0, room = Math.max(0, N.capQ(k) - have);
   go.disabled = !on || room <= 0;
-  const gp = go.querySelector(".nxc-go-p");
-  if (gp) gp.textContent = (on && p.now != null) ? N.moneyUI(p.now * q) : "";
-  const gl = go.querySelector(".nxc-go-l");
-  if (gl && !on) gl.textContent = (d.s === "soon") ? "Restocking" : "Sold out";
-  else if (gl) gl.textContent = "Add";
-  go.setAttribute("aria-label", on ? ("Add " + (p.now != null ? N.moneyUI(p.now * q) + " — " : "") + q + " of " + k + " to your cart") : (k + " is " + (d.s === "soon" ? "restocking" : "sold out")));
+  const gl = go.querySelector(".nxc-go-l"); if (gl) gl.textContent = on ? "Add to cart" : (d.s === "soon" ? "Restocking" : "Sold out");
+  go.setAttribute("aria-label", on ? ("Add to cart: " + k + (p.now != null ? ", " + N.moneyUI(p.now) : "")) : ((d.s === "soon" ? "Restocking: " : "Sold out: ") + k));
   go.classList.toggle("on", have > 0);
 }
 const NX_ALIAS = {"nvl-r3":"RETA","nvl-t2":"TIRZ"};
@@ -6108,51 +6153,23 @@ function aliasTag(rec) {
   return s;
 }
 function card(rec, i) {
-  const a = mk("article", "nxc" + (rec.s === "out" || rec.s === "soon" ? " dim" : "")); a.id = rec.slug; a.dataset.slug = rec.slug;
+  const a = mk("article", "nxc nxc2" + (rec.s === "out" || rec.s === "soon" ? " dim" : "")); a.id = rec.slug; a.dataset.slug = rec.slug;
   const ok = rec.doses.filter((d) => N.avail(d.s)), pool = ok.length ? ok : rec.doses, from = pool.reduce((m, d) => { const p = priceOf(rec.it, d).now; return p != null && p < m.p ? {p, d} : m; }, {p: Infinity, d: pool[0]});
-  const pur = bestPur(rec), bs = !rec.nop && rec.doses.some((d) => d.badge === "Best seller");
+  const pur = bestPur(rec), bs = !rec.nop && rec.doses.some((d) => d.badge === "Best seller"), multi = rec.doses.length > 1;
   const hit = mk("button", "nxc-hit"); hit.type = "button"; hit.setAttribute("aria-label", "View " + rec.it.name + " details");
-  const pl = mk("div", "nxc-plate"); pl.innerHTML = vial(rec, from.d); fitVial(pl);
-  const st = mk("span", "nxpill"); st.setAttribute("aria-label", SL[rec.s]); const shortL = {in:"Stock",low:"Low",soon:"Soon",out:"Out"}[rec.s] || SL[rec.s]; st.append(mk("i", "nxdot nx-" + rec.s), mk("span", "nxpill-l", SL[rec.s]), mk("span", "nxpill-c", shortL)); pl.append(st);
-  if (pur) { const c = mk("span", "nxcoa"); c.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>'; c.append(pur.toFixed(2) + "%"); c.title = "HPLC purity"; pl.append(c); }
-  const b = mk("div", "nxc-b"); const _h3 = mk("h3", rec.it.name.length > 16 ? "long" : null, rec.it.name);
-  b.append(mk("span", "nxc-cat", N.SHORT[rec.cat] || rec.cat), _h3, mk("span", "nxc-sz", sizeSpan(rec)));
-  { const tag = aliasTag(rec); if (tag) _h3.after(tag); }
-  if (bs) b.append(mk("span", "nxbsel", "Best seller"));
-  const waiting = rec.doses.filter((d) => d.pend && !N.coaList(d).length);
-  let waitLine = null;
-  if (waiting.length) {
-    waitLine = mk("p", "nxc-wait");
-    const nameSizes = rec.doses.length > 1 && waiting.length < rec.doses.length;
-    const sizes = waiting.map(dz).join(" · ");
-    const k = mk("span", "nxc-wait-k");
-    k.append(document.createTextNode("Results pending"));
-    if (nameSizes) k.append(document.createTextNode(" ·"));
-    waitLine.append(k);
-    if (nameSizes) waitLine.append(mk("span", "nxc-wait-s", sizes));
-    waitLine.setAttribute("title", "Results pending");
-    waitLine.setAttribute("aria-label", nameSizes ? "Results pending: " + waiting.map(dz).join(", ") : "Results pending");
-  }
-  const f = mk("div", "nxc-f nxc-addrow");
-  const def = ok[0] || rec.doses[0];
-  const sel = mk("select", "nxc-sel"); sel.setAttribute("aria-label", "Size, " + rec.it.name);
-  rec.doses.forEach((d, di) => {
-    const on = N.avail(d.s), p = priceOf(rec.it, d);
-    const opt = document.createElement("option"); opt.value = String(di);
-    let lab = dz(d) + " — " + (p.now != null ? N.moneyUI(p.now) : "–");
-    if (!on) lab += d.s === "soon" ? " · Restocking" : " · Sold out";
-    opt.textContent = lab; opt.disabled = !on; if (d === def) opt.selected = true;
-    sel.append(opt);
-  });
-  const pr = mk("span", "nxc-selpr");
-  const step = mk("div", "nxc-step"); step.setAttribute("role", "group"); step.setAttribute("aria-label", "Quantity of " + rec.it.name);
-  const mn = mk("button", "nxc-step-m", "\u2212"); mn.type = "button"; mn.setAttribute("aria-label", "One less " + rec.it.name);
-  const qn = mk("span", "nxc-step-n", "1"); qn.setAttribute("aria-live", "polite"); qn.setAttribute("aria-label", "Quantity");
-  const pl2 = mk("button", "nxc-step-p", "+"); pl2.type = "button"; pl2.setAttribute("aria-label", "One more " + rec.it.name);
-  step.append(mn, qn, pl2);
-  const go = mk("button", "nxc-go"); go.type = "button"; go.append(mk("span", "nxc-go-l", "Add"), mk("span", "nxc-go-p"));
-  f.append(sel, pr, step, go);
-  b.append(f); const foot = mk("div", "nxc-foot"); if (waitLine) foot.append(waitLine); b.append(foot);
+  const pl = vialPhoto(rec, from.d, i < 4);
+  if (bs) pl.append(mk("span", "nxbsel", "Best seller"));
+  const b = mk("div", "nxc-b"), h3 = mk("h3", rec.it.name.length > 16 ? "long" : null, rec.it.name);
+  b.append(h3); { const tag = aliasTag(rec); if (tag) h3.after(tag); }
+  b.append(priceSpan(rec));
+  const pill = mk("span", "nxc-tag");
+  if (rec.s === "in" && pur) { pill.classList.add("coa"); pill.title = "HPLC purity"; pill.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>'; pill.append(mk("span", null, "COA " + pur.toFixed(2) + "%")); }
+  else { pill.classList.add("st-" + rec.s); pill.append(mk("i", "nxdot nx-" + rec.s), mk("span", null, SL[rec.s])); }
+  b.append(pill);
+  const f = mk("div", "nxc-f nxc-addrow"), go = mk("button", "nxc-go nxc-cta"); go.type = "button";
+  if (multi) { go.append(mk("span", "nxc-go-l", "Select options")); go.setAttribute("aria-label", "Select options for " + rec.it.name); go.dataset.act = "opts"; }
+  else { go.append(mk("span", "nxc-go-l", "Add to cart")); go.dataset.act = "add"; }
+  f.append(go); b.append(f);
   a.append(hit, pl, b);
   syncCardAdd(a);
   return a;
@@ -6174,28 +6191,16 @@ function render() {
 }
 new MutationObserver(() => render()).observe(L, {childList: true}); render();
 G.addEventListener("click", (e) => { const c = e.target.closest(".nxc"); if (!c) return; const rec = BY.get(c.dataset.slug); if (!rec) return;
-  if (e.target.closest(".nxc-addrow, .nxc-sel, .nxc-step, .nxc-go")) {
-    const sel = c.querySelector(".nxc-sel"), qn = c.querySelector(".nxc-step-n");
-    const d = rec.doses[+(sel && sel.value)] || rec.doses[0], k = keyOf(rec.it, d);
-    if (e.target.closest(".nxc-step-m")) { const q = Math.max(1, (parseInt(qn.textContent, 10) || 1) - 1); qn.textContent = String(q); syncCardAdd(c); return; }
-    if (e.target.closest(".nxc-step-p")) {
-      const have = N.picks.has(k) ? N.qty(k) : 0, room = Math.max(0, N.capQ(k) - have);
-      const q = parseInt(qn.textContent, 10) || 1;
-      if (q >= room) { N.capMsg(k); syncCardAdd(c); return; }
-      qn.textContent = String(q + 1); syncCardAdd(c); return;
-    }
-    const go = e.target.closest(".nxc-go");
-    if (go) {
-      if (go.disabled || !N.avail(d.s)) return;
-      const q = Math.max(1, parseInt(qn.textContent, 10) || 1);
-      const have = N.picks.has(k) ? N.qty(k) : 0;
-      if (have >= N.capQ(k)) { N.capMsg(k); return; }
-      addKey(rec, d, have + q); bump(go); syncCardAdd(c); return;
-    }
-    return;
+  const go = e.target.closest(".nxc-go");
+  if (go && go.dataset.act === "add") {
+    const d = rec.doses[0], k = keyOf(rec.it, d);
+    if (go.disabled || !N.avail(d.s)) return;
+    const have = N.picks.has(k) ? N.qty(k) : 0;
+    if (have >= N.capQ(k)) { N.capMsg(k); return; }
+    addKey(rec, d, have + 1); bump(go); syncCardAdd(c); return;
   }
-  openSheet(rec, e.target.closest("button") || c); });
-G.addEventListener("change", (e) => { const sel = e.target.closest(".nxc-sel"); if (!sel) return; const c = sel.closest(".nxc"); if (c) { const qn = c.querySelector(".nxc-step-n"); if (qn) qn.textContent = "1"; syncCardAdd(c); } });
+  openSheet(rec, go || e.target.closest("button") || c); });
+N.hookTray && N.hookTray(() => { for (const c of $$("article.nxc2", G)) syncCardAdd(c); });
 function addKey(rec, d, q) { const k = keyOf(rec.it, d), isNew = !N.picks.has(k); if (!N.avail(d.s) && isNew) return;
   if (q > N.capQ(k)) { N.capMsg(k); q = N.capQ(k); }
   if (isNew) N.picks.set(k, d.s); N.QTY[k] = Math.max(1, q); N.savePicks(); N.tray(); toast(isNew ? "Added to your cart" : "Cart updated"); }
@@ -6246,7 +6251,7 @@ const SH = $("#nx-sheet"), SC = $("#nx-scrim"); let cur = null, opener = null, p
 function openSheet(rec, from, dose) {
   const ok = rec.doses.filter((d) => N.avail(d.s)), inCart = rec.doses.find((d) => N.picks.has(keyOf(rec.it, d)));
   const d = dose || inCart || ok[0] || rec.doses[0], k = keyOf(rec.it, d);
-  cur = {rec, d, q: N.picks.has(k) ? N.qty(k) : 1}; opener = from || null; drawSheet();
+  cur = {rec, d, q: N.picks.has(k) ? N.qty(k) : 1, add: 1}; opener = from || null; drawSheet();
   if (SH.hidden) { prevHash = location.hash; SC.hidden = false; SH.hidden = false; document.body.classList.add("nx-lock"); requestAnimationFrame(() => { SC.classList.add("on"); SH.classList.add("on"); }); }
   try { history.replaceState(null, "", "#" + rec.slug); } catch (e) {}
   setTimeout(() => $("#nx-sh-x").focus({preventScroll: true}), 60);
@@ -6256,6 +6261,7 @@ function closeSheet() { if (SH.hidden) return; SC.classList.remove("on"); SH.cla
   try { history.replaceState(null, "", prevHash && !BY.has(prevHash.slice(1)) ? prevHash : "#shop"); } catch (e) {}
   if (opener && opener.isConnected) opener.focus({preventScroll: true}); cur = null; }
 $("#nx-sh-x").addEventListener("click", closeSheet); SC.addEventListener("click", closeSheet);
+SH.addEventListener("keydown", (e) => { if (e.key !== "Tab" || SH.hidden) return; const f = [...SH.querySelectorAll("button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex=\"-1\"])")].filter((x) => x.getClientRects().length); if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !SH.hidden && !document.querySelector(".lb:not([hidden]), #nf, .co:not([hidden])")) closeSheet(); });
 function hplcChart(cl) {
   const rows = (cl || []).map((c) => ({p: parseFloat(c.purity), lab: (N.LABS[c.lab] || {}).name || c.lab || ""})).filter((x) => x.p > 0);
@@ -6282,10 +6288,13 @@ function hplcChart(cl) {
   wrap.append(note);
   return wrap;
 }
+/* keep keyboard focus on the same control when the sheet redraws (several redraws can land in one tick) */
+function shRefocus(key) { SH.dataset.fk = key; shRefocus.p = true; clearTimeout(shRefocus.t); shRefocus.t = setTimeout(() => { shRefocus.p = false; if (SH.hidden) return; let el = SH.querySelector("[data-sz-btn=\"" + CSS.escape(SH.dataset.fk) + "\"]"); if (!el || el.disabled) el = SH.querySelector(".nxsz.on .nxsz-i") || $("#nx-sh-x"); el.focus({preventScroll: true}); }, 0); }
 function drawSheet() {
+  const fk0 = document.activeElement && SH.contains(document.activeElement) ? document.activeElement.getAttribute("data-sz-btn") : null;
   const {rec, d} = cur, it = rec.it, k = keyOf(it, d), has = N.picks.has(k), cap = N.capQ(k), B = $("#nx-sh-b"), F = $("#nx-sh-f"); cur.q = Math.min(cur.q, cap);
   B.replaceChildren(); F.replaceChildren();
-  const top = mk("div", "nxsh-top"), pl = mk("div", "nxc-plate"); pl.innerHTML = vial(rec, d); fitVial(pl);
+  const top = mk("div", "nxsh-top"), pl = vialPhoto(rec, d, true);
   const cl0 = N.coaList(d);
   if (cl0.some((c) => parseFloat(c.purity) > 0)) { const st = mk("span", "nxsh-stamp"); st.setAttribute("aria-label", "Batch verified"); st.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.3l3 3.2 6.6-6.8"/></svg><b>Batch verified</b>'; pl.append(st); }
   const tx = mk("div"), ey = mk("span", "nxey"); ey.append(N.SHORT[rec.cat] || rec.cat); if (/blend$/i.test(it.name) || rec.group === "Blends") ey.append(" · ", mk("span", null, "Blend"));
@@ -6296,22 +6305,21 @@ function drawSheet() {
   if (rec.is) c1.append(mk("p", "nxsh-is", rec.is));
   c1.append(mk("span", "nxlbl", "Sizes"));
   const ds = mk("div", "nxsizes"); ds.setAttribute("role", "list"); ds.setAttribute("aria-label", "Sizes");
-  const focusBtn = document.activeElement && SH.contains(document.activeElement) ? document.activeElement.getAttribute("data-sz-btn") : null;
+  const focusBtn = fk0 || (shRefocus.p ? SH.dataset.fk : null);
   for (const x of rec.doses) {
     const xk = keyOf(it, x), avail = N.avail(x.s), have = N.picks.has(xk), q0 = have ? N.qty(xk) : 0, cap = N.capQ(xk);
     const waiting = !!(x.pend && !N.coaList(x).length);
     const row = mk("div", "nxsz" + (x === d ? " on" : "") + (avail ? "" : " na")); row.setAttribute("role", "listitem");
-    const info = mk("button", "nxsz-i"); info.type = "button";
+    const info = mk("button", "nxsz-i"); info.type = "button"; info.setAttribute("data-sz-btn", xk + "-i");
     info.setAttribute("aria-pressed", String(x === d));
-    info.setAttribute("aria-label", dz(x) + ", " + SL[x.s] + (waiting ? ", results pending" : ""));
     const l = mk("span", "nxsz-l"); l.append(mk("i", "nxdot nx-" + x.s), mk("b", null, dz(x)), priceEl(it, x));
     const meta = mk("span", "nxsz-meta"); meta.append(SL[x.s]);
     if (x.s === "low") meta.append(" · Limit " + cap + " per order");
     if (waiting) meta.append(" · Results pending");
     info.append(l, meta);
-    info.addEventListener("click", () => { cur.d = x; cur.q = q0 || 1; drawSheet(); });
+    info.addEventListener("click", () => { cur.d = x; cur.q = q0 || 1; cur.add = 1; drawSheet(); });
     row.append(info);
-    if (avail) {
+    if (avail && q0 > 0) {
       const sp = mk("div", "nxsz-step"), mn = mk("button", "nxsz-m", "\u2212"), qn = mk("span", "nxsz-n", String(q0)), pl = mk("button", "nxsz-p", "+");
       mn.type = pl.type = "button";
       mn.setAttribute("aria-label", "One less " + dz(x)); pl.setAttribute("aria-label", "One more " + dz(x));
@@ -6328,7 +6336,7 @@ function drawSheet() {
         setSheetQty(rec, x, now + 1);
       });
       sp.append(mn, qn, pl); row.append(sp);
-    } else {
+    } else if (!avail) {
       const w = N.WAITED.has(xk), nb = mk("button", "nxsz-ntf", w ? "Alert set" : "Notify me");
       nb.type = "button"; nb.disabled = !!w;
       nb.addEventListener("click", () => N.openNotify(xk, x.label || dz(x)));
@@ -6337,7 +6345,7 @@ function drawSheet() {
     ds.append(row);
   }
   c1.append(ds);
-  if (focusBtn) { const keep = ds.querySelector("[data-sz-btn=\"" + CSS.escape(focusBtn) + "\"]"); if (keep) setTimeout(() => keep.focus({preventScroll: true}), 0); }
+  
   /* lab report for the chosen size */
   const cl = N.coaList(d), box = mk("div", "nxcoabox" + (cl.length ? "" : " none")); c2.append(mk("span", "nxlbl", "Lab report"), box);
   const chart = hplcChart(cl); if (chart) c2.append(chart);
@@ -6354,6 +6362,23 @@ function drawSheet() {
     const n = inCart.reduce((s, x) => s + N.qty(keyOf(it, x)), 0);
     const note = mk("p", "nxsh-incart", n + " in cart"); F.append(note);
   }
+  /* buy bar for the chosen size: quantity + Add to cart (same caps and stock rules as the old card controls) */
+  { const on = N.avail(d.s), have = N.picks.has(k) ? N.qty(k) : 0, room = Math.max(0, cap - have), p = priceOf(it, d);
+    cur.add = Math.max(1, Math.min(cur.add || 1, room || 1));
+    const bar = mk("div", "nxsh-buy"), st = mk("div", "nxc-step nxsh-q"); st.setAttribute("role", "group"); st.setAttribute("aria-label", "Quantity");
+    const m = mk("button", "nxc-step-m", "\u2212"), qn = mk("span", "nxc-step-n", String(cur.add)), pb = mk("button", "nxc-step-p", "+");
+    m.type = pb.type = "button"; m.setAttribute("aria-label", "One less " + k); pb.setAttribute("aria-label", "One more " + k); m.setAttribute("data-sz-btn", "buy-m"); pb.setAttribute("data-sz-btn", "buy-p"); qn.setAttribute("aria-live", "polite");
+    m.disabled = !on || cur.add <= 1; pb.disabled = !on || room <= 0 || cur.add >= room;
+    m.addEventListener("click", () => { cur.add = Math.max(1, cur.add - 1); drawSheet(); });
+    pb.addEventListener("click", () => { if (cur.add >= room) { N.capMsg(k); return; } cur.add++; drawSheet(); });
+    st.append(m, qn, pb);
+    const go = mk("button", "nxc-go nxsh-add"); go.type = "button"; go.setAttribute("data-sz-btn", "buy-go");
+    go.append(mk("span", "nxc-go-l", on ? "Add to cart" : (d.s === "soon" ? "Restocking" : "Sold out")), mk("span", "nxc-go-p", on && p.now != null ? N.moneyUI(p.now * cur.add) : ""));
+    go.disabled = !on || room <= 0;
+    go.setAttribute("aria-label", on ? ("Add to cart" + (p.now != null ? " " + N.moneyUI(p.now * cur.add) : "") + ", " + cur.add + " \u00d7 " + k) : ((d.s === "soon" ? "Restocking: " : "Sold out: ") + k));
+    go.addEventListener("click", () => { const h = N.picks.has(k) ? N.qty(k) : 0; if (h >= N.capQ(k)) { N.capMsg(k); return; } const q = cur.add; cur.add = 1; addKey(rec, d, h + q); bump(go); });
+    bar.append(st, go); F.append(bar); }
+  if (focusBtn) shRefocus(focusBtn);
 }
 function setSheetQty(rec, x, q) {
   const xk = keyOf(rec.it, x);
@@ -6885,6 +6910,49 @@ article.nxc:active{transform:translateY(-1px) scale(.995)}
   article.nxc,article.nxc:hover,article.nxc:active,.nxbtn:active,.cta:active,.tbtn:active,.nxc-go:active,.co-sub:active{transform:none!important}
 }
 </style>
+<style id="nx-clean-menu">
+/* clean-menu: one big vial mockup per card (the Novrix holographic label), quiet plate, same card controls */
+.nxcards{gap:12px}
+article.nxc .nxc-plate{height:204px;background:radial-gradient(70% 38% at 50% 92%,rgba(123,63,228,.34),transparent 72%),radial-gradient(55% 55% at 50% 42%,rgba(47,107,255,.09),transparent 72%),linear-gradient(180deg,#16161f,#0a0a10)!important;border-bottom:1px solid rgba(214,220,235,.08)}
+article.nxc .nxc-plate::after{display:none}
+.nxc-plate .nxvial{height:178px;position:relative;z-index:1;filter:drop-shadow(0 14px 16px rgba(0,0,0,.5));transition:transform .35s cubic-bezier(.2,.9,.25,1)}
+.nxc:hover .nxvial{transform:translateY(-5px)}
+.nxv-sheen{transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.nxc:hover .nxv-sheen,.nxc:focus-within .nxv-sheen,.nxsh-top .nxv-sheen{transform:translateX(160px)}
+.nxsh-top .nxv-sheen{animation:nxvsheen 5.5s ease-in-out infinite}
+@keyframes nxvsheen{0%,55%{transform:translateX(0)}85%,100%{transform:translateX(160px)}}
+.nxc-plate .nxpill,.nxc-plate .nxcoa{z-index:2}
+.nxrep-v .nxvial{height:46px}
+.nxsh-top .nxc-plate{height:206px}.nxsh-top .nxvial{height:184px}
+@media (min-width:900px){article.nxc .nxc-plate{height:268px}.nxc-plate .nxvial{height:236px}.nxsh-top .nxc-plate{height:240px}.nxsh-top .nxvial{height:214px}}
+@media (prefers-reduced-motion:reduce){.nxv-sheen,.nxc-plate .nxvial{transition:none!important;animation:none!important}}
+/* clean-menu v4: sfv-style cards. Big photo vial on a dark plate, then name, price, one pill and one full-width button */
+article.nxc.nxc2 .nxc-plate.nxph{height:auto!important;aspect-ratio:4/5;padding:0;display:block;background:#0a0812!important;border-bottom:0}
+.nxc-plate.nxph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s cubic-bezier(.2,.9,.25,1)}
+.nxc2:hover .nxc-plate.nxph img{transform:scale(1.035)}
+.nxc2.dim .nxc-plate.nxph img{opacity:.7}
+.nxc2 .nxc-plate .nxbsel{position:absolute;top:8px;left:8px;z-index:2}
+.nxc2 .nxc-b{gap:6px;padding:12px 12px 14px}
+.nxc2 h3{text-transform:none}
+.nxc2 .nxc-price b{font-size:1rem;font-weight:700;color:#e9e4ff}
+.nxc2 .nxc-price b.dealp,.nxc2 .nxc-price b.vipp{color:#ffd27a}
+.nxc-tag{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:2px 9px;border-radius:99px;font-size:.7rem;font-weight:700;line-height:1.2;white-space:nowrap;background:rgba(7,7,11,.6);border:1px solid var(--nx-l2);color:#d8d6e8}
+.nxc-tag svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.8}
+.nxc-tag.coa{color:#7ff0bd;background:rgba(10,40,28,.85);border-color:rgba(61,220,151,.4)}
+.nxc-tag.st-low{color:#ffd27a;background:rgba(48,34,8,.85);border-color:rgba(255,190,80,.4)}
+.nxc-tag .nxdot{width:6px;height:6px}
+.nxc2 .nxc-f{margin-top:auto;padding-top:6px;display:block}
+.nxc2 button.nxc-go.nxc-cta{width:100%;min-height:44px;height:auto;justify-content:center;border-radius:12px;font-weight:800}
+.nxsh-top .nxc-plate.nxph{height:auto!important;aspect-ratio:4/5;display:block;padding:0;background:#0a0812}
+.nxsh-top .nxc-plate.nxph img{display:block;width:100%;height:100%;object-fit:cover}
+.nxsh-top{grid-template-columns:132px minmax(0,1fr)!important}
+.nxsh-buy{display:flex;gap:10px;align-items:center;width:100%}
+.nxsh-buy .nxsh-q{flex:none}
+.nxsh-buy button.nxsh-add{flex:1 1 auto;min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#nx-sheet .nxsz-i{cursor:pointer}
+@media (min-width:900px){.nxsh-top{grid-template-columns:184px minmax(0,1fr)!important}.nxc2 .nxc-b{padding:14px 14px 16px}.nxc2 .nxc-price b{font-size:1.05rem}}
+@media (prefers-reduced-motion:reduce){.nxc-plate.nxph img{transition:none!important;transform:none!important}}
+</style>
 <script id="visual-polish-js">
 (() => {
   /* card glow follows the pointer (real mouse only; touch never gets it; rAF-throttled, no layout reads beyond one rect) */
@@ -6912,6 +6980,95 @@ article.nxc:active{transform:translateY(-1px) scale(.995)}
   };
   new MutationObserver(() => { if (!body.querySelector(".vp-fact")) add(); }).observe(body, {childList: true});
   addEventListener("hashchange", add);
+})();
+</script>
+<style id="nx-clean-nav">
+/* clean-menu nav: round outlined icon buttons; phone gets a burger + drawer, language moves into the drawer */
+.nxh .nxib{border-radius:50%;border:1px solid rgba(214,220,235,.14);width:40px;height:40px;transition:border-color .2s ease,background .2s ease}
+.nxh .nxib:hover{border-color:rgba(185,166,255,.6);background:rgba(155,77,255,.08)}
+.nxh-in{gap:10px}
+.nxh-burger{display:none!important}
+@media (max-width:899.98px){.nxh-burger{display:grid!important}.nxh-lng{display:none!important}}
+.nxm{position:fixed;inset:0;z-index:2147482000;display:flex;justify-content:flex-end}
+.nxm[hidden]{display:none}
+.nxm-bg{position:absolute;inset:0;background:rgba(4,4,8,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.nxm-p{position:relative;width:min(360px,88vw);height:100%;overflow:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#14141c,#0a0a10);border-left:1px solid rgba(214,220,235,.1);padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;box-shadow:-30px 0 60px rgba(0,0,0,.5);animation:nxmIn .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes nxmIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.nxm-h{display:flex;align-items:center;justify-content:space-between}
+.nxm-h .nxh-brand{pointer-events:none}
+.nxm-x{all:unset;box-sizing:border-box;cursor:pointer;width:40px;height:40px;border-radius:50%;border:1px solid rgba(214,220,235,.16);display:grid;place-items:center;color:#e6e4f2}
+.nxm-x svg,.nxm-i svg,.nxm-b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nxm-nav{border:1px solid rgba(214,220,235,.1);border-radius:16px;background:rgba(255,255,255,.02);overflow:hidden}
+.nxm-nav a{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;color:#e9e7f5;text-decoration:none;font-weight:600;font-size:.95rem}
+.nxm-nav a+a{border-top:1px solid rgba(214,220,235,.07)}
+.nxm-i{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#1a1a24;border:1px solid rgba(214,220,235,.08);color:#b9a6ff}
+.nxm-nav a[aria-current=page]{background:linear-gradient(90deg,rgba(155,77,255,.16),transparent 70%)}
+.nxm-nav a[aria-current=page]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#9b4dff,#5d5dff)}
+.nxm-nav a[aria-current=page] .nxm-i{color:#fff;background:linear-gradient(135deg,#7b3fe4,#4a4ad8)}
+.nxm-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nxm-b{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;border:1px solid rgba(214,220,235,.16);color:#e9e7f5;font-weight:600;font-size:.88rem;text-align:center;padding:0 12px}
+.nxm-b.wide{grid-column:1/-1}
+.nxm-b:hover{border-color:rgba(185,166,255,.6)}
+.nxm-ship{border:1px solid rgba(214,220,235,.1);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;font-size:.84rem;color:#a9a7bb}
+.nxm-ship b{color:#e9e7f5;font-weight:700}
+.nxm-ruo{margin-top:auto;font-size:.72rem;line-height:1.45;color:#8d8ca0}
+.nxm-x:focus-visible,.nxm-b:focus-visible{outline:2px solid #b9a6ff;outline-offset:2px}
+.nxm-nav a:focus-visible{outline:2px solid #b9a6ff;outline-offset:-3px;border-radius:14px}
+html.nxm-open,html.nxm-open body{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.nxm-p{animation:none}}
+</style>
+<script id="nx-clean-nav-js">
+(() => {
+  /* phone drawer: built from the header's own tabs so labels, routes and the active tab stay in one place */
+  const btn = document.getElementById("nx-menu"); if (!btn) return;
+  const es = () => document.documentElement.lang === "es", L = () => es() ? {m: "Menú", c: "Cerrar menú"} : {m: "Menu", c: "Close menu"};
+  const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const S = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>';
+  const C = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.2 11.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L21 8H6.1"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>';
+  const G = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>';
+  let m = null, last = null;
+  const build = () => {
+    m = document.createElement("div"); m.className = "nxm"; m.id = "nxm"; m.hidden = true;
+    m.innerHTML = '<div class="nxm-bg"></div><div class="nxm-p" role="dialog" aria-modal="true"><div class="nxm-h"><span class="nxh-brand"><img src="assets/n-chrome.webp" alt="" width="26" height="34"><span class="nxh-wm" data-noes>NOVRIX<small>LABS</small></span></span><button class="nxm-x" type="button" data-noes>' + X + '</button></div><nav class="nxm-nav"></nav><div class="nxm-acts"><button class="nxm-b" type="button" data-a="search">' + S + '<span></span></button><button class="nxm-b" type="button" data-a="lng" data-noes>' + G + '<span></span></button><button class="nxm-b wide" type="button" data-a="cart">' + C + '<span></span></button></div><div class="nxm-ship"><b>Same-day dispatch</b><span>On most orders paid by 4 PM ET</span></div><p class="nxm-ruo">For research use only. Not for human or animal consumption.</p></div>';
+    const nav = m.querySelector(".nxm-nav");
+    document.querySelectorAll("#nxh .nxh-tabs .nxt").forEach((t) => {
+      const a = document.createElement("a"), v = t.dataset.nxv, ic = document.querySelector('#nxbn a[data-nxv="' + v + '"] svg');
+      a.href = t.getAttribute("href"); a.dataset.nxv = v; if (t.getAttribute("aria-current")) a.setAttribute("aria-current", "page");
+      const i = document.createElement("span"); i.className = "nxm-i"; if (ic) i.append(ic.cloneNode(true));
+      const full = t.querySelector(".fg-tab-full"), s = document.createElement("span"); s.textContent = (full || t).textContent.trim(); if (full) s.setAttribute("data-noes", "");
+      a.append(i, s); a.addEventListener("click", () => close(false)); nav.append(a);
+    });
+    m.querySelector(".nxm-bg").addEventListener("click", () => close(true));
+    m.querySelector(".nxm-x").addEventListener("click", () => close(true));
+    m.querySelector(".nxm-acts").addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a;
+      close(false); const t = document.getElementById(a === "search" ? "nx-search" : a === "lng" ? "lng" : "nx-cart"); if (t) t.click(); });
+    m.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { e.preventDefault(); close(true); return; }
+      if (e.key !== "Tab") return;
+      const f = [...m.querySelectorAll("a[href],button:not([disabled])")].filter((x) => x.offsetParent !== null); if (!f.length) return;
+      const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
+    document.body.append(m);
+  };
+  const fill = () => {
+    const l = L(), p = m.querySelector(".nxm-p"); p.setAttribute("aria-label", l.m); m.querySelector(".nxm-x").setAttribute("aria-label", l.c);
+    const sb = document.getElementById("nx-search"), cb = document.getElementById("nx-cart"), lg = document.getElementById("lng"), n = document.getElementById("nx-cart-n");
+    m.querySelector('[data-a="search"] span').textContent = es() ? "Buscar" : "Search";
+    m.querySelector('[data-a="search"]').setAttribute("data-noes", "");
+    m.querySelector('[data-a="lng"] span').textContent = lg ? lg.textContent : "Español";
+    if (lg) m.querySelector('[data-a="lng"]').setAttribute("lang", lg.lang || "es");
+    const cart = m.querySelector('[data-a="cart"]'); cart.setAttribute("data-noes", "");
+    cart.querySelector("span").textContent = (es() ? "Carrito" : "Cart") + (n && !n.hidden && n.textContent !== "0" ? " (" + n.textContent + ")" : "");
+    const cur = document.body.dataset.nxv; m.querySelectorAll(".nxm-nav a").forEach((a) => { if (a.dataset.nxv === cur) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  };
+  const open = () => { if (!m) build(); fill(); last = document.activeElement; m.hidden = false; document.documentElement.classList.add("nxm-open"); btn.setAttribute("aria-expanded", "true");
+    const t = m.querySelector('.nxm-nav a[aria-current=page]') || m.querySelector(".nxm-nav a"); if (t) t.focus(); };
+  const close = (back) => { if (!m || m.hidden) return; m.hidden = true; document.documentElement.classList.remove("nxm-open"); btn.setAttribute("aria-expanded", "false"); if (back && last && last.focus) last.focus(); };
+  const lbl = () => { const l = L(); btn.setAttribute("aria-label", l.m); };
+  lbl(); new MutationObserver(lbl).observe(document.documentElement, {attributes: true, attributeFilter: ["lang"]});
+  btn.addEventListener("click", () => (m && !m.hidden ? close(true) : open()));
+  matchMedia("(min-width:900px)").addEventListener("change", (e) => { if (e.matches) close(false); });
 })();
 </script>
 </body></html>
