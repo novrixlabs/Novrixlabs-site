@@ -6190,16 +6190,18 @@ function aliasTag(rec) {
 function card(rec, i) {
   const a = mk("article", "nxc nxc2" + (rec.s === "out" || rec.s === "soon" ? " dim" : "")); a.id = rec.slug; a.dataset.slug = rec.slug;
   const ok = rec.doses.filter((d) => N.avail(d.s)), pool = ok.length ? ok : rec.doses, from = pool.reduce((m, d) => { const p = priceOf(rec.it, d).now; return p != null && p < m.p ? {p, d} : m; }, {p: Infinity, d: pool[0]});
-  const pur = bestPur(rec), bs = !rec.nop && rec.doses.some((d) => d.badge === "Best seller"), multi = rec.doses.length > 1;
+  const bs = !rec.nop && rec.doses.some((d) => d.badge === "Best seller"), multi = rec.doses.length > 1;
   const hit = mk("button", "nxc-hit"); hit.type = "button"; hit.setAttribute("aria-label", "View " + rec.it.name + " details");
   const pl = vialPhoto(rec, from.d, i < 4);
   if (bs) pl.append(mk("span", "nxbsel", "Best seller"));
+  /* HPLC bubble: only the report for the size shown on the card (lowest-priced available dose). Other sizes are not used. */
+  { const rep = N.coaList(from.d).find((c) => parseFloat(c.purity) > 0);
+    if (rep) { const bub = mk("span", "nxcoa"); bub.title = "HPLC purity"; bub.setAttribute("aria-label", "HPLC purity"); bub.append(mk("span", "nxcoa-ck", "\u2713"), mk("span", null, String(rep.purity))); pl.append(bub); } }
   const b = mk("div", "nxc-b"), h3 = mk("h3", rec.it.name.length > 16 ? "long" : null, rec.it.name);
   b.append(h3); { const tag = aliasTag(rec); if (tag) h3.after(tag); }
   b.append(priceSpan(rec));
   const pill = mk("span", "nxc-tag");
-  if (rec.s === "in" && pur) { pill.classList.add("coa"); pill.title = "HPLC purity"; pill.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>'; pill.append(mk("span", null, "COA " + pur.toFixed(2) + "%")); }
-  else { pill.classList.add("st-" + rec.s); pill.append(mk("i", "nxdot nx-" + rec.s), mk("span", null, SL[rec.s])); }
+  pill.classList.add("st-" + rec.s); pill.append(mk("i", "nxdot nx-" + rec.s), mk("span", null, SL[rec.s]));
   b.append(pill);
   const f = mk("div", "nxc-f nxc-addrow"), go = mk("button", "nxc-go nxc-cta"); go.type = "button";
   if (multi) { go.append(mk("span", "nxc-go-l", "Select options")); go.setAttribute("aria-label", "Select options for " + rec.it.name); go.dataset.act = "opts"; }
@@ -6969,6 +6971,9 @@ article.nxc.nxc2 .nxc-plate.nxph{height:auto!important;aspect-ratio:4/5;padding:
 .nxc2:hover .nxc-plate.nxph img{transform:scale(1.035)}
 .nxc2.dim .nxc-plate.nxph img{opacity:.7}
 .nxc2 .nxc-plate .nxbsel{position:absolute;top:8px;left:8px;z-index:2}
+.nxc2 .nxc-plate .nxcoa{position:absolute;top:8px;right:8px;left:auto;z-index:2;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 0 0 1px rgba(61,220,151,.12),0 4px 12px rgba(0,0,0,.35)}
+.nxc2 .nxc-plate .nxcoa .nxcoa-ck{font-size:.85em;line-height:1;font-weight:800}
+@media (max-width:430px){.nxc2 .nxc-plate .nxcoa{top:auto;bottom:6px;right:6px;left:auto;height:18px;padding:0 6px;font-size:.58rem;gap:3px}.nxc2 .nxc-plate .nxbsel{max-width:calc(100% - 16px)}}
 .nxc2 .nxc-b{gap:6px;padding:12px 12px 14px}
 .nxc2 h3{text-transform:none}
 .nxc2 .nxc-price b{font-size:1rem;font-weight:700;color:#e9e4ff}
