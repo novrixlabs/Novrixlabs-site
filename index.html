@@ -2342,6 +2342,13 @@ const SHIPMAP = ["FL", "GA", "MO", "MS", "ND", "OH", "VA"];
 const LABFUND = {"round": 1, "status": "voting", "target": "", "goal": 450, "raised": 0, "backers": 0, "votes": {"CJC-1295 (no DAC) & Ipamorelin": 1, "Wolverine blend": 1}, "options": ["TB-500", "GHK-Cu", "CJC-1295 (no DAC) & Ipamorelin", "Wolverine blend", "Thymosin Alpha-1", "KPV"]};
 const REFS = ["029e9ea8", "081395b5", "0e32eb59", "107f41dd", "12184202", "158e8c03", "15a4539d", "1660bf93", "16ffeffa", "19e393cf", "1a2385d1", "1c0d58ba", "1d2a8861", "1d6006f8", "1f30d117", "1ff23fe9", "2159ca1c", "224c453e", "244f9aa5", "2c3b5fd3", "2f135251", "2f85748e", "3307d389", "39eb80f7", "41e52df9", "476e318b", "4898eb07", "49b97293", "58573ba8", "5a5e57df", "5f353dc8", "5f52837e", "6596f581", "6b8f4fe9", "6c332aaa", "6e64180c", "73826cfc", "73e4c0a2", "76244d00", "781630fb", "78cd80c1", "7d32f47b", "7e7be4ea", "80da138e", "832d30f5", "841e0910", "84fa25a9", "87542b70", "8b5eacc9", "8b7606db", "8d6f9a8e", "8dc2eba7", "8e77d224", "94358340", "9f610ae9", "a0382169", "a2a3d9a8", "a41600f7", "aacb302c", "ab94312a", "ab9edcd4", "ac04585b", "ae9e2f5c", "af7080ad", "b0887609", "b11231ea", "b74ee218", "bceaf6de", "bd6261f9", "bda17c67", "bddb4f1f", "bfa73800", "c196c5da", "c2751bed", "c7385e67", "cb7f1851", "cc7ca2a4", "cf96cc8c", "d5fe98f4", "dbefbda8", "dcd3d7ce", "de1c20cc", "df144bf7", "e61a54d0", "e81e0ca8", "ea7d4164", "ecbe3cee", "ed20c979", "ef88c6e5", "efb23433", "f00ac730", "f24b62c1", "fe690563", "fede2944", "ff5e6185"];
 const POPULAR = {"at": "2026-11-18T11:45:01Z", "kits": [{"name": "Bestsellers", "ids": ["bpc-157-10mg", "mots-c-40mg", "semax-10mg", "klow-80mg", "tri-heal-30mg"]}, {"name": "Lab staples", "ids": ["wolverine-20mg", "tri-heal-30mg", "klow-80mg", "bpc-157-10mg", "mots-c-40mg"]}, {"name": "Catalog five", "ids": ["wolverine-20mg", "bpc-157-10mg", "mots-c-40mg", "semax-10mg", "tri-heal-30mg"]}, {"name": "Bench set", "ids": ["wolverine-20mg", "klow-80mg", "mots-c-40mg", "semax-10mg", "tri-heal-30mg"]}, {"name": "House blends", "ids": ["wolverine-20mg", "tri-heal-30mg", "klow-80mg", "bpc-157-10mg", "ghk-cu-100mg"]}, {"name": "Shop favorites", "ids": ["bpc-157-10mg", "wolverine-20mg", "semax-10mg", "klow-80mg", "mots-c-40mg"]}]};
+const BESTSELLERS = {"at":"2026-11-25","all":[{"id":"retatrutide-20mg","name":"NVL-R3","mg":20,"units":40},{"id":"ss-31-50mg","name":"SS-31","mg":50,"units":18},{"id":"mots-c-40mg","name":"MOTS-c","mg":40,"units":18},{"id":"nad-1000mg","name":"NAD+","mg":1000,"units":13},{"id":"tesamorelin-20mg","name":"Tesamorelin","mg":20,"units":13},{"id":"tri-heal-30mg","name":"Tri-Heal","mg":30,"units":7},{"id":"klow-80mg","name":"KLOW","mg":80,"units":5},{"id":"melanotan-2-10mg","name":"Melanotan 2","mg":10,"units":5}],"d30":[{"id":"retatrutide-20mg","name":"NVL-R3","mg":20,"units":26},{"id":"tri-heal-30mg","name":"Tri-Heal","mg":30,"units":6},{"id":"tesamorelin-20mg","name":"Tesamorelin","mg":20,"units":5},{"id":"melanotan-2-10mg","name":"Melanotan 2","mg":10,"units":4},{"id":"ara-290-30mg","name":"ARA-290","mg":30,"units":4},{"id":"ss-31-50mg","name":"SS-31","mg":50,"units":3},{"id":"mots-c-40mg","name":"MOTS-c","mg":40,"units":3},{"id":"klow-80mg","name":"KLOW","mg":80,"units":3}]};
+function isBestDose(d) {
+  const list = (typeof BESTSELLERS !== "undefined" && BESTSELLERS && Array.isArray(BESTSELLERS.all)) ? BESTSELLERS.all : null;
+  if (!list) return !!(d && d.badge);
+  const ids = new Set(list.map((x) => x && x.id).filter(Boolean));
+  return !!(d && (d.ids || []).some((id) => ids.has(id)));
+}
 function refHash(code) { let h = 0x811c9dc5; for (const ch of new TextEncoder().encode("novrix:" + String(code || "").toUpperCase())) { h ^= ch; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0"); }
 function refNorm(v) { return String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
 
@@ -2681,7 +2688,7 @@ function draw() {
   list.replaceChildren();
   let shown = 0; list.classList.toggle("flat", !!toks.length || f !== "all" || !!goal);
   for (const g of getView()) {
-    const items = g.items.map((it) => ({...it, doses: it.doses.filter((d) => f === "all" || (f === "in" && (d.s === "in" || d.s === "low")) || (f === "soon" && d.s === "soon") || (f === "coa" && coaList(d).length) || (f === "best" && d.badge) || (f === "new" && fresh(d)))}))
+    const items = g.items.map((it) => ({...it, doses: it.doses.filter((d) => f === "all" || (f === "in" && (d.s === "in" || d.s === "low")) || (f === "soon" && d.s === "soon") || (f === "coa" && coaList(d).length) || (f === "best" && isBestDose(d)) || (f === "new" && fresh(d)))}))
       .filter((it) => it.doses.length && (!toks.length || matches(it, toks, hits)) && (!goal || (GUIDE[norm(it.name)] || {}).c === goal));
     if (!items.length) continue;
     const sec = el("section", "grp"), gh = el("div", "gh"); sec.id = "g-" + slug(g.group); { const gc = GOALS.find((x) => x[0] === g.group); if (gc) { sec.style.setProperty("--g1", gc[2]); sec.style.setProperty("--g2", gc[3]); } }
@@ -3223,7 +3230,7 @@ async function researcherCard(n, code, btn) {
 setTimeout(jump, 250); addEventListener("hashchange", jump);
 // nx redesign bridge: read-only handles for the redesign layer (no data or checkout logic changes)
 window.__NX = {DATA, GUIDE, INFO, GOALS, SHORT, CAPS, SEQ, LABS, STATUS, PRICE, NPRICE, MAXQ, LOWCAP, DEALP, picks, QTY, LABFUND, MULTI, DCAP, REVIEWS, RANK, nxItems,
-  get VIPON() { return VIPON; }, get saleOn() { return saleOn; }, get SALE() { return SALE; }, get goal() { return goal; }, get f() { return f; }, POPULAR: typeof POPULAR !== "undefined" ? POPULAR : null, fgk: FGK,
+  get VIPON() { return VIPON; }, get saleOn() { return saleOn; }, get SALE() { return SALE; }, get goal() { return goal; }, get f() { return f; }, POPULAR: typeof POPULAR !== "undefined" ? POPULAR : null, BESTSELLERS: typeof BESTSELLERS !== "undefined" ? BESTSELLERS : null, isBestDose, fgk: FGK,
   qty, capQ, capMsg, savePicks, avail, coaList, openCoa, openNotify, openMol, slug, norm, money, moneyUI, fresh, getView, setGoal, totals, WAITED,
   tray: () => tray(), draw: () => draw(), status0: openStatus,
   hookTray(fn) { const o = tray; tray = function () { o.apply(this, arguments); try { fn(); } catch (e) { console.error(e); } }; },
@@ -6197,7 +6204,7 @@ function aliasTag(rec) {
 function card(rec, i) {
   const a = mk("article", "nxc nxc2" + (rec.s === "out" || rec.s === "soon" ? " dim" : "")); a.id = rec.slug; a.dataset.slug = rec.slug;
   const ok = rec.doses.filter((d) => N.avail(d.s)), pool = ok.length ? ok : rec.doses, from = pool.reduce((m, d) => { const p = priceOf(rec.it, d).now; return p != null && p < m.p ? {p, d} : m; }, {p: Infinity, d: pool[0]});
-  const bs = !rec.nop && rec.doses.some((d) => d.badge === "Best seller"), multi = rec.doses.length > 1;
+  const bs = !rec.nop && rec.doses.some((d) => N.isBestDose ? N.isBestDose(d) : d.badge === "Best seller"), multi = rec.doses.length > 1;
   const hit = mk("button", "nxc-hit"); hit.type = "button"; hit.setAttribute("aria-label", "View " + rec.it.name + " details");
   const pl = vialPhoto(rec, from.d, i < 4);
   if (bs) pl.append(mk("span", "nxbsel", "Best seller"));
@@ -7444,7 +7451,7 @@ button.nx-pill .nx-pill-v,button.nx-pill .nx-pill-go{display:none}
 }
 </style>
 <script id="premium-pack-js">
-/* premium-pack: hero vial lineup (from POPULAR + DATA, same compliance filter as the menu), photo zoom in the product sheet,
+/* premium-pack: hero vial lineup (from BESTSELLERS.all when present, else POPULAR + DATA, same compliance filter as the menu), photo zoom in the product sheet,
    phone "View cart" bar, vial photos in the Product structured data. Reads the data lines only; never changes prices, picks or orders. */
 (() => {
 "use strict";
@@ -7459,12 +7466,16 @@ const shelfOk = (rec, d) => rec && d && !rec.nop && !BLOCK.test(rec.it.name + " 
 /* ---------- 1. hero vial lineup (assets/lineup/ = the same vial photos, pre-cropped to the bottle and sized for the row) ---------- */
 (() => {
   const row = $("#nxshelf-row"); if (!row) return;
-  const pop = N.POPULAR || null;
+  const pop = N.POPULAR || null, bs = N.BESTSELLERS || null;
   const byId = new Map(); for (const rec of P.BY.values()) rec.doses.forEach((d) => (d.ids || []).forEach((id) => { if (!byId.has(id)) byId.set(id, {rec, d}); }));
   const picks = [], seen = new Set(), take = (x) => { if (picks.length < 5 && x && !seen.has(x.rec.slug) && shelfOk(x.rec, x.d)) { seen.add(x.rec.slug); picks.push(x); } };
-  for (const k of ((pop && pop.kits) || [])) for (const id of (k.ids || [])) take(byId.get(id));
-  for (const rec of P.BY.values()) for (const d of rec.doses) if (d.badge === "Best seller") take({rec, d});
-  for (const rec of P.BY.values()) take({rec, d: rec.doses.find((d) => shelfOk(rec, d))});
+  if (bs && Array.isArray(bs.all) && bs.all.length) {
+    for (const item of bs.all) take(byId.get(item && item.id));
+  } else {
+    for (const k of ((pop && pop.kits) || [])) for (const id of (k.ids || [])) take(byId.get(id));
+    for (const rec of P.BY.values()) for (const d of rec.doses) if (d.badge === "Best seller") take({rec, d});
+    for (const rec of P.BY.values()) take({rec, d: rec.doses.find((d) => shelfOk(rec, d))});
+  }
   if (picks.length < 3) { $("#nxshelf").hidden = true; return; }
   /* whole-pixel height so everything below the row keeps the exact same pixel grid as before */
   { const sec = $("#nxshelf"), inn = $(".nxshelf-in", sec); if (inn && "ResizeObserver" in window) new ResizeObserver(() => { sec.style.height = Math.ceil(inn.getBoundingClientRect().height) + "px"; }).observe(inn); }
