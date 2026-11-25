@@ -7302,6 +7302,32 @@ html.nxm-open,html.nxm-open body{overflow:hidden}
   else start();
 })();
 </script>
+<style id="premium-pack-2-motion">
+/* premium-pack-2 #3: small motion touches. Lift + faint neon edge on report cards (product cards already have it), smooth button colour/glow changes,
+   and a short fade when the sheet price or quantity changes. Transform/opacity/colour only, so nothing reflows; all off under prefers-reduced-motion. */
+.nxrep.pp2c{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .28s ease}
+/* desktop mouse only: the site marks a real mouse with html.vp-fine (same switch the product-card hover uses) */
+html.vp-fine .nxrep.pp2c:hover,html.vp-fine .nxrep.pp2c:focus-within{transform:translateY(-3px);border-color:rgba(185,166,255,.42);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(155,77,255,.22),0 0 22px rgba(123,63,228,.2),0 18px 36px rgba(30,10,70,.45)}
+.nxbtn{transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease,filter .2s ease,color .2s ease,transform .15s ease}
+.nxchip,.nxsz-i,.nxzoom-sz button{transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease,color .2s ease}
+.pp2-tick{animation:pp2Tick .32s ease-out}
+@keyframes pp2Tick{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.nxrep.pp2c,.nxbtn,.nxchip,.nxsz-i,.nxzoom-sz button{transition:none!important}.nxrep.pp2c:hover,.nxrep.pp2c:focus-within{transform:none}.pp2-tick{animation:none!important}}
+</style>
+<script id="premium-pack-2-motion-js">
+/* premium-pack-2 #3: re-run a short fade on the sheet's price and quantity when they change (text is never altered here). */
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const SH = document.getElementById("nx-sheet"); if (!SH) return;
+  const tick = (el) => { el.classList.remove("pp2-tick"); void el.offsetWidth; el.classList.add("pp2-tick"); };
+  /* slots are looked up fresh each time because the sheet rebuilds its buttons on every size or quantity change */
+  const SLOTS = [".nxsh-add .nxc-go-p", ".nxsh-q .nxc-step-n"], last = {}; let who = "";
+  const check = () => { const nm = (SH.querySelector("#nx-sh-name") || {}).textContent || ""; const fresh = nm !== who || SH.hidden; who = SH.hidden ? "" : nm;
+    for (const q of SLOTS) { const e = SH.querySelector(q); const v = e ? e.textContent : null; if (e && !fresh && last[q] != null && v !== last[q]) tick(e); last[q] = v; } };
+  let raf = 0; new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; check(); }); }).observe(SH, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"]});
+})();
+</script>
 <style id="premium-pack">
 /* premium-pack: hero vial lineup + trust row, bigger sheet photo with zoom, phone "View cart" bar. Additive only. */
 .nxshelf{position:relative;margin:18px 0 0;padding:0}
