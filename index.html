@@ -1746,6 +1746,15 @@ window.NX_ES = {t: {
 }; for (const k in T) if (!(k in X.t)) X.t[k] = T[k]; if (X.a) for (const k in A) if (!(k in X.a)) X.a[k] = A[k];
   X.rx = X.rx || []; X.rx.push(["^Zoomed photo: (.+)$", "Foto ampliada: $1"]); })();
 </script>
+<script id="premium-pack-2-es-reports">
+/* premium-pack-2 #2: Spanish strings for the lab report certificate cards (merged into the ES table at load) */
+(() => { const X = window.NX_ES; if (!X) return; const T = {
+"Lab report": "Informe de laboratorio", "In testing": "En prueba", "Batch": "Lote", "Lot": "Lote", "Test": "Prueba", "Report no.": "N.º de informe",
+"HPLC purity": "Pureza HPLC", "Purity + endotoxin": "Pureza + endotoxinas", "Sterility": "Esterilidad", "Endotoxin": "Endotoxinas", "Content": "Contenido",
+"Pass": "Aprobado", "Tested": "Probado", "Sent to the lab by me": "Lo envié yo al laboratorio", "Community group test": "Prueba de grupo comunitaria"
+}; for (const k in T) if (!(k in X.t)) X.t[k] = T[k];
+  X.rx = X.rx || []; X.rx.push(["^Open report: (.+)$", "Abrir informe: $1"]); })();
+</script>
 <script>
 (() => { try { const u = new URLSearchParams(location.search), o = {}; for (const k of ["utm_source", "utm_medium", "utm_campaign", "ref"]) { const v = (u.get(k) || "").trim().replace(/[^A-Za-z0-9._-]/g, "").slice(0, 40); if (v) o[k] = v; } if (Object.keys(o).length) sessionStorage.setItem("novrix-src", JSON.stringify(o)); } catch (e) {} })(); // where the visitor came from (utm_* and ref), this tab only
 (() => {
@@ -6474,17 +6483,46 @@ const REPS = []; for (const r of ITEMS) for (const d of r.doses) { const cl = N.
 REPS.sort((a, b) => a.r.it.name.localeCompare(b.r.it.name) || parseFloat(a.d.dose) - parseFloat(b.d.dose));
 const labShort = (n) => n ? n.replace(/\s*\(.*\)/, "").replace(/ (Labs?|Laboratories|Diagnostics)$/, "") : "lab";
 function repCard(x, compact) {
-  const a = mk("article", "nxrep"), pv = mk("span", "nxrep-v"); pv.innerHTML = vial(x.r, x.d); fitVial(pv);
-  const t = mk("div", "nxrep-t"), h = mk("h3", null, x.r.it.name + " " + dz(x.d)), lab = x.c ? (N.LABS[x.c.lab] || {}) : {};
-  const meta = mk("p"); meta.append(x.pend ? "Results pending" : (lab.name || x.c.lab || "")); if (x.c && x.c.report) meta.append(" · " + x.c.report); t.append(h, meta);
-  const pp = mk("div", "nxrep-p"); if (x.c && x.c.purity) pp.append(mk("b", null, x.c.purity), mk("small", null, "HPLC purity")); else if (x.pend) pp.append(mk("b", "soon", "Soon"), mk("small", null, "In testing")); else pp.append(mk("b", "kind", "✓"), mk("small", null, x.c.kind ? x.c.kind[0].toUpperCase() + x.c.kind.slice(1) : "Tested"));
+  /* premium-pack-2 #2: each report as a dark certificate card. Batch/lot, report number and test come straight from the COA data (note, report, kind);
+     nothing is invented: no date (the data has none) and no "third-party" label (the data names the lab but does not flag it as outside). */
+  const a = mk("article", "nxrep pp2c" + (compact ? " pp2c-cp" : "")), pv = mk("span", "nxrep-v"); pv.innerHTML = vial(x.r, x.d); fitVial(pv);
+  const c = x.c || {}, lab = x.c ? (N.LABS[x.c.lab] || {}) : {}, note = String(c.note || (x.d && x.d.note) || "");
+  const top = mk("div", "pp2c-top"); top.append(mk("span", "pp2c-ey", x.pend ? "In testing" : "Lab report"));
+  if (!x.pend && (lab.name || c.lab)) { const ln = mk("span", "pp2c-lab", lab.name || c.lab); ln.setAttribute("data-noes", ""); top.append(ln); }
+  a.append(top);
+  const t = mk("div", "nxrep-t"), h = mk("h3", null, x.r.it.name + " " + dz(x.d));
+  const me = /^Tested for Novrix/i.test(note), grp = /^Group test/i.test(note);
+  const meta = mk("p", null, x.pend ? "Results pending" : me ? "Sent to the lab by me" : grp ? "Community group test" : "Lab report"); t.append(h, meta);
+  const kindL = x.pend ? "In testing" : c.kind === "full" ? "Purity + endotoxin" : c.kind === "sterility" ? "Sterility" : c.kind === "endotoxin" ? "Endotoxin" : c.kind === "content" ? "Content" : c.purity ? "HPLC purity" : "Tested";
+  let pp;
+  if (x.pend) { pp = mk("div", "nxrep-p"); pp.append(mk("b", "soon", "Soon"), mk("small", null, "In testing")); }
+  else {
+    pp = mk("button", "nxrep-p pp2c-bub" + (c.purity ? "" : " pp2c-k")); pp.type = "button";
+    const big = c.purity ? c.purity : c.kind === "sterility" ? "Pass" : c.kind === "endotoxin" && c.result ? c.result : "✓";
+    const bb = mk("b"); if (c.purity || c.kind === "sterility") bb.append(mk("i", "pp2c-ck", "✓")); bb.append(document.createTextNode(big)); if (c.kind === "endotoxin" && c.result) bb.setAttribute("data-noes", "");
+    pp.append(bb, mk("small", null, c.purity ? "HPLC purity" : kindL));
+    pp.setAttribute("aria-label", "Open report: " + x.r.it.name + " " + dz(x.d));
+    pp.addEventListener("click", () => N.openCoa(x.r.it.name.replace(/\s+blend$/i, ""), x.cl.map((r) => ({...r, dz: dz(x.d)})), x.i));
+  }
   const hd = mk("div", "nxrep-h"); hd.append(pv, t, pp); a.append(hd);
-  if (!x.pend) { const ac = mk("div", "nxrep-a"), ob = mk("button", "nxbtn nxbtn-g nxbtn-s", "Open report"); ob.type = "button"; ob.addEventListener("click", () => N.openCoa(x.r.it.name.replace(/\s+blend$/i, ""), x.cl.map((c) => ({...c, dz: dz(x.d)})), x.i)); ac.append(ob);
+  if (!x.pend) {
+    const bm = note.match(/\b(batch|lot)\s+([^·(]+?)\s*(?:\(|·|$)/i), dl = mk("dl", "pp2c-dl");
+    const row = (k, v, raw) => { const w = mk("div"), dd = mk("dd", null, v); if (raw) dd.setAttribute("data-noes", ""); w.append(mk("dt", null, k), dd); dl.append(w); };
+    row(bm && /^lot$/i.test(bm[1]) ? "Lot" : "Batch", bm ? bm[2].trim() : "–", !!bm);
+    row("Test", kindL);
+    row("Report no.", c.report || "–", !!c.report);
+    a.append(dl);
+  }
+  /* compact (home Latest row): the green bubble is the one tap target, so the card stays short; the full Reports view keeps both buttons */
+  if (!x.pend && !compact) { const ac = mk("div", "nxrep-a"), ob = mk("button", "nxbtn nxbtn-g nxbtn-s", "Open report"); ob.type = "button"; ob.addEventListener("click", () => N.openCoa(x.r.it.name.replace(/\s+blend$/i, ""), x.cl.map((c) => ({...c, dz: dz(x.d)})), x.i)); ac.append(ob);
     if (lab.url && !compact) { const v = mk("a", "nxbtn nxbtn-g nxbtn-s", "Verify at " + labShort(lab.name)); v.href = lab.url; v.target = "_blank"; v.rel = "noopener"; ac.append(v); } a.append(ac); }
   return a;
 }
 (() => { const L3 = REPS.filter((x) => x.c && x.c.purity && !x.r.nop).sort((a, b) => parseFloat(b.c.purity) - parseFloat(a.c.purity)).filter((x, i, arr) => arr.findIndex((y) => y.r === x.r) === i).slice(0, 3);
-  $("#nx-latest").append(...L3.map((x) => repCard(x, true))); })();
+  $("#nx-latest").append(...L3.map((x) => repCard(x, true)));
+  /* premium-pack-2 #2: keep the Latest reports row on a whole-pixel height so the sections below stay on the same pixel grid */
+  { const row = $("#nx-latest"), snap = () => { row.style.minHeight = ""; const h = row.getBoundingClientRect().height; if (h) row.style.minHeight = Math.ceil(h) + "px"; };
+    snap(); addEventListener("resize", snap, {passive: true}); addEventListener("load", snap, {once: true}); if (document.fonts && document.fonts.ready) document.fonts.ready.then(snap); } })();
 let rf = "all", repDrawn = false;
 function drawReports() { repDrawn = true; const box = $("#nx-replist"); box.replaceChildren();
   const list = REPS.filter((x) => rf === "all" ? !x.pend : rf === "full" ? x.c && x.c.purity : rf === "other" ? x.c && !x.c.purity : x.pend);
@@ -7024,6 +7062,40 @@ article.nxc.nxc2 .nxc-plate.nxph{height:auto!important;aspect-ratio:4/5;padding:
   addEventListener("hashchange", add);
 })();
 </script>
+<style id="premium-pack-2-reports">
+/* premium-pack-2 #2: lab report certificate cards (Latest lab reports + Lab reports view). Same data, same buttons; tap the green bubble to open that size's report. */
+.nxrep.pp2c{position:relative;gap:10px;padding:14px 14px 12px;border-radius:16px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(160deg,rgba(163,92,255,.07),rgba(255,255,255,0) 38%),linear-gradient(180deg,#121220,#0b0b14);border:1px solid rgba(201,179,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 28px rgba(0,0,0,.35)}
+.nxrep.pp2c::before{content:"";position:absolute;inset:5px;border-radius:12px;border:1px solid rgba(201,179,255,.07);pointer-events:none;z-index:-1}
+.nxrep.pp2c::after{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(163,92,255,.65),rgba(47,140,255,.45),transparent);pointer-events:none}
+.pp2c-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.pp2c-ey{font:700 .62rem/1 var(--nx-head,inherit);letter-spacing:.14em;text-transform:uppercase;color:#b9a6ff}
+.pp2c-lab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.68rem;font-weight:600;color:var(--nx-mut)}
+.pp2c .nxrep-h{grid-template-columns:48px minmax(0,1fr) auto;gap:12px}
+.pp2c .nxrep-v{width:48px;height:48px}
+.pp2c .nxrep-v .nxvial{height:40px}
+.pp2c .nxrep-t h3{font-size:.95rem}
+button.pp2c-bub{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px;min-height:44px;padding:6px 10px;border-radius:12px;text-align:right;
+  background:rgba(10,40,28,.72);border:1px solid rgba(61,220,151,.38);color:#7ff0bd;-webkit-tap-highlight-color:transparent;transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease}
+button.pp2c-bub b{display:flex;align-items:center;gap:4px;font:800 1.15rem/1 var(--nx-head);color:#7ff0bd;font-variant-numeric:tabular-nums;white-space:nowrap}
+button.pp2c-bub.pp2c-k b{font-size:.98rem}
+button.pp2c-bub .pp2c-ck{font-style:normal;font-size:.72em;opacity:.9}
+button.pp2c-bub small{display:block;margin:0;font-size:.62rem;font-weight:600;color:rgba(159,245,207,.78);white-space:nowrap}
+button.pp2c-bub:focus-visible{outline:2px solid #7ff0bd;outline-offset:2px}
+html.vp-fine button.pp2c-bub:hover{background:rgba(12,52,36,.9);border-color:rgba(61,220,151,.7);box-shadow:0 0 14px rgba(61,220,151,.18)}
+.pp2c-dl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr);gap:0;margin:0;border-top:1px dashed rgba(201,179,255,.14);border-bottom:1px dashed rgba(201,179,255,.14)}
+.pp2c-dl>div{min-width:0;padding:8px 8px 8px 0}
+.pp2c-cp .pp2c-dl{border-bottom:0}.pp2c-cp .pp2c-dl>div{padding-bottom:2px}
+.pp2c-dl>div+div{padding-left:8px;border-left:1px solid rgba(201,179,255,.08)}
+.pp2c-dl dt{font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--nx-mut);line-height:1.2}
+.pp2c-dl dd{margin:3px 0 0;font-size:.72rem;font-weight:600;color:var(--nx-ink,#e9e4ff);line-height:1.25;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+/* home Latest row: compact cards are taller than before, so reserve a closer placeholder height while the section is off screen */
+@media (max-width:699px){#nxlatest.nxsec{contain-intrinsic-size:auto 700px!important}}
+@media (max-width:360px){#nxlatest.nxsec{contain-intrinsic-size:auto 820px!important}}
+@media (max-width:360px){.pp2c-dl{grid-template-columns:1fr 1fr}.pp2c-dl>div:nth-child(3){grid-column:1/-1;padding-left:0;border-left:0;border-top:1px solid rgba(201,179,255,.08)}}
+@media (prefers-reduced-motion:reduce){button.pp2c-bub{transition:none}}
+</style>
 <style id="nx-clean-nav">
 /* clean-menu nav: round outlined icon buttons; phone gets a burger + drawer, language moves into the drawer */
 .nxh .nxib{border-radius:50%;border:1px solid rgba(214,220,235,.14);width:40px;height:40px;transition:border-color .2s ease,background .2s ease}
