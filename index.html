@@ -1230,13 +1230,6 @@ html.is-vip b.dealp{color:#ff9a5c}
 <section class="nxshelf" id="nxshelf" data-nxs="shop" aria-labelledby="nxshelf-h"><div class="nxshelf-in">
   <div class="nxshelf-h"><span class="nxey" id="nxshelf-h">Best sellers</span><span class="nxshelf-hint">Tap a vial to see sizes</span></div>
   <div class="nxshelf-stage"><i class="nxshelf-glow" aria-hidden="true"></i><div class="nxshelf-row" id="nxshelf-row" role="list" aria-label="Best-selling vials"></div><i class="nxshelf-floor" aria-hidden="true"></i></div>
-  <ul class="nxtrow" aria-label="Why researchers order from Novrix">
-    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.7-7 9-4.1-1.3-7-4.8-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Select batches third-party verified</span></li>
-    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span>2-Day Air shipping</span></li>
-    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>US only</span></li>
-    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg><span>Discreet packaging</span></li>
-    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span>21+ · Research use only</span></li>
-  </ul>
 </div></section>
 <aside class="nxboard" id="nxboard" data-nxs="shop" aria-label="Live availability">
   <div class="nxboard-h"><span class="nxlive"><i aria-hidden="true"></i><span id="nx-synced">Live availability</span></span><span class="nxey">Live board</span></div>
@@ -1726,6 +1719,11 @@ window.NX_ES = {t: {
 ["^(\\d+) products$", "$1 productos"], ["^View (.+) details$", "Ver detalles de $1"], ["^Select options for (.+)$", "Elegir opciones de $1"], ["^(.+) vial$", "Vial de $1"], ["^Add to cart: (.+)$", "Agregar al carrito: $1"], ["^Add to cart (\\$[\\d,.]+), (.+)$", "Agregar al carrito $1, $2"], ["^Add to cart, (.+)$", "Agregar al carrito, $1"], ["^Restocking: (.+)$", "Reabasteciendo: $1"], ["^Sold out: (.+)$", "Agotado: $1"], ["^Add (.+) to your cart$", "Agregar $1 a tu carrito"],
 ["^(\\d+) of (\\d+) reviews are five stars$", "$1 de $2 reseñas son de cinco estrellas"], ["^(\\d+) sizes$", "$1 tamaños"], ["^Verify at (.+)$", "Verificar en $1"], ["^Restocking · (.+)$", "Reabasteciendo · $1"], ["^Limit (\\d+) per order$", "Máximo $1 por pedido"], ["^(\\d\\.\\d) from researchers$", "$1 de reseñas"], ["^Open cart, (\\d+) items?$", "Abrir carrito, $1 artículos"], ["^Choose a size of (.+)$", "Elige un tamaño de $1"], ["^Get an email when (.+) is back$", "Recibe un correo cuando $1 vuelva"], ["^(\\d+) reports$", "$1 informes"], ["^(\\d+) of (\\d+) sizes$", "$1 de $2 tamaños"], ["^(.+) in testing$", "$1 en prueba"], ["^(.+)% pure$", "$1% de pureza"], ["^(.+) · (\\d+\\.\\d+)%$", "$1 · $2%"]
 ]};
+</script>
+<script id="premium-pack-2-es-recent">
+/* premium-pack-2 #4: Spanish strings for the Recently viewed row */
+(() => { const X = window.NX_ES; if (!X) return; const T = {"Recently viewed": "Vistos recientemente", "Clear": "Vaciar"}, A = {"Recently viewed products": "Productos vistos recientemente", "Clear recently viewed": "Vaciar vistos recientemente"};
+  for (const k in T) if (!(k in X.t)) X.t[k] = T[k]; if (X.a) for (const k in A) if (!(k in X.a)) X.a[k] = A[k]; })();
 </script>
 <script id="premium-pack-es">
 /* premium-pack: Spanish strings for the vial lineup, trust row, photo zoom and the phone cart bar (merged into the ES table at load) */
@@ -7554,6 +7552,69 @@ const shelfOk = (rec, d) => rec && d && !rec.nop && !BLOCK.test(rec.it.name + " 
       if (imgs.length) p.image = imgs.length === 1 ? imgs[0] : imgs; }
     sc.textContent = JSON.stringify(j); } catch (e) {}
 })();
+})();
+</script>
+<style id="premium-pack-2-cleanup">
+/* premium-pack-2 #4: one trust strip (the rail below the live board; the duplicate row under Best sellers is gone) + a Recently viewed row (this browser only, hidden when empty). */
+.pp2rv{margin:28px 0 0;min-width:0}
+.pp2rv[hidden]{display:none!important}
+.pp2rv-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 2px}
+.pp2rv-x{all:unset;box-sizing:border-box;cursor:pointer;min-height:32px;padding:0 4px;font-size:.74rem;font-weight:600;color:var(--nx-mut);border-radius:8px;transition:color .2s ease}
+.pp2rv-x:hover{color:#c9b3ff}.pp2rv-x:focus-visible{outline:2px solid #b9a6ff;outline-offset:2px}
+.pp2rv-row{display:flex;gap:10px;margin-top:10px;padding:2px 2px 8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.pp2rv-c{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 auto;display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:10px;width:184px;padding:8px 12px 8px 8px;scroll-snap-align:start;
+  border-radius:14px;background:linear-gradient(180deg,#1a1a24,#101018);border:1px solid rgba(214,220,235,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s ease,box-shadow .25s ease;-webkit-tap-highlight-color:transparent}
+.pp2rv-c:focus-visible{outline:2px solid #b9a6ff;outline-offset:2px}
+html.vp-fine .pp2rv-c:hover{transform:translateY(-2px);border-color:rgba(185,166,255,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 18px rgba(123,63,228,.22)}
+.pp2rv-ph{display:block;width:40px;height:52px;border-radius:10px;overflow:hidden;background:#0b0b12}
+.pp2rv-ph img{display:block;width:100%;height:100%;object-fit:cover}
+.pp2rv-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pp2rv-t b{font-size:.84rem;font-weight:700;line-height:1.2;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp2rv-t .nxpr b{font-size:.78rem;font-weight:700;color:#e6e4f2}
+.pp2rv-t .nxpr{font-size:.78rem;line-height:1.2}
+@media (min-width:1100px){.pp2rv-row{overflow:visible;flex-wrap:nowrap}.pp2rv-c{flex:1 1 0;width:auto;max-width:200px}}
+@media (prefers-reduced-motion:reduce){.pp2rv-c{transition:none}.pp2rv-c:hover{transform:none}}
+</style>
+<script id="premium-pack-2-recent-js">
+/* premium-pack-2 #4: Recently viewed. Stores up to 6 product slugs in this browser (localStorage "novrix-recent") when a product sheet opens.
+   Shows only real products that pass the same filter as the Best sellers row (never HCG, IU doses or the exclusion list). Prices are copied
+   from that product's own card, so they always match the menu. Nothing is sent anywhere. */
+(() => {
+  const N = window.__NX, P = N && N.nxPP, SH = document.getElementById("nx-sheet"), anchor = document.getElementById("shop"); if (!P || !SH || !anchor) return;
+  const KEY = "novrix-recent", MAX = 6;
+  const BLOCK = /testosterone|nvleq|anavar|havoc|trenbolone|nandrolone|boldenone|oxandrolone|masteron|primobolan|semaglutide|cockbomb|\bhgh\b|somatropin|191aa|nvl-h|j2941|hulk|nightfall|\bhcg\b/i;
+  const okDose = (rec, d) => !BLOCK.test(rec.it.name + " " + d.dose + " " + (d.ids || []).join(" ")) && !/\biu\b/i.test(d.dose);
+  const okRec = (rec) => rec && !rec.nop && !BLOCK.test(rec.it.name) && rec.doses.some((d) => okDose(rec, d)) && document.querySelector('article.nxc[data-slug="' + rec.slug + '"]');
+  const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a.filter((x) => typeof x === "string").slice(0, MAX) : []; } catch (e) { return []; } };
+  const write = (a) => { try { if (a.length) localStorage.setItem(KEY, JSON.stringify(a.slice(0, MAX))); else localStorage.removeItem(KEY); } catch (e) {} };
+  const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const sec = mk("section", "pp2rv"); sec.id = "pp2rv"; sec.dataset.nxs = "shop"; sec.hidden = true; sec.setAttribute("aria-labelledby", "pp2rv-h");
+  const hd = mk("div", "pp2rv-h"), ey = mk("span", "nxey", "Recently viewed"); ey.id = "pp2rv-h";
+  const clr = mk("button", "pp2rv-x", "Clear"); clr.type = "button"; clr.setAttribute("aria-label", "Clear recently viewed");
+  const row = mk("div", "pp2rv-row"); row.setAttribute("role", "list"); row.setAttribute("aria-label", "Recently viewed products");
+  hd.append(ey, clr); sec.append(hd, row); anchor.before(sec);
+  const photo = (rec) => { for (const d of rec.doses) if (okDose(rec, d) && P.VIMG.has(rec.slug + "-" + P.vkey(d))) return "assets/lineup/" + rec.slug + "-" + P.vkey(d) + ".webp"; return null; };
+  const draw = () => {
+    const list = read().map((s) => P.BY.get(s)).filter(okRec);
+    row.replaceChildren();
+    for (const rec of list) {
+      const card = document.querySelector('article.nxc[data-slug="' + rec.slug + '"]'), pr = card && card.querySelector(".nxc-price");
+      const li = mk("div"); li.setAttribute("role", "listitem"); li.style.display = "contents";
+      const b = mk("button", "pp2rv-c"); b.type = "button"; b.dataset.slug = rec.slug; b.setAttribute("aria-label", "View " + rec.it.name + " details");
+      const ph = mk("span", "pp2rv-ph"), src = photo(rec); if (src) { const im = document.createElement("img"); im.src = src; im.alt = ""; im.width = 40; im.height = 52; im.loading = "lazy"; im.decoding = "async"; ph.append(im); }
+      const t = mk("span", "pp2rv-t"), nm = mk("b", null, rec.it.name); nm.setAttribute("data-noes", ""); t.append(nm); if (pr) t.append(pr.cloneNode(true));
+      b.append(ph, t); b.addEventListener("click", () => P.openSheet(rec, b)); li.append(b); row.append(li);
+    }
+    sec.hidden = !list.length;
+  };
+  const note = (slug) => { const rec = P.BY.get(slug); if (!okRec(rec)) return; const a = read().filter((x) => x !== slug); a.unshift(slug); write(a); };
+  let open = false, raf = 0, lastSlug = "";
+  new MutationObserver(() => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0;
+    if (!SH.hidden) { open = true; let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {} if (h && h !== lastSlug && P.BY.has(h)) { lastSlug = h; note(h); } }
+    else if (open) { open = false; lastSlug = ""; draw(); } }); }).observe(SH, {attributes: true, attributeFilter: ["hidden"], subtree: true, childList: true});
+  clr.addEventListener("click", () => { write([]); draw(); const q = document.getElementById("q"); if (q) q.focus({preventScroll: true}); });
+  draw();
 })();
 </script>
 </body></html>
