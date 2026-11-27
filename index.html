@@ -6524,7 +6524,24 @@ if (!SH.dataset.szHook) { SH.dataset.szHook = "1"; N.hookTray(() => { if (cur &&
   $("#nx-avgp").textContent = pn ? (ps / pn).toFixed(2) + "%" : "–"; $("#nx-nrep").textContent = pn;
   { const pw = $("#nx-npend"), wrap = $("#nx-npend-wrap"); if (pw) pw.textContent = waitN; if (wrap) wrap.hidden = waitN === 0; }
   if (typeof syncAvailUpdated === "function") syncAvailUpdated();
-  const bs = $("#nx-backsoon"); for (const r of ITEMS.filter((r) => r.s === "soon" && !r.nop).slice(0, 10)) { const b = mk("button", "nxbs-c"); b.type = "button"; b.append(mk("i", "nxdot nx-soon"), mk("span", null, r.it.name)); b.addEventListener("click", () => openSheet(r, b)); bs.append(b); }
+  const bs = $("#nx-backsoon"); {
+    const seen = new Set();
+    for (const r of ITEMS) {
+      if (!r || r.nop) continue;
+      for (const d of (r.doses || [])) {
+        if (d.s !== "soon" || seen.size >= 10) continue;
+        const id = ((d.ids && d.ids[0]) || (r.it.name + ":" + String(d.dose))) + "";
+        if (seen.has(id)) continue;
+        seen.add(id);
+        const b = mk("button", "nxbs-c"); b.type = "button";
+        const lab = mk("span", null, r.it.name + " " + dz(d)); lab.setAttribute("data-noes", "");
+        b.append(mk("i", "nxdot nx-soon"), lab);
+        b.setAttribute("aria-label", r.it.name + " " + dz(d));
+        b.addEventListener("click", () => openSheet(r, b, d));
+        bs.append(b);
+      }
+    }
+  }
   if (!bs.children.length) bs.parentElement.hidden = true;
   const top = ITEMS.filter((r) => !r.nop && bestPur(r)).sort((a, b) => bestPur(b) - bestPur(a))[0];
   if (top) { const f1 = $("#nx-f1"); f1.append(mk("i", "nxdot nx-in"), top.it.name + " · " + bestPur(top).toFixed(2) + "%"); }
@@ -7560,7 +7577,7 @@ const shelfOk = (rec, d) => rec && d && !rec.nop && !BLOCK.test(rec.it.name + " 
     const ph = mk("span", "nxsv-ph"), im = document.createElement("img");
     im.src = "assets/lineup/" + photo(rec, d) + ".webp"; im.width = 300; im.height = 544; im.alt = ""; im.decoding = "async"; im.loading = i < 3 ? "eager" : "lazy"; if (i) im.setAttribute("fetchpriority", "low");
     ph.append(im);
-    const l = mk("span", "nxsv-l"), nm = mk("b", null, rec.it.name); nm.setAttribute("data-noes", ""); l.append(nm, mk("span", null, P.dz(d)));
+    const l = mk("span", "nxsv-l"), nm = mk("b", null, rec.it.name); nm.setAttribute("data-noes", ""); l.append(nm);
     b.append(ph, l); b.addEventListener("click", () => P.openSheet(rec, b, d)); li.append(b); row.append(li); }
 })();
 
@@ -7898,6 +7915,215 @@ html.vp-fine .pp2rv-c:hover{transform:translateY(-2px);border-color:rgba(185,166
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
+})();
+</script>
+
+<style id="bestseller-liveboard">
+/* STE: bestseller names + live-board gap + compact sticky shop chrome.
+   1) Shelf labels no longer reserve a second line for the size (size stays in the size picker).
+   2) The desktop live board used a 3-column grid even when Back soon was hidden, leaving a blank
+      third track. Back soon now lists real restocking sizes (dose.s === "soon"); when that column
+      is empty the grid collapses to two columns. Phone stays a single stacked column.
+   3) On shop scroll, sale + search/VIP tuck away (still reachable) and the two stacked chip rows
+      become one scrolling row, so two product rows can fit. */
+.nxsv-l{min-height:0}
+.nxsv-l span{display:none} /* belt-and-braces if a size node is ever reintroduced in this row */
+
+@media (min-width:900px){
+  #nxboard .nxboard-g{grid-template-columns:auto auto minmax(0,1fr)!important;align-items:start}
+  #nxboard .nxboard-g:not(:has(.nxbs:not([hidden]))){grid-template-columns:auto minmax(0,1fr)!important}
+  #nxboard .nxbs{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:8px 12px;border-radius:14px;
+    background:linear-gradient(90deg,rgba(110,162,255,.1),rgba(110,162,255,.02));border:1px solid rgba(110,162,255,.28)}
+  #nxboard .nxbs .nxlbl{margin:0 0 4px;font-size:.74rem;color:#cfdcff;letter-spacing:.06em;text-transform:uppercase}
+  #nxboard .nxbs-row{display:flex;flex-wrap:wrap;gap:8px;overflow:visible;mask-image:none!important;-webkit-mask-image:none!important}
+  #nxboard .nxbs-c{min-height:36px;padding:0 10px;font-size:.78rem}
+}
+
+/* One scrolling chip row (goals + filters) instead of two stacked rows. */
+.nxchiprow{
+  flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;
+  gap:8px!important;padding:4px 0!important;overflow-x:auto!important;overflow-y:hidden!important;
+  scrollbar-width:none!important;-webkit-overflow-scrolling:touch;
+}
+.nxchiprow::-webkit-scrollbar{display:none!important}
+.nxchiprow .nxsep{display:block!important;flex:none;width:1px;height:18px;background:rgba(214,220,235,.18)}
+.nxchiprow .chips,.nxchiprow .gchips,.nxchiprow .fchips{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;width:auto!important;flex:0 0 auto;overflow:visible!important;
+  margin:0!important;padding:0!important;gap:6px!important;
+}
+.nxchiprow .chip{height:32px!important;min-height:32px!important;padding:0 12px!important;font-size:.76rem!important;line-height:32px!important}
+
+/* Compact shop chrome once the grid is in view. */
+.nxh-sale,.nxh-filters{display:none}
+html.nx-slim .nxh-sale,html.nx-slim .nxh-filters{display:inline-flex}
+html.nx-slim{--sale-h:0px!important}
+html.nx-slim #sale.sale,html.nx-slim #sale.sale.nov{
+  height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;
+  overflow:hidden!important;opacity:0!important;pointer-events:none!important
+}
+html.nx-slim .nxh{top:0!important;height:48px}
+html.nx-slim .nxh-in{padding-left:12px;padding-right:12px;gap:8px}
+html.nx-slim .nxh-brand{min-height:0;gap:6px}
+html.nx-slim .nxh-brand img{width:22px;height:28px}
+html.nx-slim .nxh-wm{font-size:.78rem!important;letter-spacing:.16em!important}
+html.nx-slim .nxh .nxib,html.nx-slim .nxh-filters{width:36px;height:36px}
+html.nx-slim .nxh-sale{width:auto!important;max-width:min(46vw,9.5rem);height:26px!important;padding:0 8px;font-size:.58rem;letter-spacing:.06em}
+html.nx-slim .bar,html.nx-slim .nxchiprow{top:48px!important}
+html.nx-slim .bar{padding-block:0!important;gap:0!important}
+html.nx-slim .bar .nxfind,html.nx-slim .bar .ahint,html.nx-slim .bar #jtabs{display:none!important}
+
+/* Phone: hide the chip row while slim until Filters is opened, so the sticky stack is just the 48px header. */
+@media (max-width:899.98px){
+  html.nx-slim:not(.nx-filters-on) .nxchiprow,html.nx-slim:not(.nx-filters-on) .bar{display:none!important}
+  html.nx-slim.nx-filters-on .nxchiprow{display:flex!important;position:sticky!important;top:48px!important;z-index:20;
+    background:rgba(7,7,11,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    padding:6px 12px!important;border-bottom:1px solid rgba(214,220,235,.12)}
+}
+/* Desktop: keep one compact chip row visible while shopping; search lives in the header icon. */
+@media (min-width:900px){
+  html.nx-slim .nxchiprow{display:flex!important;position:sticky!important;top:48px!important;z-index:20;
+    background:rgba(7,7,11,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    padding:4px 0 6px!important;border-bottom:1px solid rgba(214,220,235,.1)}
+}
+
+.nxh-sale{
+  all:unset;box-sizing:border-box;cursor:pointer;display:none;align-items:center;justify-content:center;
+  max-width:42vw;height:28px;padding:0 10px;border-radius:999px;border:1px solid rgba(240,215,138,.4);
+  background:rgba(240,215,138,.1);color:#f0d78a;font:600 .68rem/1 Michroma,Arial,sans-serif;
+  letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.nxh-filters{all:unset;box-sizing:border-box;cursor:pointer;border-radius:50%;border:1px solid rgba(214,220,235,.14);
+  color:#e6e4f2;display:none;place-items:center}
+.nxh-filters svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.nx-filters-on .nxh-filters{border-color:rgba(185,166,255,.7);background:rgba(155,77,255,.14);color:#fff}
+.nxh-sale:focus-visible,.nxh-filters:focus-visible{outline:2px solid #b9a6ff;outline-offset:2px}
+
+/* Shop grid photos: a slightly shorter tile so two product rows fit under the slim stack.
+   Product sheet photos are unchanged. */
+/* Phone live board: let Back soon chips wrap so names are not clipped. */
+@media (max-width:899.98px){
+  #nxboard .nxbs-row{flex-wrap:wrap!important;overflow:visible!important;mask-image:none!important;-webkit-mask-image:none!important;gap:8px}
+  #nxboard .nxbs-c{min-height:36px;white-space:nowrap}
+}
+#nxgrid article.nxc.nxc2 > .nxc-plate.nxph{aspect-ratio:1/1!important}
+#nxgrid article.nxc.nxc2 .nxc-b{padding:8px 10px 10px!important;gap:4px!important}
+#nxgrid article.nxc.nxc2 button.nxc-go.nxc-cta{min-height:40px!important}
+@media (min-width:900px){
+  #nxgrid article.nxc.nxc2 > .nxc-plate.nxph{aspect-ratio:3/2!important}
+  #nxgrid article.nxc.nxc2 .nxc-b{padding:8px 12px 10px!important}
+}
+
+#nxh-salepop{
+  display:none;position:fixed;z-index:80;left:12px;right:12px;padding:12px 14px;border-radius:12px;
+  background:#1a1624;border:1px solid rgba(240,215,138,.35);color:#e6dfc8;font-size:.82rem;line-height:1.4;
+  box-shadow:0 16px 40px rgba(0,0,0,.45)
+}
+#nxh-salepop.on{display:block}
+</style>
+<script id="bestseller-liveboard-js">
+(() => {
+  const root = document.documentElement;
+  const hdr = document.getElementById("nxh");
+  const inn = hdr && hdr.querySelector(".nxh-in");
+  const sale = document.getElementById("sale");
+  if (!hdr || !inn) return;
+  const es = () => (root.lang || "").toLowerCase().startsWith("es");
+  const saleBtn = document.createElement("button");
+  saleBtn.type = "button"; saleBtn.className = "nxh-sale"; saleBtn.id = "nxh-sale";
+  const filt = document.createElement("button");
+  filt.type = "button"; filt.className = "nxh-filters"; filt.id = "nxh-filters";
+  filt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
+  const pop = document.createElement("div"); pop.id = "nxh-salepop"; pop.setAttribute("role", "dialog");
+  document.body.append(pop);
+  const brand = inn.querySelector(".nxh-brand");
+  if (brand && brand.nextSibling) inn.insertBefore(saleBtn, brand.nextSibling);
+  else inn.append(saleBtn);
+  const sp = inn.querySelector(".nxh-sp") || inn.querySelector("#nx-search");
+  if (sp) inn.insertBefore(filt, sp);
+  else inn.append(filt);
+
+  const saleText = () => (sale && !sale.hidden ? (sale.innerText || "").replace(/\s+/g, " ").trim() : "");
+  const syncCopy = () => {
+    const t = saleText();
+    const sEl = document.getElementById("sale-s"), nEl = document.getElementById("sale-n");
+    const raw = ((sEl && sEl.innerText) || (nEl && nEl.innerText) || t || "").replace(/\s+/g, " ").trim();
+    let compact = raw;
+    const pcts = (t.match(/\d+(?=\s*%)/g) || []).map(Number);
+    if (pcts.length) compact = Math.max(...pcts) + (es() ? "% dto." : "% off");
+    else if (raw.length > 18) compact = raw.slice(0, 16).trim() + "…";
+    saleBtn.textContent = compact || (es() ? "Oferta" : "Sale");
+    saleBtn.setAttribute("aria-label", t || (es() ? "Ver la oferta" : "View the sale"));
+    saleBtn.title = t;
+    filt.setAttribute("aria-label", es() ? "Filtros" : "Filters");
+    filt.setAttribute("aria-expanded", root.classList.contains("nx-filters-on") ? "true" : "false");
+    pop.textContent = t;
+  };
+
+  const setVars = () => {
+    const slim = root.classList.contains("nx-slim");
+    const saleH = slim || !sale || sale.hidden ? 0 : sale.offsetHeight;
+    root.style.setProperty("--sale-h", saleH + "px");
+    const row = document.querySelector(".nxchiprow");
+    const chipsOn = row && getComputedStyle(row).display !== "none";
+    root.style.setProperty("--chips-h", (chipsOn ? row.offsetHeight : 0) + "px");
+    if (slim) document.querySelectorAll(".nxh, .bar, .nxchiprow").forEach((el) => {});
+  };
+
+  const shopInView = () => {
+    const g = document.getElementById("nxgrid") || document.getElementById("shop");
+    if (!g) return false;
+    const r = g.getBoundingClientRect();
+    return r.top < 200 && r.bottom > 80;
+  };
+  let ticking = 0;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = requestAnimationFrame(() => {
+      ticking = 0;
+      const slim = shopInView();
+      root.classList.toggle("nx-slim", slim);
+      if (!slim) {
+        root.classList.remove("nx-filters-on");
+        pop.classList.remove("on");
+      }
+      syncCopy();
+      setVars();
+    });
+  };
+
+  saleBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    const on = !pop.classList.contains("on");
+    pop.classList.toggle("on", on);
+    if (on) {
+      const r = saleBtn.getBoundingClientRect();
+      pop.style.top = Math.round(r.bottom + 8) + "px";
+      pop.style.left = Math.max(12, Math.round(r.left)) + "px";
+      pop.style.right = "12px";
+      pop.style.maxWidth = "420px";
+    }
+  });
+  filt.addEventListener("click", () => {
+    root.classList.toggle("nx-filters-on");
+    filt.setAttribute("aria-expanded", root.classList.contains("nx-filters-on") ? "true" : "false");
+    pop.classList.remove("on");
+    setVars();
+  });
+  document.addEventListener("click", (e) => {
+    if (!pop.contains(e.target) && e.target !== saleBtn) pop.classList.remove("on");
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { pop.classList.remove("on"); root.classList.remove("nx-filters-on"); setVars(); } });
+
+  if (typeof MutationObserver === "function") {
+    new MutationObserver(syncCopy).observe(root, { attributes: true, attributeFilter: ["lang"] });
+    if (sale) new MutationObserver(syncCopy).observe(sale, { childList: true, subtree: true, characterData: true, attributes: true });
+  }
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", () => { onScroll(); setVars(); });
+  syncCopy();
+  onScroll();
+  setVars();
 })();
 </script>
 </body></html>
