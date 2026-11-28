@@ -188,103 +188,145 @@ html.is-vip .fg-chip s:has(+ b.vipp){color:var(--nx-dim,#7c7b90);text-decoration
   .fg-act button{flex:1 1 100%}
 }
 
-/* ----- tab-open intro ----- */
-body.fg-intro-on{overflow:hidden}
-.fg-intro{position:fixed;inset:0;z-index:280;overflow:hidden;background:#000;isolation:isolate;touch-action:manipulation;cursor:pointer}
+/* ----- THE FORGE opening (plays each time the tab opens) -----
+   Full (first open per session, ~2.3s): molten seam ignites, two dark-metal plates slam shut (shake, flash, sparks),
+   purple neon ignites along the seam, the chrome N stamps in, the wordmark forges from orange-hot to chrome,
+   then the plates split open on the kit builder. Short (~0.9s) on later opens. Reduced motion: a still frame that fades.
+   Overlay only (position:fixed, no scroll lock, no layout change); tap, click, Esc or Skip ends it. */
+.fg-intro{position:fixed;inset:0;z-index:280;overflow:hidden;isolation:isolate;touch-action:none;cursor:pointer;contain:strict;
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .fg-intro[hidden]{display:none!important}
-.fg-in-glow{position:absolute;left:0;right:0;top:36%;height:28%;z-index:1;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 50%,rgba(255,154,61,.55) 0%,rgba(155,77,255,.4) 38%,transparent 72%);
-  opacity:0;filter:blur(10px);transform:scaleX(.2)}
-.fg-intro.is-play .fg-in-glow{animation:fg-glow 1.15s ease .06s forwards}
-.fg-intro.is-short .fg-in-glow{animation-duration:.4s}
-@keyframes fg-glow{0%{opacity:0;transform:scaleX(.2)}22%{opacity:1;transform:scaleX(1)}70%{opacity:.65}100%{opacity:0;transform:scaleX(1.05)}}
-.fg-in-doors{position:absolute;inset:0;z-index:3;pointer-events:none;will-change:transform}
-.fg-intro.is-play .fg-in-doors{animation:fg-shake .5s ease-out .32s both}
-.fg-intro.is-short .fg-in-doors{animation:none}
-.fg-in-door{position:absolute;left:0;right:0;height:51%;
+.fg-in-bg{position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 50%,#1a0f2a 0%,#07060b 55%,#000 100%)}
+.fg-in-rig{position:absolute;inset:0;will-change:transform}
+.fg-in-plate{position:absolute;left:0;right:0;height:50.5%;overflow:hidden;will-change:transform;
   background:
-    linear-gradient(180deg,rgba(255,255,255,.14),transparent 14%,transparent 86%,rgba(0,0,0,.5)),
-    repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,transparent 1px 6px),
-    repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 2px,transparent 2px 36px),
-    radial-gradient(120% 80% at 50% 100%,rgba(155,77,255,.16),transparent 55%),
-    linear-gradient(180deg,#4a4a58 0%,#2a2a36 28%,#16161f 68%,#0b0b10 100%);
-  will-change:transform}
-.fg-in-door::before{content:"";position:absolute;left:0;right:0;height:16px;
-  background:radial-gradient(circle,rgba(226,226,236,.7) 0 2px,rgba(0,0,0,.65) 3px,transparent 4px) 18px 50%/32px 16px repeat-x;
-  pointer-events:none}
-.fg-in-door-t{top:0;border-bottom:2px solid rgba(201,179,255,.42);
-  box-shadow:inset 0 -14px 28px rgba(155,77,255,.2),inset 0 1px 0 rgba(255,255,255,.18),0 10px 28px rgba(0,0,0,.55)}
-.fg-in-door-t::before{bottom:10px;top:auto}
-.fg-in-door-t::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;
-  background:linear-gradient(90deg,transparent 4%,#c9b3ff 46%,#ff9a3d 50%,#c9b3ff 54%,transparent 96%);
-  box-shadow:0 0 18px 4px rgba(155,77,255,.65),0 0 8px rgba(255,154,61,.4)}
-.fg-in-door-b{bottom:0;border-top:2px solid rgba(201,179,255,.42);
+    linear-gradient(180deg,rgba(255,255,255,.10),transparent 9%,transparent 88%,rgba(0,0,0,.55)),
+    repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,rgba(255,255,255,.03) 2px 3px,transparent 3px 25%),
+    radial-gradient(90% 70% at 50% 100%,rgba(155,77,255,.18),transparent 60%),
+    linear-gradient(180deg,#3b3b48 0%,#24242f 30%,#14141c 70%,#0a0a0f 100%)}
+.fg-in-plate::before{content:"";position:absolute;left:0;right:0;height:14px;pointer-events:none;
+  background:radial-gradient(circle,rgba(230,230,240,.75) 0 1.6px,rgba(0,0,0,.7) 2.6px,transparent 3.6px) 14px 50%/28px 14px repeat-x}
+.fg-in-plate-t{top:0;transform:translateY(-102%)}
+.fg-in-plate-t::before{bottom:12px}
+.fg-in-plate-b{bottom:0;transform:translateY(102%);
   background:
-    linear-gradient(0deg,rgba(255,255,255,.1),transparent 14%,transparent 86%,rgba(0,0,0,.5)),
-    repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,transparent 1px 6px),
-    repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 2px,transparent 2px 36px),
-    radial-gradient(120% 80% at 50% 0%,rgba(155,77,255,.16),transparent 55%),
-    linear-gradient(0deg,#4a4a58 0%,#2a2a36 28%,#16161f 68%,#0b0b10 100%);
-  box-shadow:inset 0 14px 28px rgba(155,77,255,.2),inset 0 -1px 0 rgba(0,0,0,.65),0 -10px 28px rgba(0,0,0,.55)}
-.fg-in-door-b::before{top:10px}
-.fg-in-door-b::after{content:"";position:absolute;left:0;right:0;top:-2px;height:3px;
-  background:linear-gradient(90deg,transparent 4%,#c9b3ff 46%,#ff9a3d 50%,#c9b3ff 54%,transparent 96%);
-  box-shadow:0 0 18px 4px rgba(155,77,255,.65),0 0 8px rgba(255,154,61,.4)}
-.fg-intro.is-play .fg-in-door-t{animation:fg-door-t .82s cubic-bezier(.62,.02,.18,1) .32s forwards}
-.fg-intro.is-play .fg-in-door-b{animation:fg-door-b .82s cubic-bezier(.62,.02,.18,1) .32s forwards}
-.fg-intro.is-short .fg-in-door-t,.fg-intro.is-short .fg-in-door-b{animation-duration:.38s;animation-delay:.06s}
-@keyframes fg-door-t{to{transform:translateY(-112%)}}
-@keyframes fg-door-b{to{transform:translateY(112%)}}
-.fg-in-seam{position:absolute;left:-4%;right:-4%;top:50%;height:4px;margin-top:-2px;z-index:4;pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(155,77,255,.2) 10%,#c9b3ff 44%,#ff9a3d 50%,#c9b3ff 56%,rgba(155,77,255,.2) 90%,transparent);
-  box-shadow:0 0 18px 5px rgba(155,77,255,.85),0 0 48px 12px rgba(255,154,61,.4);
-  opacity:0;transform:scaleX(.08);transform-origin:center}
-.fg-intro.is-play .fg-in-seam{animation:fg-seam .95s ease 0s forwards}
-.fg-intro.is-short .fg-in-seam{animation-duration:.38s}
-@keyframes fg-seam{0%{opacity:0;transform:scaleX(.06)}16%{opacity:1;transform:scaleX(1)}60%{opacity:1}100%{opacity:0}}
-.fg-in-sparks{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
-.fg-in-stage{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
-.fg-intro.is-play .fg-in-stage{animation:fg-shake .5s ease-out .32s both}
-.fg-intro.is-short .fg-in-stage{animation:none}
-@keyframes fg-shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,3px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(3px,1px)}}
-.fg-in-mark{position:relative;isolation:isolate;overflow:visible;width:min(132px,34vw);height:min(154px,40vw);margin:0 0 18px;opacity:0;transform:scale(1.55)}
-.fg-intro.is-play:not(.is-short) .fg-in-mark{animation:fg-stamp .55s cubic-bezier(.15,1.4,.3,1) .92s forwards}
-.fg-intro.is-short .fg-in-mark{animation:none;opacity:0}
-@keyframes fg-stamp{0%{opacity:0;transform:scale(1.55) translateY(-8px)}70%{opacity:1;transform:scale(.96)}100%{opacity:1;transform:none}}
-.fg-in-mark img{width:100%;height:100%;object-fit:contain;background:transparent;filter:drop-shadow(0 0 22px rgba(155,77,255,.55))}
-.fg-in-shock{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2px solid rgba(201,179,255,.85);opacity:0;pointer-events:none;box-shadow:0 0 18px rgba(155,77,255,.5)}
-.fg-intro.is-play:not(.is-short) .fg-in-shock{animation:fg-shock .7s ease-out .96s forwards}
-@keyframes fg-shock{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(6.5)}}
-.fg-in-sweep{position:absolute;inset:-8%;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-130%);pointer-events:none;mix-blend-mode:screen}
-.fg-intro.is-play:not(.is-short) .fg-in-sweep{animation:fg-sweep .55s ease 1.08s forwards}
-@keyframes fg-sweep{to{transform:translateX(130%)}}
-.fg-in-title{display:flex;flex-wrap:nowrap;justify-content:center;align-items:baseline;gap:0;margin:0;max-width:100%;white-space:nowrap;
-  font:400 clamp(1.35rem,8vw,3.2rem)/1 var(--f-brand);letter-spacing:.1em;text-transform:uppercase}
-.fg-in-title span{display:inline-block;background:linear-gradient(180deg,#ff9a3d 0%,#ffe7a8 35%,#fff 58%,#c9cdd8 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transform:translateY(18px) scale(.86);
-  filter:drop-shadow(0 0 10px rgba(255,154,61,.45));min-width:.28em;flex:none}
-.fg-intro.is-play:not(.is-short) .fg-in-title span{animation:fg-letter .45s cubic-bezier(.15,1.2,.3,1) forwards}
-.fg-intro.is-play:not(.is-short) .fg-in-title span:nth-child(1){animation-delay:1.22s}
-.fg-intro.is-play:not(.is-short) .fg-in-title span:nth-child(2){animation-delay:1.28s}
-.fg-intro.is-play:not(.is-short) .fg-in-title span:nth-child(3){animation-delay:1.34s}
-.fg-intro.is-play:not(.is-short) .fg-in-title span:nth-child(4){animation-delay:1.40s}
-.fg-intro.is-play:not(.is-short) .fg-in-title span:nth-child(5){animation-delay:1.46s}
-.fg-intro.is-play:not(.is-short) .fg-in-title span:nth-child(6){animation-delay:1.52s}
-.fg-intro.is-play:not(.is-short) .fg-in-title span:nth-child(7){animation-delay:1.58s}
-.fg-intro.is-play:not(.is-short) .fg-in-title span:nth-child(8){animation-delay:1.64s}
-.fg-intro.is-play:not(.is-short) .fg-in-title span:nth-child(n+9){animation-delay:1.70s}
-@keyframes fg-letter{0%{opacity:0;transform:translateY(18px) scale(.86);filter:drop-shadow(0 0 10px rgba(255,154,61,.6))}
-  55%{opacity:1;transform:translateY(-2px) scale(1.04);filter:drop-shadow(0 0 14px rgba(255,154,61,.45))}
-  100%{opacity:1;transform:none;filter:drop-shadow(0 0 12px rgba(155,77,255,.4));
-    background:linear-gradient(180deg,#fff 0%,#dcdde5 42%,#8d90a0 100%);-webkit-background-clip:text;background-clip:text}}
-.fg-in-tag{margin:12px 0 0;font:800 clamp(.95rem,4vw,1.45rem)/1.15 var(--nx-head);letter-spacing:.12em;text-transform:uppercase;color:#f2f0ff;opacity:0}
-.fg-intro.is-play:not(.is-short) .fg-in-tag{animation:fg-tag-in .4s ease 1.78s forwards}
-@keyframes fg-tag-in{to{opacity:1}}
-.fg-in-skip{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6;
-  min-height:36px;padding:0 12px;border:0;background:transparent;color:rgba(232,230,244,.7);font:700 .78rem/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+    linear-gradient(0deg,rgba(255,255,255,.08),transparent 9%,transparent 88%,rgba(0,0,0,.55)),
+    repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,rgba(255,255,255,.03) 2px 3px,transparent 3px 25%),
+    radial-gradient(90% 70% at 50% 0%,rgba(155,77,255,.18),transparent 60%),
+    linear-gradient(0deg,#3b3b48 0%,#24242f 30%,#14141c 70%,#0a0a0f 100%)}
+.fg-in-plate-b::before{top:12px}
+.fg-in-edge{position:absolute;left:0;right:0;height:2px;opacity:0;
+  background:linear-gradient(90deg,transparent 2%,#7b3dff 18%,#d9c8ff 50%,#7b3dff 82%,transparent 98%);
+  box-shadow:0 0 10px 2px rgba(155,77,255,.9),0 0 30px 6px rgba(155,77,255,.45)}
+.fg-in-plate-t .fg-in-edge{bottom:0}
+.fg-in-plate-b .fg-in-edge{top:0}
+.fg-in-seam{position:absolute;left:-2%;right:-2%;top:50%;height:4px;margin-top:-2px;opacity:0;transform:scaleX(.02);pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,120,40,.35) 8%,#ff9a3d 30%,#fff4d6 50%,#ff9a3d 70%,rgba(255,120,40,.35) 92%,transparent);
+  box-shadow:0 0 16px 4px rgba(255,150,60,.75),0 0 60px 14px rgba(155,77,255,.5)}
+.fg-in-flash{position:absolute;inset:0;opacity:0;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(60% 30% at 50% 50%,rgba(255,236,200,.9),rgba(185,140,255,.45) 45%,transparent 75%)}
+.fg-in-helix{position:absolute;left:0;top:50%;width:100%;height:clamp(70px,16vh,150px);margin-top:calc(clamp(70px,16vh,150px) / -2);opacity:0;pointer-events:none;overflow:visible}
+.fg-in-helix path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1}
+.fg-in-helix .h1{stroke:#b48cff;stroke-width:1.6}
+.fg-in-helix .h2{stroke:#7b3dff;stroke-width:1.6}
+.fg-in-helix .hr{stroke:rgba(201,179,255,.35);stroke-width:1}
+.fg-in-stage{--m:min(34vw,21vh,190px);position:absolute;left:0;right:0;top:calc(50% - var(--m) * .65625);display:flex;flex-direction:column;align-items:center;padding:0 16px;text-align:center;pointer-events:none}
+.fg-in-mark{position:relative;width:var(--m);height:calc(var(--m) * 1.3125);margin:0 0 clamp(14px,2.6vh,26px);opacity:0;transform:scale(2.3)}
+.fg-in-mark img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 18px rgba(155,77,255,.7))}
+.fg-in-halo{position:absolute;left:50%;top:50%;width:260%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.4);border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(155,77,255,.55) 0%,rgba(155,77,255,.18) 35%,transparent 65%)}
+.fg-in-shock{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:2px solid rgba(214,196,255,.9);opacity:0;pointer-events:none;box-shadow:0 0 18px rgba(155,77,255,.7),inset 0 0 12px rgba(155,77,255,.5)}
+.fg-in-sweep{position:absolute;inset:0;pointer-events:none;opacity:.9;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.95) 48%,rgba(214,196,255,.6) 54%,transparent 68%) -150% 0/250% 100% no-repeat;
+  -webkit-mask:url(n-chrome.webp) center/contain no-repeat;mask:url(n-chrome.webp) center/contain no-repeat}
+.fg-in-title{display:flex;flex-wrap:nowrap;justify-content:center;align-items:baseline;margin:0;max-width:100%;white-space:nowrap;
+  font:400 clamp(1.5rem,min(8.4vw,7vh),4rem)/1.1 var(--f-brand);letter-spacing:.14em;text-transform:uppercase;padding-left:.14em}
+.fg-in-title span{display:inline-block;flex:none;min-width:.3em;opacity:0;
+  background:linear-gradient(180deg,#ffffff 0%,#e4e5ee 40%,#9a9db0 72%,#d9dbe6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fg-in-tag{margin:14px 0 0;font:800 clamp(.95rem,4.2vw,1.4rem)/1.15 var(--nx-head);letter-spacing:.22em;text-transform:uppercase;color:#efe9ff;opacity:0;padding-left:.22em;
+  text-shadow:0 0 14px rgba(155,77,255,.75)}
+.fg-in-tiers{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;margin:14px 0 0;padding:0;list-style:none;opacity:0}
+.fg-in-tiers li{padding:5px 10px;border-radius:99px;border:1px solid rgba(201,179,255,.4);background:rgba(20,16,34,.7);
+  font:700 .72rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:#d9cfff;white-space:nowrap}
+.fg-in-tiers li b{color:#fff;font-weight:800;margin-left:4px}
+.fg-in-sparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media (min-width:768px){.fg-in-tiers li{font-size:.8rem;padding:6px 12px}.fg-in-tag{font-size:clamp(1.1rem,2.4vh,1.5rem)}}
+.fg-in-skip{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2;
+  min-height:44px;min-width:44px;padding:0 14px;border:1px solid rgba(201,179,255,.28);border-radius:99px;background:rgba(10,10,16,.55);
+  color:rgba(236,232,250,.85);font:700 .76rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 .fg-in-skip:focus-visible{outline:2px solid #b9a6ff;outline-offset:2px}
-.fg-intro.is-out{animation:fg-intro-out .35s ease forwards}
-@keyframes fg-intro-out{to{opacity:0}}
+
+/* full: 0-300 seam heats, 280-480 plates slam, 560-900 neon ignites, 700-1000 N stamps, 1000-1600 wordmark, 1780-2300 open */
+.fg-intro.is-full .fg-in-bg{animation:fg-o-fade .12s linear .46s forwards}
+.fg-intro.is-full .fg-in-seam{animation:fg-o-seam 2.1s linear 0s forwards}
+.fg-intro.is-full .fg-in-plate-t{animation:fg-o-pt-in .2s cubic-bezier(.55,0,1,.45) .28s both,fg-o-pt-out .5s cubic-bezier(.65,0,.25,1) 1.8s forwards}
+.fg-intro.is-full .fg-in-plate-b{animation:fg-o-pb-in .2s cubic-bezier(.55,0,1,.45) .28s both,fg-o-pb-out .5s cubic-bezier(.65,0,.25,1) 1.8s forwards}
+.fg-intro.is-full .fg-in-rig{animation:fg-o-shake .36s linear .48s both}
+.fg-intro.is-full .fg-in-flash{animation:fg-o-flash .3s ease-out .47s both,fg-o-flash2 .32s ease-out .92s}
+.fg-intro.is-full .fg-in-edge{animation:fg-o-neon .36s steps(1,end) .56s forwards}
+.fg-intro.is-full .fg-in-helix{animation:fg-o-helix-in .3s ease .6s forwards,fg-o-fade .2s ease 1.72s forwards}
+.fg-intro.is-full .fg-in-helix path{animation:fg-o-draw .75s cubic-bezier(.3,.6,.3,1) .6s forwards}
+.fg-intro.is-full .fg-in-stage{animation:fg-o-stage-out .22s cubic-bezier(.5,0,.8,.4) 1.72s forwards}
+.fg-intro.is-full .fg-in-mark{animation:fg-o-stamp .3s cubic-bezier(.5,0,.75,0) .7s forwards,fg-o-settle .3s cubic-bezier(.2,1.6,.4,1) 1s forwards}
+.fg-intro.is-full .fg-in-mark img{animation:fg-o-cool .9s ease .7s both}
+.fg-intro.is-full .fg-in-halo{animation:fg-o-halo .7s ease-out .92s both}
+.fg-intro.is-full .fg-in-shock{animation:fg-o-shock .6s ease-out .95s both}
+.fg-intro.is-full .fg-in-sweep{animation:fg-o-sweep .55s ease-in-out 1.18s both}
+.fg-intro.is-full .fg-in-title span{animation:fg-o-letter .55s cubic-bezier(.2,1.3,.35,1) calc(1.02s + var(--i) * 45ms) both}
+.fg-intro.is-full .fg-in-tag{animation:fg-o-rise .4s ease 1.36s both}
+.fg-intro.is-full .fg-in-tiers{animation:fg-o-rise .4s ease 1.46s both}
+
+/* short: plates start shut, quick ignite + stamp, open */
+.fg-intro.is-short .fg-in-plate-t,.fg-intro.is-short .fg-in-plate-b{transform:none}
+.fg-intro.is-short .fg-in-bg,.fg-intro.is-short .fg-in-helix,.fg-intro.is-short .fg-in-tiers{display:none}
+.fg-intro.is-short .fg-in-seam{animation:fg-o-seam-s .9s linear 0s forwards}
+.fg-intro.is-short .fg-in-edge{animation:fg-o-neon .22s steps(1,end) 0s forwards}
+.fg-intro.is-short .fg-in-plate-t{animation:fg-o-pt-out .4s cubic-bezier(.65,0,.25,1) .48s forwards}
+.fg-intro.is-short .fg-in-plate-b{animation:fg-o-pb-out .4s cubic-bezier(.65,0,.25,1) .48s forwards}
+.fg-intro.is-short .fg-in-stage{animation:fg-o-stage-out .2s ease .42s forwards}
+.fg-intro.is-short .fg-in-mark{transform:scale(1.45);animation:fg-o-stamp-s .26s cubic-bezier(.2,1.5,.4,1) .04s forwards}
+.fg-intro.is-short .fg-in-shock{animation:fg-o-shock .42s ease-out .22s both}
+.fg-intro.is-short .fg-in-title span{animation:fg-o-letter .3s ease .08s both}
+.fg-intro.is-short .fg-in-tag{animation:fg-o-rise .25s ease .14s both}
+
+/* reduced motion: still final frame, then an opacity fade */
+.fg-intro.is-reduced .fg-in-plate-t,.fg-intro.is-reduced .fg-in-plate-b{transform:none}
+.fg-intro.is-reduced .fg-in-bg,.fg-intro.is-reduced .fg-in-sparks,.fg-intro.is-reduced .fg-in-sweep,.fg-intro.is-reduced .fg-in-halo,.fg-intro.is-reduced .fg-in-shock{display:none}
+.fg-intro.is-reduced .fg-in-edge,.fg-intro.is-reduced .fg-in-mark,.fg-intro.is-reduced .fg-in-title span,.fg-intro.is-reduced .fg-in-tag,.fg-intro.is-reduced .fg-in-tiers{opacity:1;transform:none}
+.fg-intro.is-reduced .fg-in-helix{opacity:.5}
+.fg-intro.is-reduced .fg-in-helix path{stroke-dashoffset:0}
+.fg-intro.is-reduced{transition:opacity .35s linear .25s}
+.fg-intro.is-reduced.is-go{opacity:0}
+.fg-intro.is-out{animation:fg-o-fade .16s ease forwards}
+
+@keyframes fg-o-fade{to{opacity:0}}
+@keyframes fg-o-seam{0%{opacity:0;transform:scaleX(.02)}8%{opacity:1}14%{transform:scaleX(1)}22%{opacity:1}
+  23%{opacity:.55}26%{opacity:1}40%{opacity:.75}84%{opacity:.75}86%{opacity:1;transform:scaleX(1.02)}95%{opacity:.9}100%{opacity:0;transform:scaleX(1)}}
+@keyframes fg-o-seam-s{0%{opacity:0;transform:scaleX(.4)}15%{opacity:1;transform:scaleX(1)}50%{opacity:.8}58%{opacity:1}75%{opacity:.6}100%{opacity:0;transform:scaleX(1)}}
+@keyframes fg-o-pt-in{from{transform:translateY(-102%)}to{transform:translateY(0)}}
+@keyframes fg-o-pb-in{from{transform:translateY(102%)}to{transform:translateY(0)}}
+@keyframes fg-o-pt-out{from{transform:translateY(0)}to{transform:translateY(-104%)}}
+@keyframes fg-o-pb-out{from{transform:translateY(0)}to{transform:translateY(104%)}}
+@keyframes fg-o-shake{0%{transform:translate3d(0,0,0)}12%{transform:translate3d(-7px,5px,0)}28%{transform:translate3d(6px,-4px,0)}44%{transform:translate3d(-4px,3px,0)}62%{transform:translate3d(3px,-2px,0)}80%{transform:translate3d(-1px,1px,0)}100%{transform:translate3d(0,0,0)}}
+@keyframes fg-o-flash{0%{opacity:0}18%{opacity:.95}100%{opacity:0}}
+@keyframes fg-o-flash2{0%{opacity:0}25%{opacity:.45}100%{opacity:0}}
+@keyframes fg-o-neon{0%{opacity:.9}18%{opacity:.1}30%{opacity:1}45%{opacity:.25}60%{opacity:1}72%{opacity:.6}84%,100%{opacity:1}}
+@keyframes fg-o-helix-in{to{opacity:.55}}
+@keyframes fg-o-draw{to{stroke-dashoffset:0}}
+@keyframes fg-o-stage-out{to{opacity:0;transform:scale(1.08)}}
+@keyframes fg-o-stamp{0%{opacity:0;transform:scale(2.3)}35%{opacity:1}100%{opacity:1;transform:scale(.9)}}
+@keyframes fg-o-settle{from{opacity:1;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes fg-o-stamp-s{0%{opacity:0;transform:scale(1.45)}100%{opacity:1;transform:scale(1)}}
+@keyframes fg-o-cool{0%{filter:drop-shadow(0 0 22px rgba(255,140,50,.95)) brightness(1.9)}35%{filter:drop-shadow(0 0 26px rgba(255,150,70,.9)) brightness(1.6)}100%{filter:drop-shadow(0 0 18px rgba(155,77,255,.7)) brightness(1)}}
+@keyframes fg-o-halo{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1}100%{opacity:.55;transform:translate(-50%,-50%) scale(1)}}
+@keyframes fg-o-shock{0%{opacity:.95;transform:scale(.5)}100%{opacity:0;transform:scale(7)}}
+@keyframes fg-o-sweep{from{background-position:-150% 0}to{background-position:250% 0}}
+@keyframes fg-o-letter{0%{opacity:0;transform:translateY(16px) scale(.8);filter:drop-shadow(0 0 14px rgba(255,140,50,.95)) brightness(2) sepia(1) saturate(5) hue-rotate(-12deg)}
+  45%{opacity:1;transform:translateY(-2px) scale(1.06);filter:drop-shadow(0 0 12px rgba(255,150,60,.8)) brightness(1.7) sepia(.8) saturate(4) hue-rotate(-12deg)}
+  100%{opacity:1;transform:none;filter:drop-shadow(0 0 10px rgba(155,77,255,.55)) brightness(1) sepia(0) saturate(1) hue-rotate(0deg)}}
+@keyframes fg-o-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 #forge.fg-await-intro .fg-tiers,
 #forge.fg-await-intro .fg-stat,
@@ -317,12 +359,12 @@ body.fg-intro-on{overflow:hidden}
 #forge.fg-rise .fg-act,#forge.fg-rise .fg-foot{transition-delay:.2s}
 
 @media (max-width:360px){
-  .fg-in-title{letter-spacing:.08em}
+  .fg-in-title{letter-spacing:.1em;padding-left:.1em}
   .fg-in-skip{right:8px}
 }
 @media (prefers-reduced-motion:reduce){
   .fg-molten>i.fg-flow,.fg-flash,.fg-slot.is-ignite,.fg-slot.is-drop .fg-vial,.fg-slam,.fg-slam-in,
-  .fg-intro,.fg-in-door,.fg-in-doors,.fg-in-glow,.fg-in-seam,.fg-in-stage,.fg-in-mark,.fg-in-shock,.fg-in-sweep,.fg-in-title span,.fg-in-tag{animation:none!important;transition:none!important}
+  .fg-in-plate,.fg-in-rig,.fg-in-seam,.fg-in-flash,.fg-in-helix,.fg-in-helix path,.fg-in-stage,.fg-in-mark,.fg-in-mark img,.fg-in-halo,.fg-in-shock,.fg-in-sweep,.fg-in-title span,.fg-in-tag,.fg-in-tiers,.fg-in-edge{animation:none!important}
   .fg-slam.on .fg-slam-in{transform:none}
   .fg-embers,.fg-in-sparks{display:none}
   #forge.fg-await-intro .fg-tiers,

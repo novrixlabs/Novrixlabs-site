@@ -1102,34 +1102,164 @@
     document.body.classList.toggle("fg-dock-on", !!(on && booted && (draft.size || lsGet(AKEY))));
   }
 
+  /* THE FORGE opening. Plays every time the tab opens: the full cinematic once per session (~2.3s), a short version
+     after (~0.9s), and a still frame that fades with prefers-reduced-motion. Overlay only: the builder is painted
+     underneath, nothing moves or locks scroll. Tap, click, Esc or Skip ends it at once. */
   const INTRO_KEY = "novrix-forge-intro";
+  const INTRO_MS = { full: 2320, short: 900, reduced: 640 };
   const intro = { state: { playing: false, done: true, timers: [], raf: 0, el: null } };
   const introSeen = () => { try { return sessionStorage.getItem(INTRO_KEY) === "1"; } catch (e) { return false; } };
   const markIntroSeen = () => { try { sessionStorage.setItem(INTRO_KEY, "1"); } catch (e) {} };
+  const dropPre = () => { const p = document.getElementById("fg-pre"); if (p && p.parentNode) p.parentNode.removeChild(p); };
+  const gateUp = () => { const g = document.getElementById("gate"); if (!g || g.hidden) return false; const r = g.getBoundingClientRect(); return r.height > 0 && getComputedStyle(g).display !== "none"; };
   function clearIntroTimers() {
     intro.state.timers.forEach((id) => clearTimeout(id));
     intro.state.timers = [];
     if (intro.state.raf) { cancelAnimationFrame(intro.state.raf); intro.state.raf = 0; }
   }
+  function rise() { root.classList.remove("fg-await-intro"); root.classList.add("fg-rise"); }
   function endIntro(instant) {
     clearIntroTimers();
     intro.state.playing = false;
     intro.state.done = true;
     markIntroSeen();
+    dropPre();
     const el = intro.state.el;
     const finish = () => {
       if (el && el.parentNode) el.parentNode.removeChild(el);
-      intro.state.el = null;
-      root.classList.remove("fg-await-intro");
-      root.classList.add("fg-rise");
+      if (intro.state.el === el) intro.state.el = null;
+      rise();
       document.body.classList.remove("fg-intro-on");
     };
-    if (!el) { finish(); return; }
-    if (instant || reduce()) { finish(); return; }
+    if (!el || !instant || reduce()) { finish(); return; }
+    rise();
     el.classList.add("is-out");
-    intro.state.timers.push(setTimeout(finish, 360));
+    intro.state.timers.push(setTimeout(finish, 170));
   }
   function skipIntro() { if (intro.state.playing || (intro.state.el && !intro.state.done)) endIntro(true); }
+  /* Molten sparks for the opening: streaks with gravity, additive glow, hot white -> orange -> purple as they cool. */
+  function introSparks(canvas, bursts, ms) {
+    if (!canvas || reduce() || !canvas.getContext) return;
+    const ctx = canvas.getContext("2d", { alpha: true });
+    if (!ctx) return;
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const r = canvas.getBoundingClientRect();
+    const w = canvas.width = Math.max(1, Math.floor(r.width * dpr));
+    const h = canvas.height = Math.max(1, Math.floor(r.height * dpr));
+    const u = Math.min(w, h) / 420;
+    const parts = [];
+    const emit = (b) => {
+      for (let i = 0; i < b.n; i++) {
+        let x, y, vx, vy;
+        if (b.kind === "point") {
+          const a = Math.random() * Math.PI * 2, sp = (2 + Math.random() * 7) * u;
+          x = w / 2; y = h * b.y; vx = Math.cos(a) * sp; vy = Math.sin(a) * sp - 1.5 * u;
+        } else {
+          const up = Math.random() < 0.55 ? -1 : 1, sp = b.slow ? (0.4 + Math.random() * 1.6) : (2 + Math.random() * 9);
+          x = w * (0.04 + Math.random() * 0.92); y = h / 2 + (Math.random() - 0.5) * 4 * dpr;
+          vx = (Math.random() - 0.5) * (b.slow ? 1.4 : 7) * u; vy = up * sp * u;
+        }
+        parts.push({ x, y, vx, vy, age: 0, life: (b.slow ? 40 : 22) + Math.random() * 30, s: (0.8 + Math.random() * 1.9) * dpr });
+      }
+    };
+    const plan = bursts.slice().sort((a, b) => a.at - b.at);
+    let bi = 0;
+    const t0 = performance.now();
+    let last = t0;
+    const tick = (now) => {
+      if (!intro.state.playing) { ctx.clearRect(0, 0, w, h); return; }
+      const t = now - t0;
+      while (bi < plan.length && plan[bi].at <= t) emit(plan[bi++]);
+      const dt = Math.min(3, Math.max(0.5, (now - last) / 16.7));
+      last = now;
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.age += dt;
+        const k = p.age / p.life;
+        if (k >= 1 || p.y > h + 20) { parts.splice(i, 1); continue; }
+        const px = p.x, py = p.y;
+        p.vy += 0.16 * u * dt; p.vx *= Math.pow(0.985, dt);
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const a = 1 - k;
+        const c = k < 0.25 ? "255,244,214" : k < 0.6 ? "255,166,72" : "176,124,255";
+        ctx.strokeStyle = "rgba(" + c + "," + (a * 0.95).toFixed(3) + ")";
+        ctx.lineWidth = p.s;
+        ctx.beginPath(); ctx.moveTo(px - p.vx * 1.1, py - p.vy * 1.1); ctx.lineTo(p.x, p.y); ctx.stroke();
+      }
+      if (t < ms || parts.length) intro.state.raf = requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, w, h);
+    };
+    intro.state.raf = requestAnimationFrame(tick);
+  }
+  function helixSVG() {
+    let a = "", b = "", g = "";
+    for (let i = 0; i <= 72; i++) {
+      const x = (i * 1000 / 72).toFixed(1), ph = (i / 72) * Math.PI * 7;
+      const y1 = (50 + 34 * Math.sin(ph)).toFixed(1), y2 = (50 - 34 * Math.sin(ph)).toFixed(1);
+      a += (i ? "L" : "M") + x + " " + y1; b += (i ? "L" : "M") + x + " " + y2;
+      if (i % 3 === 0) g += "M" + x + " " + y1 + "L" + x + " " + y2;
+    }
+    return '<svg class="fg-in-helix" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+      '<path class="hr" pathLength="1" d="' + g + '"/><path class="h1" pathLength="1" d="' + a + '"/><path class="h2" pathLength="1" d="' + b + '"/></svg>';
+  }
+  function playIntro() {
+    if (intro.state.el) endIntro(true);
+    if (window.__FG_SKIP_INTRO || gateUp()) { dropPre(); rise(); intro.state.done = true; return; }
+    let hash = "";
+    try { hash = decodeURIComponent((location.hash || "").slice(1)); } catch (e) { hash = (location.hash || "").slice(1); }
+    const mode = reduce() ? "reduced" : (introSeen() || hash.startsWith("forge=")) ? "short" : "full";
+    const title = es() ? "LA FORJA" : "THE FORGE";
+    const tag = es() ? "Arma tu kit" : "Build a kit";
+    const letters = [...title].map((ch, i) => '<span style="--i:' + i + '">' + (ch === " " ? "&nbsp;" : esc(ch)) + "</span>").join("");
+    const tiers = [["Core", 5], ["Elite", 10], ["Titan", 15], ["Apex", 20]].map(([n, v]) => "<li>" + n + "<b>" + v + "</b></li>").join("");
+    const el = document.createElement("div");
+    el.id = "fg-intro";
+    el.className = "fg-intro is-" + mode;
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", title);
+    el.innerHTML = '<div class="fg-in-bg"></div><div class="fg-in-rig">' +
+      '<div class="fg-in-plate fg-in-plate-t"><i class="fg-in-edge"></i></div><div class="fg-in-plate fg-in-plate-b"><i class="fg-in-edge"></i></div>' +
+      '<div class="fg-in-seam"></div>' + helixSVG() + '<div class="fg-in-flash"></div>' +
+      '<div class="fg-in-stage"><div class="fg-in-mark"><i class="fg-in-halo"></i><i class="fg-in-shock"></i>' +
+      '<img src="assets/n-chrome.webp" width="320" height="420" alt="" decoding="async"><i class="fg-in-sweep"></i></div>' +
+      '<div class="fg-in-title" aria-hidden="true">' + letters + '</div><p class="fg-in-tag">' + esc(tag) + '</p>' +
+      '<ul class="fg-in-tiers" aria-hidden="true">' + tiers + '</ul></div></div>' +
+      '<canvas class="fg-in-sparks" aria-hidden="true"></canvas>' +
+      '<button type="button" class="fg-in-skip" id="fg-in-skip">' + (es() ? "Saltar" : "Skip") + '</button>';
+    document.body.append(el);
+    dropPre();
+    document.body.classList.add("fg-intro-on");
+    intro.state.el = el;
+    intro.state.playing = true;
+    intro.state.done = false;
+    const onSkip = (e) => { if (e.cancelable) e.preventDefault(); endIntro(true); };
+    el.addEventListener("click", onSkip);
+    el.addEventListener("touchstart", onSkip, { passive: false });
+    el.addEventListener("wheel", (e) => e.preventDefault(), { passive: false });
+    $("#fg-in-skip", el).addEventListener("click", (e) => { e.stopPropagation(); e.preventDefault(); endIntro(true); });
+    root.classList.remove("fg-rise");
+    root.classList.add("fg-await-intro");
+    if (mode === "reduced") {
+      rise();
+      requestAnimationFrame(() => el.classList.add("is-go"));
+      intro.state.timers.push(setTimeout(() => endIntro(false), INTRO_MS.reduced));
+      return;
+    }
+    const full = mode === "full";
+    introSparks($(".fg-in-sparks", el), full
+      ? [{ at: 40, n: 36, kind: "seam", slow: true }, { at: 470, n: 120, kind: "seam" }, { at: 930, n: 70, kind: "point", y: 0.5 }, { at: 1810, n: 90, kind: "seam" }]
+      : [{ at: 200, n: 40, kind: "point", y: 0.5 }, { at: 470, n: 60, kind: "seam" }], full ? 1900 : 560);
+    if (full) {
+      intro.state.timers.push(setTimeout(() => buzz([22, 30, 14]), 470));
+      intro.state.timers.push(setTimeout(() => buzz([14]), 930));
+    } else buzz([10]);
+    intro.state.timers.push(setTimeout(rise, full ? 1840 : 500));
+    intro.state.timers.push(setTimeout(() => endIntro(false), INTRO_MS[mode]));
+  }
+
   function runSparks(canvas, ms, o) {
     if (!canvas || reduce()) return;
     const S = (o && o.state) || intro.state, alive = (o && o.alive) || (() => intro.state.playing), edge = !!(o && o.edge), gold = !!(o && o.gold);
@@ -1173,55 +1303,6 @@
     };
     S.raf = requestAnimationFrame(tick);
   }
-  function playIntro() {
-    if (window.__FG_SKIP_INTRO) { root.classList.add("fg-rise"); intro.state.done = true; return; }
-    let hash = "";
-    try { hash = decodeURIComponent((location.hash || "").slice(1)); } catch (e) { hash = (location.hash || "").slice(1); }
-    const restore = hash.startsWith("forge=");
-    const short = introSeen() || restore;
-    const reduced = reduce();
-    const title = es() ? "LA FORJA" : "THE FORGE";
-    const tag = es() ? "ARMA TU KIT" : "BUILD A KIT";
-    const letters = [...title].map((ch) => "<span>" + (ch === " " ? "&nbsp;" : esc(ch)) + "</span>").join("");
-    const el = document.createElement("div");
-    el.id = "fg-intro";
-    el.className = "fg-intro";
-    el.setAttribute("role", "dialog");
-    el.setAttribute("aria-label", title);
-    el.innerHTML = '<div class="fg-in-glow"></div><div class="fg-in-doors"><div class="fg-in-door fg-in-door-t"></div><div class="fg-in-door fg-in-door-b"></div></div>' +
-      '<div class="fg-in-seam"></div><canvas class="fg-in-sparks" id="fg-in-sparks" aria-hidden="true"></canvas>' +
-      '<div class="fg-in-stage"><div class="fg-in-mark"><i class="fg-in-shock"></i><img src="assets/forge-n.webp" width="137" height="160" alt="">' +
-      '<i class="fg-in-sweep"></i></div><div class="fg-in-title">' + letters + '</div><p class="fg-in-tag">' + esc(tag) + '</p></div>' +
-      '<button type="button" class="fg-in-skip" id="fg-in-skip">' + (es() ? "Saltar" : "Skip") + '</button>';
-    document.body.append(el);
-    document.body.classList.add("fg-intro-on");
-    intro.state.el = el;
-    intro.state.playing = true;
-    intro.state.done = false;
-    const goEnd = (instant) => endIntro(instant);
-    const onSkip = (e) => { e.preventDefault(); goEnd(true); };
-    el.addEventListener("click", onSkip);
-    el.addEventListener("touchstart", onSkip, { passive: false });
-    $("#fg-in-skip", el).addEventListener("click", (e) => { e.stopPropagation(); goEnd(true); });
-    if (reduced) {
-      root.classList.remove("fg-await-intro");
-      root.classList.add("fg-rise");
-      el.classList.add("is-out");
-      intro.state.timers.push(setTimeout(() => goEnd(true), 380));
-      return;
-    }
-    root.classList.add("fg-await-intro");
-    requestAnimationFrame(() => {
-      el.classList.add("is-play");
-      if (short) el.classList.add("is-short");
-      const sparks = $("#fg-in-sparks", el);
-      runSparks(sparks, short ? 280 : 900);
-      if (!short) buzz([16, 40, 28, 60, 18]);
-      else buzz([12]);
-      intro.state.timers.push(setTimeout(() => goEnd(false), short ? 500 : 1500));
-    });
-  }
-
   function boot() {
     if (booted) { loadDraft(); paint(); vis(document.body.dataset.nxv === "forge"); return; }
     if (!N) return;
@@ -1260,9 +1341,13 @@
     skipIntro
   };
 
+  /* Replay the opening each time the tab is opened again (short after the first one this session). */
+  let wasOn = document.body.dataset.nxv === "forge";
   const mo = new MutationObserver(() => {
     const on = document.body.dataset.nxv === "forge";
-    if (on) boot();
+    if (on) { const again = booted && !wasOn; boot(); if (again) playIntro(); }
+    else if (intro.state.el) endIntro(true);
+    wasOn = on;
     vis(on);
   });
   mo.observe(document.body, { attributes: true, attributeFilter: ["data-nxv"] });

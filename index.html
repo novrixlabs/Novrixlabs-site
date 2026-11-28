@@ -7010,7 +7010,21 @@ html.is-vip .nxpr:has(b.vipp),html.is-vip .dose .pr:has(b.vipp),html.is-vip .nxc
     try { h = decodeURIComponent((location.hash || "").slice(1)); } catch (e) { h = (location.hash || "").slice(1); }
     if (h === "forge" || h.startsWith("forge=") || document.body.dataset.nxv === "forge") load();
   };
-  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-nxv='forge']")) load(); });
+  /* First tap on THE FORGE: a dark curtain covers the moment forge.js is still loading, so the opening starts cleanly. */
+  const pre = (pr) => {
+    if (window.__FG || window.__FG_SKIP_INTRO || document.getElementById("fg-pre")) return;
+    try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
+    const g = document.getElementById("gate");
+    if (g && !g.hidden && g.getBoundingClientRect().height > 0) return;
+    const d = document.createElement("div");
+    d.id = "fg-pre"; d.setAttribute("aria-hidden", "true");
+    d.style.cssText = "position:fixed;inset:0;z-index:280;background:radial-gradient(70% 45% at 50% 50%,#1a0f2a 0%,#07060b 55%,#000 100%)";
+    const off = () => { if (d.parentNode) d.parentNode.removeChild(d); };
+    d.addEventListener("click", off); setTimeout(off, 2500);
+    if (pr && pr.catch) pr.catch(off);
+    document.body.append(d);
+  };
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-nxv='forge']")) { const fresh = !window.__FG_LOADED; const pr = load(); if (fresh) pre(pr); } });
   addEventListener("hashchange", maybe);
   maybe();
   window.__FG_LOAD = load;
