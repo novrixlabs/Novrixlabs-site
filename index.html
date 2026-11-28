@@ -1461,7 +1461,7 @@ html.is-vip b.dealp{color:#ff9a5c}
       <li id="co-pay-li"><span>3</span><div><b>How you’ll pay</b><p class="co-pw" id="co-pay-wait">Pick a method. Payment details appear right after you submit, so your order is locked in before you send anything.</p><div class="co-tabs" id="co-tabs" role="tablist" aria-label="Payment method"></div><div id="co-pay"></div>
         <p class="co-note">Zelle has no fee. Venmo and Cash App add 1%, USDC adds 5%. Put your <b>payment code</b> (shown above) in the Zelle, Venmo or Cash App note so I can match your payment. For Venmo, send as Friends & Family, not Goods & Services. Unpaid orders are released after 72 hours.</p><p class="co-scam">Scam warning: I never DM you first asking for payment. Only pay to the details shown here.</p></div></li>
       <li><span id="co-n4">4</span><div><b>Submit your order</b><p>Tap Submit to place your order, then send your payment with your payment code in the note.</p>
-        <label class="co-ruo"><input type="checkbox" id="cf-ruo"><span>I'm 21+ and have read and agree to the <a href="https://novrixlabs.shop/terms.html" target="_blank" rel="noopener">Terms of Service</a>. I understand all products are for research use only and that every vial ships as a lyophilized (freeze-dried) <strong class="lyo-em">dry powder</strong>, <strong class="lyo-em">not a liquid</strong>.</span></label>
+        <label class="co-ruo"><input type="checkbox" id="cf-ruo"><span>I'm 21+ and have read and agree to the <a href="https://novrixlabs.shop/terms.html" target="_blank" rel="noopener">Terms of Service</a>. I understand all products are for research use only, and every vial arrives as a <strong class="lyo-em">dry powder</strong> (freeze-dried, also called lyophilized). It is <strong class="lyo-em">not a liquid</strong> and does not come pre-mixed.</span></label>
         <button class="cta co-sub" id="co-submit" type="button" aria-disabled="true">Submit order</button><p class="co-err" id="co-err" role="alert"></p>
         <div class="co-done co-ireq" id="co-ireq" hidden><b>✓ Request sent</b><p>I’ll review it and email you within a day. Please don’t send any payment until I approve your order.</p></div><div class="co-done" id="co-done" hidden><div class="co-chk" aria-hidden="true"><svg viewBox="0 0 52 52"><defs><linearGradient id="coChkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f0ff"/><stop offset=".5" stop-color="#c9b3ff"/><stop offset="1" stop-color="#8a6bff"/></linearGradient></defs><circle class="co-chk-ring" cx="26" cy="26" r="22"/><path class="co-chk-mark" d="M16 27.5 L23 34 L36 18"/></svg></div><b>Almost done</b><div class="co-pc-box" id="co-pc-box" hidden><small>Payment code</small><b id="co-pc-show"></b></div><div class="co-pu-done" id="co-pu-done" hidden><b>Local pickup: set your date and location</b><p>Once your payment is confirmed, we’ll email you. Reply to that email, or write to <a class="pu-mail" id="co-pu-mail" href="mailto:novrixlabs@gmail.com?subject=Local%20pickup">novrixlabs@gmail.com</a>, to set your pickup date and location.</p><p>Include your payment code <b id="co-pu-pc" data-noes></b> or your order number (NVL-26-…) when you write.</p></div><ol><li>Tap <b>Send by email</b> in the box that popped up to finish your order.</li><li>Send your payment below. Put your payment code <b id="co-pc">NVL</b> in the note.</li></ol><p id="co-done-pay" hidden></p><p id="co-done-note">You’ll get your order number by email within the hour, and your order ships once payment is confirmed.</p><p class="co-alt">Email didn’t open? Copy your order and email it to <b>support@novrixlabs.shop</b>.</p><button class="tbtn" id="co-copy" type="button">Copy order</button><div class="ps" id="co-ps"><button class="cta co-sub ps-go" id="ps-open" type="button">I’ve sent my payment</button><div class="ps-f" id="ps-f" hidden><label>Name on the account you paid from<input id="ps-from" autocomplete="name"></label><p class="ps-h">For Zelle, use the name your bank shows, which may be a spouse or family member.</p><button class="cta co-sub" id="ps-send" type="button">Confirm payment sent</button><p class="co-err" id="ps-err" role="alert"></p></div><div class="ps-ok" id="ps-ok" hidden><b>✓ Thanks, payment noted</b><p>You’ll get a confirmation email as soon as it’s matched, usually within the hour.</p></div></div></div></div></li>
     </ol>
@@ -1762,11 +1762,13 @@ window.NX_ES = {t: {
 (() => { const X = window.NX_ES; if (!X) return; const T = {
 "I'm 21+ and have read and agree to the": "Tengo 21 años o más y he leído y acepto los",
 "Terms of Service": "Términos de servicio",
-". I understand all products are for research use only and that every vial ships as a lyophilized (freeze-dried)": ". Entiendo que todos los productos son solo para uso en investigación y que cada vial se envía como polvo liofilizado (secado por congelación),",
+". I understand all products are for research use only, and every vial arrives as a": ". Entiendo que todos los productos son solo para uso en investigación, y que cada vial llega como",
 "dry powder": "polvo seco",
-"not a liquid": "no es un líquido",
-"Ships as": "Se envía como",
-"not liquid": "no es un líquido",
+"(freeze-dried, also called lyophilized). It is": "(liofilizado, secado por congelación).",
+"not a liquid": "No es un líquido",
+"and does not come pre-mixed.": "y no viene premezclado.",
+"Arrives as": "Llega como",
+"not liquid": "no líquido",
 "Please add a check that you agree to the terms and that vials ship as lyophilized powder.": "Marca la casilla para aceptar los términos y confirmar que los viales se envían como polvo liofilizado."
 }; for (const k in T) if (!(k in X.t)) X.t[k] = T[k]; })();
 </script>
@@ -6309,7 +6311,7 @@ function card(rec, i) {
   const pill = mk("span", "nxc-tag");
   pill.classList.add("st-" + rec.s); pill.append(mk("i", "nxdot nx-" + rec.s), mk("span", null, SL[rec.s]));
   b.append(pill);
-  { const n = mk("span", "nxc-lyo"), em = (t) => mk("strong", "lyo-em", t); n.append("Ships as ", em("dry powder"), ", ", em("not liquid")); b.append(n); }
+  { const n = mk("span", "nxc-lyo"), em = (t) => mk("strong", "lyo-em", t); n.append("Arrives as ", em("dry powder"), ", ", em("not liquid")); b.append(n); }
   const f = mk("div", "nxc-f nxc-addrow"), go = mk("button", "nxc-go nxc-cta"); go.type = "button";
   if (multi) { go.append(mk("span", "nxc-go-l", "Select options")); go.setAttribute("aria-label", "Select options for " + rec.it.name); go.dataset.act = "opts"; }
   else { go.append(mk("span", "nxc-go-l", "Add to cart")); go.dataset.act = "add"; }
@@ -6448,7 +6450,7 @@ function drawSheet() {
   const cols = mk("div", "nxsh-cols"), c1 = mk("div"), c2 = mk("div"); cols.append(c1, c2); B.append(cols);
   if (rec.is) c1.append(mk("p", "nxsh-is", rec.is));
   c1.append(mk("span", "nxlbl", "Sizes"));
-  { const n = mk("p", "nxsz-lyo"), em = (t) => mk("strong", "lyo-em", t); n.append("Ships as ", em("dry powder"), ", ", em("not liquid")); c1.append(n); }
+  { const n = mk("p", "nxsz-lyo"), em = (t) => mk("strong", "lyo-em", t); n.append("Arrives as ", em("dry powder"), ", ", em("not liquid")); c1.append(n); }
   const ds = mk("div", "nxsizes"); ds.setAttribute("role", "list"); ds.setAttribute("aria-label", "Sizes");
   const focusBtn = fk0 || (shRefocus.p ? SH.dataset.fk : null);
   for (const x of rec.doses) {
