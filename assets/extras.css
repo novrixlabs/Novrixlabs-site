@@ -1,0 +1,59 @@
+/* site-extras: visual only. Dark metal + purple neon. All motion off under prefers-reduced-motion. */
+/* 1. bulk case meter */
+.xc-case{--f:0;position:relative;margin:4px 0 12px;padding:12px 12px 10px;border-radius:14px;background:linear-gradient(180deg,#15151e,#0c0c13) padding-box,linear-gradient(160deg,#f4f3fa 0%,#8d8ca0 22%,#2a2a36 48%,#c9c8d6 74%,#4b4a5c 100%) border-box;border:1px solid transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 22px rgba(0,0,0,.35)}
+.xc-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px}
+.xc-top b{font:800 .66rem/1.2 Michroma,Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;background:linear-gradient(180deg,#fff,#a9a8ba 60%,#f4f3fa);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.xc-top span{font-size:.76rem;color:#cdbdff;text-align:right}
+.xc-meter{position:relative;padding-bottom:22px}
+.xc-slots{display:flex;gap:3px;height:16px;padding:3px;border-radius:8px;background:#07070c;box-shadow:inset 0 1px 3px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.05)}
+.xc-slots i{flex:1;min-width:0;border-radius:3px;background:linear-gradient(180deg,#1d1d28,#14141c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);transition:background .35s ease,box-shadow .35s ease}
+.xc-slots i.tier{box-shadow:inset 0 0 0 1px rgba(205,189,255,.28)}
+.xc-slots i.on{background:linear-gradient(180deg,#c08bff,#7b3fe4 60%,#5d3bd0);box-shadow:0 0 8px rgba(163,92,255,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+.xc-ticks{position:absolute;left:3px;right:3px;top:20px;height:18px}
+.xc-ticks span{position:absolute;left:calc(var(--p)*100%);transform:translateX(-50%);display:flex;gap:3px;align-items:baseline;white-space:nowrap;font-size:.64rem;line-height:1.2;color:#8a899e}
+.xc-ticks span:last-child{transform:translateX(-80%)}
+.xc-ticks span:first-child:not(:last-child){transform:translateX(-30%)}
+.xc-ticks em{font-style:normal}
+.xc-ticks b{font-weight:700;color:#b9b7cc}
+.xc-ticks span.on b{color:#e6dbff;text-shadow:0 0 8px rgba(163,92,255,.7)}
+.xc-ticks span.mx b{color:#e2b462}
+.xc-next{margin:2px 0 0;font-size:.8rem;font-weight:600;color:#ecebf5}
+.xc-next.cap{color:#e6dbff}
+.xc-tot{display:block;margin-top:4px;font-size:.7rem;color:#9b9aaf}
+.csum p.bigb.mb.xc-dup{display:none}
+@media (prefers-reduced-motion:no-preference){.xc-case::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.07) 50%,transparent 60%) no-repeat;background-size:250% 100%;background-position:120% 0;animation:xcSheen 6s ease-in-out 1s infinite}@keyframes xcSheen{0%,70%{background-position:120% 0}100%{background-position:-120% 0}}}
+/* 2. chrome N glint (no DNA on or around the emblem) */
+.nx-reactor .xn-glint{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .5s ease;-webkit-mask:url("n-chrome.webp") center/100% 100% no-repeat;mask:url("n-chrome.webp") center/100% 100% no-repeat;background:radial-gradient(38% 30% at var(--xn-gx,50%) var(--xn-gy,40%),rgba(255,255,255,.55),rgba(225,210,255,.18) 45%,transparent 70%);mix-blend-mode:screen}
+.nx-reactor.xn-live .xn-glint{opacity:1}
+/* 3. vial turn */
+.nxcards .nxc-hit,#nx-sheet .nxsh-top .nxc-plate{touch-action:pan-y pinch-zoom}
+.nxc-plate.xv-on{perspective:700px}
+.nxc-plate>img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.nxc-plate.xv-on>img{will-change:transform;transform-origin:50% 55%}
+.nxc-plate>.xv-glint{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .25s ease;background:linear-gradient(90deg,transparent calc(42% + var(--xv-a,0)*-38%),rgba(255,255,255,.16) calc(50% + var(--xv-a,0)*-38%),transparent calc(58% + var(--xv-a,0)*-38%));mix-blend-mode:screen}
+.nxc-plate.xv-on>.xv-glint{opacity:1}
+/* 4. add-to-cart pulse */
+.xa-dot{position:fixed;z-index:2147483000;width:16px;height:16px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0 18%,#c08bff 40%,#7b3fe4 70%);box-shadow:0 0 12px 3px rgba(163,92,255,.85),0 0 28px 8px rgba(123,63,228,.45)}
+@media (prefers-reduced-motion:no-preference){
+#nx-cart-n.xa-bump{animation:xaBump .6s cubic-bezier(.3,1.6,.5,1)}
+#nx-cart.xa-bump{animation:xaRing .7s ease-out}
+@keyframes xaBump{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
+@keyframes xaRing{0%{box-shadow:0 0 0 0 rgba(163,92,255,.7)}100%{box-shadow:0 0 0 12px rgba(163,92,255,0)}}}
+@media (prefers-reduced-motion:reduce){#nx-cart-n.xa-bump{background:#a35cff;color:#fff}}
+/* 5. DNA order tracker */
+.xt-dna{--xt-f:0;margin:4px 0 16px;padding:12px 12px 8px;border-radius:14px;background:linear-gradient(180deg,#12121a,#0b0b11);border:1px solid var(--line,#262633)}
+.xt-bar{position:relative;height:34px}
+.xt-bar svg{display:block;width:100%;height:34px;overflow:visible}
+.xt-bar path{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.xt-base path{stroke:#2c2c3a}
+.xt-lit path{stroke:url(#xt-g);filter:drop-shadow(0 0 3px rgba(163,92,255,.75))}
+.xt-lit path.r,.xt-base path:first-child{stroke-width:1.1;opacity:.8}
+.xt-dots{position:absolute;inset:0;pointer-events:none}
+.xt-dots i{position:absolute;top:50%;left:calc(var(--p)*100%);width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#15151e;border:2px solid #34344a}
+.xt-dots i.ok{background:linear-gradient(135deg,#c08bff,#5d7dff);border-color:transparent;box-shadow:0 0 10px rgba(163,92,255,.8)}
+.xt-dots i.now{border-color:#9b4dff;box-shadow:0 0 0 4px rgba(155,77,255,.2)}
+.xt-lab{display:grid;grid-template-columns:repeat(var(--xt-n,5),minmax(0,1fr));margin-top:6px}
+.xt-lab span{text-align:center;font-size:.68rem;line-height:1.25;color:#8a899e;white-space:nowrap}
+@media (max-width:420px){.xt-dna{padding-inline:6px}.xt-lab span{font-size:.62rem}}
+.xt-lab span.ok{color:#e6dbff}.xt-lab span.now{color:#cdbdff;font-weight:700}
+@media (prefers-reduced-motion:no-preference){.xt-dots i.now{animation:xtPulse 1.8s ease-in-out infinite}@keyframes xtPulse{50%{box-shadow:0 0 0 7px rgba(155,77,255,.06)}}}
