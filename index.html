@@ -8065,13 +8065,13 @@ html.nx-filters-on .nxh-filters{border-color:rgba(185,166,255,.7);background:rgb
   if (sp) inn.insertBefore(filt, sp);
   else inn.append(filt);
 
-  const saleText = () => (sale && !sale.hidden ? (sale.innerText || "").replace(/\s+/g, " ").trim() : "");
+  const saleText = () => (sale && !sale.hidden ? (sale.textContent || sale.innerText || "").replace(/\s+/g, " ").trim() : "");
   const syncCopy = () => {
     const t = saleText();
     const sEl = document.getElementById("sale-s"), nEl = document.getElementById("sale-n");
-    const raw = ((sEl && sEl.innerText) || (nEl && nEl.innerText) || t || "").replace(/\s+/g, " ").trim();
+    const raw = ((sEl && (sEl.textContent || sEl.innerText)) || (nEl && (nEl.textContent || nEl.innerText)) || t || "").replace(/\s+/g, " ").trim();
     let compact = raw;
-    const pcts = (t.match(/\d+(?=\s*%)/g) || []).map(Number);
+    const pcts = ((t || raw).match(/\d+(?=\s*%)/g) || []).map(Number);
     if (pcts.length) compact = Math.max(...pcts) + (es() ? "% dto." : "% off");
     else if (raw.length > 18) compact = raw.slice(0, 16).trim() + "…";
     saleBtn.textContent = compact || (es() ? "Oferta" : "Sale");
@@ -8156,5 +8156,81 @@ html.nx-filters-on .nxh-filters{border-color:rgba(185,166,255,.7);background:rgb
 .lyo-em{font-weight:700;font-style:normal;color:#d4c8ff;text-decoration:underline;text-decoration-color:#d4c8ff;text-underline-offset:2px;text-decoration-thickness:1px;white-space:nowrap;cursor:text;-webkit-text-fill-color:#d4c8ff}
 #co-submit:disabled,#co-submit[aria-disabled="true"]{opacity:.45;cursor:not-allowed;box-shadow:none}
 #cf-ruo[aria-invalid="true"]{box-shadow:0 0 0 2px rgba(232,96,96,.6)}
+</style>
+<style id="phone-hotfix">
+/* Phone hotfix: shop chips must be one non-overlapping scroller;
+   slim header sale pill must never cover the wordmark or chrome buttons. */
+@media (max-width:1023.98px){
+  .nxchiprow{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    gap:8px!important;
+    width:100%;
+    min-width:0;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none!important;
+  }
+  .nxchiprow::-webkit-scrollbar{display:none!important}
+  /* chip-scroll wraps each group in .nxcs-row{width:100%}; that shrinks two
+     groups to half-width and, with overflow:visible, they paint over each other. */
+  .nxchiprow .nxcs-row{
+    display:flex!important;
+    flex:0 0 auto!important;
+    width:max-content!important;
+    min-width:max-content!important;
+    max-width:none!important;
+  }
+  .nxchiprow .nxcs-hint{display:none!important}
+  .nxchiprow .chips,
+  .nxchiprow .gchips,
+  .nxchiprow .fchips{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    min-width:max-content!important;
+    max-width:none!important;
+    overflow:visible!important;
+    margin:0!important;
+    padding:0!important;
+    gap:6px!important;
+  }
+  .nxchiprow .chip{
+    flex:none!important;
+    white-space:nowrap!important;
+    position:relative;
+    z-index:0;
+  }
+  .nxchiprow .nxsep{display:block!important;flex:none}
+}
+
+@media (max-width:899.98px){
+  html.nx-slim .nxh,
+  html.nx-slim .nxh-in{min-width:0;overflow:hidden}
+  html.nx-slim .nxh-in{gap:6px}
+  html.nx-slim .nxh-brand,
+  html.nx-slim .nxh .nxib,
+  html.nx-slim .nxh-filters{flex:none!important}
+  html.nx-slim .nxh-sp{flex:1 1 auto;min-width:6px}
+  html.nx-slim .nxh-sale{
+    min-width:0!important;
+    flex:0 1 auto!important;
+    width:auto!important;
+    max-width:min(38vw,8.5rem)!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+  }
+}
+/* On narrow phones, drop the wordmark (keep the emblem) so the sale pill
+   and filter/search/cart/menu never collide with NOVRIX. */
+@media (max-width:520px){
+  html.nx-slim .nxh-wm{display:none!important}
+}
 </style>
 </body></html>
