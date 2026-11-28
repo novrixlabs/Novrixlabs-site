@@ -12,18 +12,22 @@
   const mk = (tag, cls, txt) => { const e = D.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const API = window.__NXX = {};
-  { const l = mk("link"); l.rel = "stylesheet"; l.href = "assets/extras.css?v=1"; D.head.append(l); }
+  let lastAt = 0;
+  { const l = mk("link"); l.rel = "stylesheet"; l.href = "assets/extras.css?v=2"; D.head.append(l); }
 
   /* ---------- 1. Bulk case meter (cart drawer) ---------- */
   const S1 = {
-    title: ["Bulk case", "Caja por volumen"],
+    title: ["Bulk reactor", "Reactor"],
     items: (n) => es() ? n + (n === 1 ? " artículo" : " artículos") : n + (n === 1 ? " item" : " items"),
     applied: (p) => es() ? p + "% de descuento aplicado" : p + "% off applied",
     none: ["No item discount yet", "Aún sin descuento por cantidad"],
     unlock: (k, p) => es() ? "Agrega " + k + (k === 1 ? " artículo más" : " artículos más") + " para desbloquear " + p + "% de descuento" : "Add " + k + " more item" + (k === 1 ? "" : "s") + " to unlock " + p + "% off",
     reach: (k, c) => es() ? "Agrega " + k + (k === 1 ? " artículo más" : " artículos más") + " para llegar al descuento máximo del " + c + "%" : "Add " + k + " more item" + (k === 1 ? "" : "s") + " to reach the " + c + "% max discount",
     max: (c) => es() ? "Llegaste al descuento máximo del " + c + "%" : "You\u2019ve reached the " + c + "% max discount",
-    tmax: (c) => es() ? c + "% máx." : c + "% max",
+    off: ["OFF", "DESC."],
+    chipN: (m) => es() ? m + "+ art." : m + "+ items",
+    chipMax: (m) => es() ? m + "+ · MÁX." : m + "+ · MAX",
+    flash: (p) => es() ? "Nivel desbloqueado · " + p + "%" : "Tier unlocked · " + p + "%",
     total: (s, c) => es() ? "Ahorro total en este pedido: " + s + "% (máx. " + c + "%)" : "Total savings this order: " + s + "% (max " + c + "%)",
     aria: ["Item discount progress", "Progreso del descuento por cantidad"]
   };
@@ -53,34 +57,69 @@
     const count = saleT.length ? T.n : T.mn, span = ticks.length ? ticks[ticks.length - 1][0] : 20;
     return {T, count, span, ticks, atCap, next, capPct, totalPct: base > 0 ? Math.round(off / base * 1000) / 10 : 0, stacked: (T.vip || 0) + (T.deal || 0) + (T.so || 0) + (T.ref || 0) > 0};
   }
+  /* Reactor gauge: chrome bezel, neon arc from 0 to the 25% cap, notches at each tier. */
+  const NS = "http://www.w3.org/2000/svg", CX = 50, A0 = 135, SW = 270;
+  const pt = (r, deg) => { const a = deg * Math.PI / 180; return [(CX + Math.cos(a) * r).toFixed(2), (CX + Math.sin(a) * r).toFixed(2)]; };
+  const arcD = (r, d0, d1) => { const [x0, y0] = pt(r, d0), [x1, y1] = pt(r, d1); return `M${x0} ${y0}A${r} ${r} 0 ${d1 - d0 > 180 ? 1 : 0} 1 ${x1} ${y1}`; };
+  function gauge(ticks, capPct, pct) {
+    const svg = D.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 100 100"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "xc-g");
+    let knurl = ""; for (let i = 0; i < 60; i++) { const d = i * 6; const [x0, y0] = pt(47.2, d), [x1, y1] = pt(i % 5 ? 45.6 : 44.6, d); knurl += `M${x0} ${y0}L${x1} ${y1}`; }
+    let notch = ""; for (const [, pc, isMax] of ticks) { const d = A0 + SW * Math.min(pc, capPct) / capPct, [x0, y0] = pt(43.2, d), [x1, y1] = pt(34.6, d); notch += `<path class="xc-n${pc <= pct + 0.001 ? " on" : ""}${isMax ? " mx" : ""}" d="M${x0} ${y0}L${x1} ${y1}"/>`; }
+    const full = arcD(39, A0, A0 + SW);
+    svg.innerHTML = `<defs><linearGradient id="xc-bz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="#77768c"/><stop offset=".52" stop-color="#191921"/><stop offset=".78" stop-color="#d4d3e0"/><stop offset="1" stop-color="#43425a"/></linearGradient>`
+      + `<linearGradient id="xc-ng" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4f6bff"/><stop offset=".45" stop-color="#9b4dff"/><stop offset="1" stop-color="#f0c4ff"/></linearGradient>`
+      + `<radialGradient id="xc-fc" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#241640"/><stop offset=".7" stop-color="#0d0b16"/><stop offset="1" stop-color="#07070b"/></radialGradient>`
+      + `<filter id="xc-bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>`
+      + `<circle cx="50" cy="50" r="49.5" fill="url(#xc-bz)"/><circle cx="50" cy="50" r="47.6" fill="#0b0b10"/><path class="xc-kn" d="${knurl}"/>`
+      + `<circle cx="50" cy="50" r="44" fill="url(#xc-bz)" opacity=".55"/><circle cx="50" cy="50" r="43.2" fill="url(#xc-fc)"/>`
+      + `<path class="xc-tr" d="${full}"/><path class="xc-glow" d="${full}" pathLength="100" filter="url(#xc-bl)"/><path class="xc-arc" d="${full}" pathLength="100"/><path class="xc-hot" d="${full}" pathLength="100"/>${notch}`
+      + `<circle cx="50" cy="50" r="31.5" fill="none" stroke="rgba(255,255,255,.06)"/>`;
+    return svg;
+  }
+  let lastF = 0, lastPct = null, flashUntil = 0, flashPct = 0;
   function paintCase() {
     const cart = D.getElementById("cart"); if (!cart) return;
-    let box = D.getElementById("xc-case");
+    const old = D.getElementById("xc-case");
     const s = NX.CREWON ? null : caseState();
-    if (!s) { if (box) box.remove(); return; }
-    const prevF = box ? box.style.getPropertyValue("--f") : "0";
-    box = mk("div", "xc-case"); box.id = "xc-case"; box.setAttribute("data-noes", ""); box.setAttribute("role", "group"); box.setAttribute("aria-label", t2(S1.aria));
-    box.dataset.applied = String(s.T.pct || 0); box.dataset.next = s.next ? s.next.k + ":" + s.next.pc + ":" + s.next.kind : (s.atCap ? "cap" : "");
-    const top = mk("div", "xc-top"); top.append(mk("b", null, t2(S1.title)), mk("span", null, S1.items(s.count) + " · " + (s.T.pct ? S1.applied(s.T.pct) : t2(S1.none)))); box.append(top);
-    const meter = mk("div", "xc-meter"); meter.setAttribute("role", "meter"); meter.setAttribute("aria-valuemin", "0"); meter.setAttribute("aria-valuemax", String(s.capPct)); meter.setAttribute("aria-valuenow", String(s.T.pct || 0)); meter.setAttribute("aria-valuetext", s.T.pct ? S1.applied(s.T.pct) : t2(S1.none));
-    const slots = mk("div", "xc-slots"); const nS = clamp(s.span, 1, 24);
-    for (let i = 1; i <= nS; i++) { const sl = mk("i", i <= s.count ? "on" : ""); if (s.ticks.some((t) => t[0] === i)) sl.classList.add("tier"); slots.append(sl); }
-    const f = clamp(s.count / nS, 0, 1); box.style.setProperty("--f", prevF || "0");
-    meter.append(slots);
-    const tk = mk("div", "xc-ticks"); for (const [m, pc, isMax] of s.ticks) { const t = mk("span", (s.count >= m ? "on" : "") + (isMax ? " mx" : "")); t.style.setProperty("--p", String(clamp((m - .5) / nS, 0, 1))); t.append(mk("em", null, m + "+"), mk("b", null, isMax ? S1.tmax(pc) : pc + "%")); tk.append(t); }
-    meter.append(tk); box.append(meter);
+    if (!s) { if (old) old.remove(); lastPct = null; return; }
+    const pct = s.T.pct || 0, f = clamp(pct / s.capPct, 0, 1), now = performance.now();
+    const up = lastPct !== null && pct > lastPct + 0.001 && now - lastAt < 1600; lastPct = pct;
+    if (up) { flashUntil = now + 1900; flashPct = pct; }
+    const box = mk("div", "xc-case" + (s.atCap ? " cap" : "") + (pct ? "" : " zero")); box.id = "xc-case"; box.setAttribute("data-noes", ""); box.setAttribute("role", "group"); box.setAttribute("aria-label", t2(S1.aria));
+    box.dataset.applied = String(pct); box.dataset.next = s.next ? s.next.k + ":" + s.next.pc + ":" + s.next.kind : (s.atCap ? "cap" : "");
+    /* gauge */
+    const dial = mk("div", "xc-dial"); dial.setAttribute("role", "meter"); dial.setAttribute("aria-valuemin", "0"); dial.setAttribute("aria-valuemax", String(s.capPct)); dial.setAttribute("aria-valuenow", String(pct)); dial.setAttribute("aria-valuetext", pct ? S1.applied(pct) : t2(S1.none));
+    dial.append(gauge(s.ticks, s.capPct, pct));
+    const spin = mk("i", "xc-spin"); spin.setAttribute("aria-hidden", "true"); spin.append(mk("b")); dial.append(spin);
+    const num = mk("div", "xc-num"); const big = mk("b", String(pct).length > 2 ? "sm" : "", String(pct)); big.append(mk("sup", null, "%")); num.append(big, mk("small", null, t2(S1.off))); dial.append(num);
+    dial.append(mk("i", "xc-wave"));
+    /* right side */
+    const side = mk("div", "xc-side");
+    const top = mk("div", "xc-top"), ttl = mk("b", "xc-ttl", t2(S1.title)); top.append(ttl, mk("span", "xc-cnt", S1.items(s.count)));
+    const flashing = flashUntil > now;
+    if (flashing) { const fl = mk("b", "xc-flash", S1.flash(flashPct)); fl.setAttribute("role", "status"); top.prepend(fl); box.classList.add("flashing"); setTimeout(() => { const b2 = D.getElementById("xc-case"); if (b2 === box) box.classList.remove("flashing"); }, Math.max(0, flashUntil - now)); }
+    side.append(top);
+    const chips = mk("div", "xc-chips"); for (const [m, pc, isMax] of s.ticks.slice(-4)) { const on = pct >= pc - 0.001; const c = mk("span", "xc-chip" + (on ? " on" : "") + (isMax ? " mx" : "") + (up && pc === Math.max(...s.ticks.filter((t) => pct >= t[1] - 0.001).map((t) => t[1])) ? " pop" : ""));
+      const nb = mk("b", null, String(pc)); nb.append(mk("sup", null, "%")); c.append(nb, mk("em", null, isMax ? S1.chipMax(m) : S1.chipN(m))); chips.append(c); }
+    side.append(chips);
     const msg = s.atCap ? S1.max(s.capPct) : s.next ? (s.next.kind === "unlock" ? S1.unlock(s.next.k, s.next.pc) : S1.reach(s.next.k, s.capPct)) : "";
-    if (msg) box.append(mk("p", "xc-next" + (s.atCap ? " cap" : ""), msg));
-    if (s.stacked && s.totalPct > 0) box.append(mk("small", "xc-tot", S1.total(Math.min(s.totalPct, s.capPct), s.capPct)));
+    if (msg) { const pe = mk("p", "xc-next"); msg.split(/(\d+(?:\.\d+)?%|\d+ (?:more items?|artículos? más))/).forEach((part, i) => { if (part) pe.append(i % 2 ? mk("em", null, part) : D.createTextNode(part)); }); side.append(pe); }
+    if (s.stacked && s.totalPct > 0) side.append(mk("small", "xc-tot", S1.total(Math.min(s.totalPct, s.capPct), s.capPct)));
+    box.append(dial, side);
+    if (up && !still()) box.classList.add("up");
+    box.style.setProperty("--f", String(still() ? f : lastF));
+    if (old) old.replaceWith(box);
     const sum = cart.querySelector(".csum");
-    if (sum) { sum.before(box); for (const p of sum.querySelectorAll("p.bigb.mb")) if (/%/.test(p.textContent) && !/\$/.test(p.textContent)) p.classList.add("xc-dup"); } else cart.append(box);
-    requestAnimationFrame(() => box.style.setProperty("--f", String(f)));
+    if (!box.isConnected) { if (sum) sum.before(box); else cart.append(box); }
+    if (sum) for (const p of sum.querySelectorAll("p.bigb.mb")) if (/%/.test(p.textContent) && !/\$/.test(p.textContent)) p.classList.add("xc-dup");
+    lastF = f;
+    if (!still()) requestAnimationFrame(() => requestAnimationFrame(() => box.style.setProperty("--f", String(f))));
   }
   API.caseState = caseState; API.paintCase = paintCase;
 
   /* ---------- 4. Add-to-cart pulse ---------- */
   const vis = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(el).visibility !== "hidden" ? r : null; };
-  let lastBtn = null, lastRect = null, lastAt = 0, prevN = (() => { try { return NX.totals().n; } catch (e) { return 0; } })();
+  let lastBtn = null, lastRect = null, prevN = (() => { try { return NX.totals().n; } catch (e) { return 0; } })();
   const note = (e) => { const b = e.target.closest && e.target.closest("button,[role=button],a"); if (b) { lastBtn = b; lastRect = vis(b); lastAt = performance.now(); } };
   D.addEventListener("pointerdown", note, true); D.addEventListener("click", note, true);
   function bump() { const bd = D.getElementById("nx-cart-n"), cb = D.getElementById("nx-cart"); for (const el of [bd, cb]) { if (!el) continue; el.classList.remove("xa-bump"); void el.offsetWidth; el.classList.add("xa-bump"); setTimeout(() => el.classList.remove("xa-bump"), 700); } }
