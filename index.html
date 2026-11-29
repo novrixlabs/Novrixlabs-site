@@ -6212,6 +6212,8 @@ const vialLines = (name) => {
   return best;
 };
 const isBacLiq = (rec) => !!(rec && ((rec.slug || "") === "reconstitution-solution" || (rec.it && rec.it.name === "Reconstitution Solution")));
+const mediaVer = (src) => /reconstitution-solution/.test(src) ? src + "?v=2" : src;
+N.mediaVer = mediaVer;
 function vial(rec, d) {
   const dd = d || rec.doses.find((x) => x.s === "in") || rec.doses[0];
   const cap = (dd && dd.cap) || (rec.doses.find((x) => x.s === "in") || rec.doses[0]).cap, c = /^#[0-9a-f]{3,8}$/i.test((N.CAPS[cap] || [])[0] || "") ? N.CAPS[cap][0] : "#7b3fe4", ci = capId(c);
@@ -6266,7 +6268,7 @@ const vkey = (d) => dz(d).toLowerCase().replace(/[^a-z0-9]/g, "");
 function vialPhoto(rec, d, eager) {
   const f = rec.slug + "-" + vkey(d), pl = mk("div", "nxc-plate nxph");
   if (!VIMG.has(f)) { pl.classList.remove("nxph"); pl.innerHTML = vial(rec, d); fitVial(pl); return pl; }
-  const im = document.createElement("img"); im.src = "assets/vials/" + f + ".webp"; im.width = 600; im.height = 750; im.decoding = "async"; im.loading = eager ? "eager" : "lazy";
+  const im = document.createElement("img"); im.src = mediaVer("assets/vials/" + f + ".webp"); im.width = 600; im.height = 750; im.decoding = "async"; im.loading = eager ? "eager" : "lazy";
   im.alt = rec.it.name + " " + dz(d) + " vial"; pl.append(im); return pl;
 }
 const priceSpan = (rec) => { const ps = rec.doses.map((d) => priceOf(rec.it, d)).filter((p) => p.now != null); if (rec.doses.length < 2 || !ps.length) return priceEl(rec.it, rec.doses[0], "nxpr nxc-price");
@@ -7614,7 +7616,7 @@ const shelfOk = (rec, d) => rec && d && !rec.nop && !BLOCK.test(rec.it.name + " 
     const li = mk("div", "nxsv"); li.setAttribute("role", "listitem"); li.dataset.r = String(i + 1); li.dataset.slug = rec.slug;
     const b = mk("button", "nxsv-b"); b.type = "button"; b.setAttribute("aria-label", "View " + rec.it.name + " details");
     const ph = mk("span", "nxsv-ph"), im = document.createElement("img");
-    im.src = "assets/lineup/" + photo(rec, d) + ".webp"; im.width = 300; im.height = 544; im.alt = ""; im.decoding = "async"; im.loading = i < 3 ? "eager" : "lazy"; if (i) im.setAttribute("fetchpriority", "low");
+    im.src = N.mediaVer("assets/lineup/" + photo(rec, d) + ".webp"); im.width = 300; im.height = 544; im.alt = ""; im.decoding = "async"; im.loading = i < 3 ? "eager" : "lazy"; if (i) im.setAttribute("fetchpriority", "low");
     ph.append(im);
     const l = mk("span", "nxsv-l"), nm = mk("b", null, rec.it.name); nm.setAttribute("data-noes", ""); l.append(nm);
     b.append(ph, l); b.addEventListener("click", () => P.openSheet(rec, b, d)); li.append(b); row.append(li); }
@@ -7689,7 +7691,7 @@ const shelfOk = (rec, d) => rec && d && !rec.nop && !BLOCK.test(rec.it.name + " 
   const sc = $("#nx-products-ld"); if (!sc) return;
   try { const j = JSON.parse(sc.textContent), site = "https://novrixlabs.shop/", byName = new Map([...P.BY.values()].map((r) => [r.it.name, r]));
     for (const p of (j["@graph"] || [])) { const rec = byName.get(p.name); if (!rec) continue;
-      const imgs = rec.doses.filter((d) => P.VIMG.has(photo(rec, d))).map((d) => site + "assets/vials/" + photo(rec, d) + ".webp");
+      const imgs = rec.doses.filter((d) => P.VIMG.has(photo(rec, d))).map((d) => N.mediaVer(site + "assets/vials/" + photo(rec, d) + ".webp"));
       if (imgs.length) p.image = imgs.length === 1 ? imgs[0] : imgs; }
     sc.textContent = JSON.stringify(j); } catch (e) {}
 })();
@@ -7735,7 +7737,7 @@ html.vp-fine .pp2rv-c:hover{transform:translateY(-2px);border-color:rgba(185,166
   const clr = mk("button", "pp2rv-x", "Clear"); clr.type = "button"; clr.setAttribute("aria-label", "Clear recently viewed");
   const row = mk("div", "pp2rv-row"); row.setAttribute("role", "list"); row.setAttribute("aria-label", "Recently viewed products");
   hd.append(ey, clr); sec.append(hd, row); anchor.before(sec);
-  const photo = (rec) => { for (const d of rec.doses) if (okDose(rec, d) && P.VIMG.has(rec.slug + "-" + P.vkey(d))) return "assets/lineup/" + rec.slug + "-" + P.vkey(d) + ".webp"; return null; };
+  const photo = (rec) => { for (const d of rec.doses) if (okDose(rec, d) && P.VIMG.has(rec.slug + "-" + P.vkey(d))) return N.mediaVer("assets/lineup/" + rec.slug + "-" + P.vkey(d) + ".webp"); return null; };
   const draw = () => {
     const list = read().map((s) => P.BY.get(s)).filter(okRec);
     row.replaceChildren();
