@@ -1,4 +1,4 @@
-/* site-extras: bulk case meter, chrome N tilt, vial turn, add-to-cart pulse, DNA order tracker.
+/* site-extras: bulk case meter, chrome N tilt, vial turn, add-to-cart pulse, conduit order tracker.
    Visual only. Reads the site's own pricing (window.__NX.totals / MULTI / SALE / DCAP) and never changes prices, the cart or the order text.
    No network requests. Everything respects prefers-reduced-motion. EN + ES (same lang check as the Forge kit guard). */
 (() => {
@@ -13,7 +13,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const API = window.__NXX = {};
   let lastAt = 0;
-  { const l = mk("link"); l.rel = "stylesheet"; l.href = "assets/extras.css?v=2"; D.head.append(l); }
+  { const l = mk("link"); l.rel = "stylesheet"; l.href = "assets/extras.css?v=3"; D.head.append(l); }
 
   /* ---------- 1. Bulk case meter (cart drawer) ---------- */
   const S1 = {
@@ -61,18 +61,18 @@
   const NS = "http://www.w3.org/2000/svg", CX = 50, A0 = 135, SW = 270;
   const pt = (r, deg) => { const a = deg * Math.PI / 180; return [(CX + Math.cos(a) * r).toFixed(2), (CX + Math.sin(a) * r).toFixed(2)]; };
   const arcD = (r, d0, d1) => { const [x0, y0] = pt(r, d0), [x1, y1] = pt(r, d1); return `M${x0} ${y0}A${r} ${r} 0 ${d1 - d0 > 180 ? 1 : 0} 1 ${x1} ${y1}`; };
-  function gauge(ticks, capPct, pct) {
+  function gauge(ticks, capPct, pct, P = "xc") {
     const svg = D.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 100 100"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "xc-g");
     let knurl = ""; for (let i = 0; i < 60; i++) { const d = i * 6; const [x0, y0] = pt(47.2, d), [x1, y1] = pt(i % 5 ? 45.6 : 44.6, d); knurl += `M${x0} ${y0}L${x1} ${y1}`; }
     let notch = ""; for (const [, pc, isMax] of ticks) { const d = A0 + SW * Math.min(pc, capPct) / capPct, [x0, y0] = pt(43.2, d), [x1, y1] = pt(34.6, d); notch += `<path class="xc-n${pc <= pct + 0.001 ? " on" : ""}${isMax ? " mx" : ""}" d="M${x0} ${y0}L${x1} ${y1}"/>`; }
     const full = arcD(39, A0, A0 + SW);
-    svg.innerHTML = `<defs><linearGradient id="xc-bz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="#77768c"/><stop offset=".52" stop-color="#191921"/><stop offset=".78" stop-color="#d4d3e0"/><stop offset="1" stop-color="#43425a"/></linearGradient>`
-      + `<linearGradient id="xc-ng" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4f6bff"/><stop offset=".45" stop-color="#9b4dff"/><stop offset="1" stop-color="#f0c4ff"/></linearGradient>`
-      + `<radialGradient id="xc-fc" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#241640"/><stop offset=".7" stop-color="#0d0b16"/><stop offset="1" stop-color="#07070b"/></radialGradient>`
-      + `<filter id="xc-bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>`
-      + `<circle cx="50" cy="50" r="49.5" fill="url(#xc-bz)"/><circle cx="50" cy="50" r="47.6" fill="#0b0b10"/><path class="xc-kn" d="${knurl}"/>`
-      + `<circle cx="50" cy="50" r="44" fill="url(#xc-bz)" opacity=".55"/><circle cx="50" cy="50" r="43.2" fill="url(#xc-fc)"/>`
-      + `<path class="xc-tr" d="${full}"/><path class="xc-glow" d="${full}" pathLength="100" filter="url(#xc-bl)"/><path class="xc-arc" d="${full}" pathLength="100"/><path class="xc-hot" d="${full}" pathLength="100"/>${notch}`
+    svg.innerHTML = `<defs><linearGradient id="${P}-bz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="#77768c"/><stop offset=".52" stop-color="#191921"/><stop offset=".78" stop-color="#d4d3e0"/><stop offset="1" stop-color="#43425a"/></linearGradient>`
+      + `<linearGradient id="${P}-ng" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4f6bff"/><stop offset=".45" stop-color="#9b4dff"/><stop offset="1" stop-color="#f0c4ff"/></linearGradient>`
+      + `<radialGradient id="${P}-fc" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#241640"/><stop offset=".7" stop-color="#0d0b16"/><stop offset="1" stop-color="#07070b"/></radialGradient>`
+      + `<filter id="${P}-bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>`
+      + `<circle cx="50" cy="50" r="49.5" fill="url(#${P}-bz)"/><circle cx="50" cy="50" r="47.6" fill="#0b0b10"/><path class="xc-kn" d="${knurl}"/>`
+      + `<circle cx="50" cy="50" r="44" fill="url(#${P}-bz)" opacity=".55"/><circle cx="50" cy="50" r="43.2" fill="url(#${P}-fc)"/>`
+      + `<path class="xc-tr" d="${full}"/><path class="xc-glow" d="${full}" pathLength="100" filter="url(#${P}-bl)"/><path class="xc-arc" d="${full}" pathLength="100" style="stroke:url(#${P}-ng)"/><path class="xc-hot" d="${full}" pathLength="100"/>${notch}`
       + `<circle cx="50" cy="50" r="31.5" fill="none" stroke="rgba(255,255,255,.06)"/>`;
     return svg;
   }
@@ -215,39 +215,52 @@
     API.vialSet = set; API.vialSettle = settle;
   })();
 
-  /* ---------- 5. DNA progress bar on the order tracker (reads only what the existing TRACK lookup rendered) ---------- */
+  /* ---------- 5. Forge conduit order tracker (reads only what the existing TRACK lookup rendered) ---------- */
   const S5 = {ship: [["Ordered", "Pedido"], ["Paid", "Pagado"], ["Packed", "Empacado"], ["Shipped", "Enviado"], ["Delivered", "Entregado"]],
-    pick: [["Ordered", "Pedido"], ["Paid", "Pagado"], ["Ready", "Listo"], ["Picked up", "Recogido"]], aria: ["Order progress", "Progreso del pedido"]};
-  function helix(w, h) { const NS = "http://www.w3.org/2000/svg", svg = D.createElementNS(NS, "svg"); svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true");
-    const mid = h / 2, amp = h * .34, per = 44; let a = "", b = "", rungs = "";
-    for (let x = 0; x <= w; x += 2) { const s = Math.sin(x / per * Math.PI * 2); a += (x ? "L" : "M") + x + " " + (mid + s * amp).toFixed(2); b += (x ? "L" : "M") + x + " " + (mid - s * amp).toFixed(2); }
-    for (let x = per / 8; x < w; x += per / 4) { const s = Math.sin(x / per * Math.PI * 2); if (Math.abs(s) > .2) rungs += `M${x.toFixed(1)} ${(mid + s * amp).toFixed(2)}V${(mid - s * amp).toFixed(2)}`; }
-    svg.innerHTML = `<defs><linearGradient id="xt-g" x1="0" x2="1"><stop offset="0" stop-color="#c08bff"/><stop offset=".55" stop-color="#9b4dff"/><stop offset="1" stop-color="#5d7dff"/></linearGradient><clipPath id="xt-c"><rect class="xt-clip" x="0" y="0" width="0" height="${h}"/></clipPath></defs>
-      <g class="xt-base"><path d="${rungs}"/><path d="${a}"/><path d="${b}"/></g><g class="xt-lit" clip-path="url(#xt-c)"><path class="r" d="${rungs}"/><path d="${a}"/><path d="${b}"/></g>`;
-    return svg; }
-  function dnaFor(trk) {
-    if (trk.querySelector(":scope>.xt-dna")) return;
-    const rows = [...trk.querySelectorAll(":scope>.trk-s")]; if (rows.length < 4) return; /* released / cancelled orders keep the plain list */
-    const labels = rows.length === 4 ? S5.pick : S5.ship; let last = -1; rows.forEach((r, i) => { if (r.classList.contains("ok")) last = i; });
-    const frac = last <= 0 ? 0 : last / (rows.length - 1);
-    const box = mk("div", "xt-dna"); box.setAttribute("data-noes", ""); box.setAttribute("role", "progressbar"); box.setAttribute("aria-valuemin", "0"); box.setAttribute("aria-valuemax", String(rows.length - 1)); box.setAttribute("aria-valuenow", String(Math.max(0, last)));
-    const W = 300, Hh = 34; const bar = mk("div", "xt-bar"); const svg = helix(W, Hh); bar.append(svg);
-    const dots = mk("div", "xt-dots"); const lab = mk("div", "xt-lab");
-    const nL = labels.length; box.style.setProperty("--xt-n", String(nL));
-    labels.forEach((L, i) => { const p = (i + .5) / nL; const d = mk("i", i <= last ? "ok" : i === last + 1 ? "now" : ""); d.style.setProperty("--p", String(p)); dots.append(d); const s = mk("span", i <= last ? "ok" : i === last + 1 ? "now" : "", L[es() ? 1 : 0]); s.style.setProperty("--p", String(p)); lab.append(s); });
-    bar.append(dots); box.append(bar, lab);
-    box.setAttribute("aria-label", t2(S5.aria)); box.setAttribute("aria-valuetext", last >= 0 ? labels[last][es() ? 1 : 0] : "");
-    box.dataset.stage = String(last); box.dataset.frac = frac.toFixed(3);
-    const hd = trk.querySelector(":scope>.trk-h"); if (hd) hd.after(box); else trk.prepend(box);
-    const clip = svg.querySelector(".xt-clip"), target = last < 0 ? 0 : W * (last + .5) / nL;
-    if (still() || !target) { clip.setAttribute("width", String(target)); box.style.setProperty("--xt-f", String(frac)); }
-    else { const t0 = performance.now(), dur = 900 + 500 * frac; const step = (now) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); clip.setAttribute("width", (target * e).toFixed(1)); box.style.setProperty("--xt-f", (frac * e).toFixed(3)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(() => requestAnimationFrame(step)); }
+    pick: [["Ordered", "Pedido"], ["Paid", "Pagado"], ["Ready", "Listo"], ["Picked up", "Recogido"]],
+    aria: ["Order progress", "Progreso del pedido"], eye: ["Current stage", "Etapa actual"], fin: ["Complete", "Completado"], stage: ["STAGE", "ETAPA"], next: ["Next", "Siguiente"]};
+  /* the lookup's own lines that the site leaves in English when the page is Spanish (widget UI only, never the TRACK data) */
+  const WDe = {Sun: "dom", Mon: "lun", Tue: "mar", Wed: "mié", Thu: "jue", Fri: "vie", Sat: "sáb"}, MOe = {Jan: "ene", Feb: "feb", Mar: "mar", Apr: "abr", May: "may", Jun: "jun", Jul: "jul", Aug: "ago", Sep: "sep", Oct: "oct", Nov: "nov", Dec: "dic"};
+  const TRX = {"Delivered": "Entregado", "Thanks!": "¡Gracias!", "Released": "Liberado", "Ready for pickup": "Listo para recoger", "Picked up": "Recogido",
+    "Usually about 2 days after shipping": "Normalmente unos 2 días después del envío", "Most orders ship same day once paid": "La mayoría de los pedidos salen el mismo día una vez pagados",
+    "Preparing to ship · label created": "Preparando el envío · etiqueta creada", "Waiting on your payment. Use your payment code in the note.": "Esperando tu pago. Usa tu código de pago en la nota.",
+    "Packed and waiting for you": "Empacado y esperándote", "This order was released because payment didn\u2019t come through. Message us if that\u2019s a mistake.": "Este pedido se liberó porque el pago no llegó. Escríbenos si fue un error."};
+  const MON = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)", DT1 = new RegExp("\\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat), " + MON + " (\\d{1,2})\\b", "g"), DT2 = new RegExp("\\b" + MON + " (\\d{1,2}), (\\d{1,2}:\\d{2}[\\s\\u202f\\u00a0]?[AP]M)", "g");
+  const trn = (s) => { if (!es()) return s; const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s); let k = m[2]; if (!k) return s;
+    if (TRX[k]) k = TRX[k]; else k = k.replace(DT1, (_, w, mo, d) => WDe[w] + ", " + d + " " + MOe[mo]).replace(DT2, (_, mo, d, t) => d + " " + MOe[mo] + ", " + t).replace(/\bupdated /, "actualizado ").replace(/^Order (?=\S)/, "Pedido ").replace(/^Track package /, "Rastrear paquete ");
+    return m[1] + k + m[3]; };
+  function txES(trk) { if (!es()) return; const w = D.createTreeWalker(trk, NodeFilter.SHOW_TEXT), list = []; let n; while ((n = w.nextNode())) { if (n.parentElement && n.parentElement.closest(".xt-rx")) continue; list.push(n); } list.forEach((t) => { const v = trn(t.nodeValue); if (v !== t.nodeValue) t.nodeValue = v; }); }
+  function heroFor(trk, rows, animate) {
+    const n = rows.length, labels = n === 4 ? S5.pick : S5.ship, L = (i) => labels[i][es() ? 1 : 0]; let last = -1; rows.forEach((r, i) => { if (r.classList.contains("ok")) last = i; });
+    const k = Math.max(0, last), done = last === n - 1, f = (k + 1) / n, sub = rows[k].querySelector("small");
+    const box = mk("div", "xc-case xt-rx" + (done ? " cap" : "")); box.setAttribute("data-noes", ""); box.setAttribute("role", "meter"); box.setAttribute("aria-label", t2(S5.aria));
+    box.setAttribute("aria-valuemin", "0"); box.setAttribute("aria-valuemax", String(n - 1)); box.setAttribute("aria-valuenow", String(k)); box.setAttribute("aria-valuetext", L(k) + " (" + (k + 1) + "/" + n + ")");
+    box.dataset.stage = String(last); box.dataset.frac = f.toFixed(3); box.style.setProperty("--f", "0");
+    const dial = mk("div", "xc-dial"), ticks = labels.map((_, i) => [i, (i + 1) * 100 / n, i === n - 1]); dial.append(gauge(ticks, 100, f * 100, "xt"));
+    const spin = mk("div", "xc-spin"); spin.append(mk("b")); const num = mk("div", "xc-num"), nb = mk("b", null, (k + 1) + "/" + n), ns = mk("small", null, t2(S5.stage)); num.append(nb, ns); dial.append(spin, num, mk("i", "xc-wave"));
+    const side = mk("div", "xc-side"), top = mk("div", "xc-top"); top.append(mk("span", "xc-ttl", done ? t2(S5.fin) : t2(S5.eye)));
+    side.append(top, mk("div", "xt-big", L(k)));
+    const st = sub ? trn(sub.textContent) : ""; if (st) side.append(mk("p", "xt-st", st));
+    if (!done) { const nx = mk("p", "xt-nx"); nx.append(t2(S5.next) + " \u00b7 ", mk("em", null, L(k + 1))); side.append(nx); }
+    box.append(dial, side);
+    if (animate && !still()) { requestAnimationFrame(() => requestAnimationFrame(() => box.style.setProperty("--f", f.toFixed(3)))); setTimeout(() => { box.classList.add("up"); setTimeout(() => box.classList.remove("up"), 700); }, 480); }
+    else box.style.setProperty("--f", f.toFixed(3));
+    return box;
   }
-  API.dnaFor = dnaFor;
-  const scanTrk = (root) => { if (root.nodeType !== 1) return; if (root.classList.contains("trk")) dnaFor(root); else if (root.firstElementChild && root.firstElementChild.classList && root.firstElementChild.classList.contains("trk")) dnaFor(root.firstElementChild); };
+  function forgeTrk(trk) {
+    txES(trk); if (trk.querySelector(".xt-rx")) return;
+    const rows = [...trk.querySelectorAll(".trk-s")]; if (rows.length < 4) return; /* released / cancelled orders keep the plain list */
+    const hero = heroFor(trk, rows, true), hd = trk.querySelector(":scope>.trk-h");
+    const w = mk("div", "xt-cdw"), cd = mk("div", "xt-cd"); cd.style.setProperty("--xt-n", String(rows.length)); w.append(cd);
+    if (hd) hd.after(hero); else trk.prepend(hero); hero.after(w); rows.forEach((r) => cd.append(r)); trk.classList.add("xt-on"); if (trk.parentElement && trk.parentElement.classList.contains("co-done")) trk.parentElement.classList.add("xt-host");
+    /* the result lands below the form on phones: bring the reveal into view (user-driven only; instant under reduced motion) */
+    if (D.readyState === "complete" || performance.now() > 1500) requestAnimationFrame(() => { const r = trk.getBoundingClientRect(); if (r.top > innerHeight * .45 && r.top < innerHeight * 3) { trk.style.scrollMarginTop = "92px"; trk.scrollIntoView({block: "start", behavior: still() ? "auto" : "smooth"}); } });
+  }
+  API.forgeTrk = API.dnaFor = forgeTrk;
+  const scanTrk = (root) => { if (root.nodeType !== 1) return; if (root.classList.contains("trk")) forgeTrk(root); else if (root.firstElementChild && root.firstElementChild.classList && root.firstElementChild.classList.contains("trk")) forgeTrk(root.firstElementChild); };
   new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) scanTrk(n); }).observe(D.body, {childList: true, subtree: true});
-  D.querySelectorAll(".trk").forEach(dnaFor);
+  D.querySelectorAll(".trk").forEach(forgeTrk);
 
   /* language switch (EN -> ES happens without a reload): repaint our own text */
-  new MutationObserver(() => { paintCase(); D.querySelectorAll(".xt-dna").forEach((b) => { const t = b.parentElement; b.remove(); if (t) dnaFor(t); }); }).observe(H, {attributes: true, attributeFilter: ["lang"]});
+  new MutationObserver(() => { paintCase(); D.querySelectorAll(".trk").forEach((t) => { txES(t); const h = t.querySelector(":scope>.xt-rx"); if (h) h.replaceWith(heroFor(t, [...t.querySelectorAll(".trk-s")], false)); }); }).observe(H, {attributes: true, attributeFilter: ["lang"]});
 })();
