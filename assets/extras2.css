@@ -1,0 +1,74 @@
+/* site-extras-2: holo vial labels, power-on reveals, 3D display case, chrome cursor.
+   Visual only. Every rule is scoped to x2-* classes that assets/extras2.js adds, so with no JS nothing here applies. */
+
+/* ---------- 1. Holographic vial labels ---------- */
+.x2-holo{position:absolute;left:0;top:0;width:0;height:0;z-index:1;display:none;overflow:hidden;pointer-events:none;border-radius:3px;
+  mix-blend-mode:color-dodge;opacity:.62;transition:opacity .35s ease;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.x2-holo>b,.x2-holo>s{position:absolute;left:-100%;top:-100%;width:300%;height:300%;will-change:transform}
+.x2-holo>b{background:linear-gradient(112deg,#4a1f66 0%,#2b2a7a 9%,#164a6e 17%,#1d5a52 23%,#5a4a24 29%,#5a1f5a 36%,#2b2a7a 44%,#164a6e 52%,#1d5a52 58%,#5a4a24 64%,#5a1f5a 71%,#2b2a7a 79%,#164a6e 87%,#4a1f66 100%)}
+.x2-holo>s{background:linear-gradient(112deg,transparent 42%,rgba(215,200,255,.5) 48.5%,rgba(150,120,255,.2) 51%,transparent 56%)}
+.x2-hv>.x2-holo{display:block}
+.x2-idle .x2-holo{opacity:.42}
+.x2-idle .x2-hv>.x2-holo>b{animation:x2-shim 9s ease-in-out infinite alternate}
+.x2-idle .x2-hv>.x2-holo>s{animation:x2-shim2 6.5s ease-in-out infinite alternate}
+@keyframes x2-shim{from{transform:translate3d(-22%,-10%,0)}to{transform:translate3d(22%,10%,0)}}
+@keyframes x2-shim2{from{transform:translate3d(-30%,0,0)}to{transform:translate3d(30%,0,0)}}
+.xv-on>.x2-holo{opacity:0}
+.nxsv-ph>.x2-holo{z-index:1}
+
+/* ---------- 2. Power-on section reveals (only ever added to panels that start below the fold) ---------- */
+.x2-rv{opacity:0;transform:translate3d(0,22px,0)}
+.x2-rv.x2-rv-in{opacity:1;transform:none;transition:opacity .6s cubic-bezier(.22,.72,.2,1),transform .6s cubic-bezier(.22,.72,.2,1)}
+.x2-pw{animation:x2-pow .62s steps(1,end) 1 both}
+.x2-pw::selection{background:rgba(155,77,255,.4)}
+@keyframes x2-pow{
+  0%{opacity:.15;text-shadow:none}
+  8%{opacity:1;text-shadow:0 0 6px rgba(201,179,255,.95),0 0 18px rgba(155,77,255,.85)}
+  14%{opacity:.25;text-shadow:none}
+  22%{opacity:1;text-shadow:0 0 8px rgba(201,179,255,.95),0 0 24px rgba(155,77,255,.9)}
+  30%{opacity:.55;text-shadow:0 0 4px rgba(155,77,255,.6)}
+  38%{opacity:1;text-shadow:0 0 10px rgba(214,196,255,1),0 0 30px rgba(155,77,255,.95),0 0 56px rgba(93,93,255,.55)}
+  70%{opacity:1;text-shadow:0 0 6px rgba(201,179,255,.7),0 0 18px rgba(155,77,255,.5)}
+  100%{opacity:1;text-shadow:none}}
+@media print{.x2-rv{opacity:1!important;transform:none!important}}
+
+/* ---------- 3. 3D display case (best sellers) ---------- */
+.x2-case .nxshelf-stage{touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}
+.x2-case .nxshelf-stage.x2-drag{cursor:grabbing}
+.x2-case .nxshelf-row{display:block}
+.x2-case .nxsv,.x2-case .nxsv[data-r="4"],.x2-case .nxsv[data-r="5"]{display:flex;position:absolute;left:50%;bottom:0;margin:0;transform-origin:50% 100%;will-change:transform;
+  transition:opacity .25s ease}
+.x2-case.x2-morph .nxsv{transition:transform .55s cubic-bezier(.22,.72,.2,1),opacity .55s ease}
+.x2-case .nxsv .nxsv-ph,.x2-case .nxsv[data-r] .nxsv-ph{--w:var(--x2w,118px);filter:brightness(var(--x2b,1)) saturate(1.06)}
+.x2-case .nxsv .nxsv-l{max-width:calc(var(--x2w,118px) + 34px);opacity:var(--x2lo,1);transition:opacity .2s linear}
+.x2-case .nxsv-b img{-webkit-user-drag:none;pointer-events:none}
+@media (hover:hover){.x2-case .nxsv-b:hover .nxsv-ph{transform:translateY(-6px) scale(1.04)}}
+.x2-plat{position:absolute;left:50%;bottom:22px;width:min(640px,88%);height:58px;transform:translateX(-50%);z-index:0;pointer-events:none}
+.x2-plat::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(14,13,22,.96) 58%,rgba(70,66,94,.9) 74%,rgba(230,228,244,.85) 79%,rgba(60,56,80,.9) 84%,rgba(155,77,255,.55) 90%,transparent 100%);
+  box-shadow:0 0 26px 2px rgba(155,77,255,.38),inset 0 2px 0 rgba(255,255,255,.18)}
+.x2-plat i{position:absolute;inset:4px 6%;border-radius:50%;overflow:hidden;opacity:.55}
+.x2-plat i::before{content:"";position:absolute;left:50%;top:50%;width:140%;aspect-ratio:1;transform:translate(-50%,-50%) scaleY(.12) rotate(var(--x2rot,0deg));
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.0) 0deg 9deg,rgba(255,255,255,.16) 11deg,rgba(201,179,255,.0) 13deg 30deg)}
+.x2-case .nxshelf-floor{opacity:0}
+.x2-hint2{position:absolute;right:2px;top:0;z-index:3;font-size:.72rem;line-height:1.3;color:#c9b3ff;white-space:nowrap;pointer-events:none;opacity:.9;transition:opacity .5s ease}
+.x2-hint2.x2-gone{opacity:0}
+.x2-hint2::before{content:"\21C6";margin-right:5px;opacity:.85}
+@media (max-width:599px){.x2-plat{bottom:24px;height:44px;width:94%}}
+
+/* ---------- 4. Chrome cursor (fine pointers only) ---------- */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+html.x2-cur,html.x2-cur body,html.x2-cur body *:not(:is(a,button,input,textarea,select,label,summary,option,iframe,[role="button"],[role="tab"],[role="link"],[role="option"],[role="slider"],[contenteditable],[tabindex]:not([tabindex="-1"]))):not(:is(a,button,label,summary,[role="button"],[role="tab"],[role="link"],[contenteditable]) *){cursor:none}
+html.x2-cur .x2-case .nxshelf-stage{cursor:none}
+}
+.x2-cu{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:22px;height:28px;margin:0;transform:translate3d(-100px,-100px,0);opacity:0;transition:opacity .12s linear;
+  filter:drop-shadow(0 0 3px rgba(155,77,255,.85)) drop-shadow(0 1px 1px rgba(0,0,0,.7))}
+.x2-cu.on{opacity:1}
+.x2-cu svg{display:block;width:100%;height:100%}
+.x2-tr{position:fixed;left:0;top:0;z-index:2147483646;pointer-events:none;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,rgba(226,210,255,.95),rgba(155,77,255,.6) 45%,rgba(155,77,255,0) 72%);transform:translate3d(-100px,-100px,0)}
+.x2-tr.on{opacity:var(--o,.5)}
+
+@media (prefers-reduced-motion:reduce){.x2-rv{opacity:1!important;transform:none!important}.x2-pw{animation:none!important}.x2-holo{animation:none!important}.x2-cu,.x2-tr{display:none!important}}
+@media (forced-colors:active){.x2-cu,.x2-tr,.x2-holo{display:none!important}}
