@@ -1772,6 +1772,27 @@ window.NX_ES = {t: {
 "Please add a check that you agree to the terms and that vials ship as lyophilized powder.": "Marca la casilla para aceptar los términos y confirmar que los viales se envían como polvo liofilizado."
 }; for (const k in T) if (!(k in X.t)) X.t[k] = T[k]; })();
 </script>
+<script id="forge-tap-mg-es">
+/* forge-tap-mg: Spanish for the Forge product sheet (add to kit) */
+(() => { const X = window.NX_ES; if (!X) return; const T = {
+"Add to kit": "Agregar al kit",
+"Added to your kit": "Agregado a tu kit",
+"Kit updated": "Kit actualizado",
+"Choose size": "Elegir tamaño",
+"in kit": "en el kit",
+"Tap a product to choose a size. It goes into your kit, and the kit goes to the cart once it is sealed.": "Toca un producto para elegir un tamaño. Entra en tu kit, y el kit pasa al carrito cuando está sellado."
+}; for (const k in T) if (!(k in X.t)) X.t[k] = T[k];
+  X.rx = X.rx || [];
+  X.rx.push(
+    ["^(\\d+) in kit$", "$1 en el kit"],
+    ["^Quantity of (.+) in kit$", "Cantidad de $1 en el kit"],
+    ["^Add to kit: (.+)$", "Agregar al kit: $1"],
+    ["^Add to kit (\\$[\\d,.]+), (.+)$", "Agregar al kit $1, $2"],
+    ["^Add to kit, (.+)$", "Agregar al kit, $1"],
+    ["^Choose size of (.+)$", "Elegir tamaño de $1"]
+  );
+})();
+</script>
 <script>
 (() => { try { const u = new URLSearchParams(location.search), o = {}; for (const k of ["utm_source", "utm_medium", "utm_campaign", "ref"]) { const v = (u.get(k) || "").trim().replace(/[^A-Za-z0-9._-]/g, "").slice(0, 40); if (v) o[k] = v; } if (Object.keys(o).length) sessionStorage.setItem("novrix-src", JSON.stringify(o)); } catch (e) {} })(); // where the visitor came from (utm_* and ref), this tab only
 (() => {
@@ -6399,17 +6420,22 @@ function bump(b) { if (b) { b.classList.add("on", "pop"); setTimeout(() => b.cla
 
 /* ---------- product sheet ---------- */
 const SH = $("#nx-sheet"), SC = $("#nx-scrim"); let cur = null, opener = null, prevHash = "";
-function openSheet(rec, from, dose) {
-  const ok = rec.doses.filter((d) => N.avail(d.s)), inCart = rec.doses.find((d) => N.picks.has(keyOf(rec.it, d)));
+const forgeOn = () => !!(cur && cur.forge);
+const shQty = (k) => forgeOn() ? (cur.forge.qtyOf(k) || 0) : (N.picks.has(k) ? N.qty(k) : 0);
+const shHas = (k) => forgeOn() ? shQty(k) > 0 : N.picks.has(k);
+function openSheet(rec, from, dose, forge) {
+  const ok = rec.doses.filter((d) => N.avail(d.s)), inCart = rec.doses.find((d) => forge ? (forge.qtyOf(keyOf(rec.it, d)) > 0) : N.picks.has(keyOf(rec.it, d)));
   const d = dose || inCart || ok[0] || rec.doses[0], k = keyOf(rec.it, d);
-  cur = {rec, d, q: N.picks.has(k) ? N.qty(k) : 1, add: 1}; opener = from || null; drawSheet();
+  cur = {rec, d, q: forge ? Math.max(1, forge.qtyOf(k) || 1) : (N.picks.has(k) ? N.qty(k) : 1), add: 1, forge: forge || null}; opener = from || null; drawSheet();
   if (SH.hidden) { prevHash = location.hash; SC.hidden = false; SH.hidden = false; document.body.classList.add("nx-lock"); requestAnimationFrame(() => { SC.classList.add("on"); SH.classList.add("on"); }); }
-  try { history.replaceState(null, "", "#" + rec.slug); } catch (e) {}
+  if (!forge) { try { history.replaceState(null, "", "#" + rec.slug); } catch (e) {} }
+  SH.dataset.origin = forge ? "forge" : "shop";
   setTimeout(() => $("#nx-sh-x").focus({preventScroll: true}), 60);
 }
-function closeSheet() { if (SH.hidden) return; SC.classList.remove("on"); SH.classList.remove("on"); document.body.classList.remove("nx-lock");
+function closeSheet() { if (SH.hidden) return; const fromForge = !!(cur && cur.forge); SC.classList.remove("on"); SH.classList.remove("on"); document.body.classList.remove("nx-lock");
   setTimeout(() => { SH.hidden = true; SC.hidden = true; }, RM ? 0 : 260);
-  try { history.replaceState(null, "", prevHash && !BY.has(prevHash.slice(1)) ? prevHash : "#shop"); } catch (e) {}
+  if (!fromForge) { try { history.replaceState(null, "", prevHash && !BY.has(prevHash.slice(1)) ? prevHash : "#shop"); } catch (e) {} }
+  delete SH.dataset.origin;
   if (opener && opener.isConnected) opener.focus({preventScroll: true}); cur = null; }
 $("#nx-sh-x").addEventListener("click", closeSheet); SC.addEventListener("click", closeSheet);
 SH.addEventListener("keydown", (e) => { if (e.key !== "Tab" || SH.hidden) return; const f = [...SH.querySelectorAll("button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex=\"-1\"])")].filter((x) => x.getClientRects().length); if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
@@ -6459,7 +6485,7 @@ function drawSheet() {
   const ds = mk("div", "nxsizes"); ds.setAttribute("role", "list"); ds.setAttribute("aria-label", "Sizes");
   const focusBtn = fk0 || (shRefocus.p ? SH.dataset.fk : null);
   for (const x of rec.doses) {
-    const xk = keyOf(it, x), avail = N.avail(x.s), have = N.picks.has(xk), q0 = have ? N.qty(xk) : 0, cap = N.capQ(xk);
+    const xk = keyOf(it, x), avail = N.avail(x.s), have = shHas(xk), q0 = have ? shQty(xk) : 0, cap = N.capQ(xk);
     const waiting = !!(x.pend && !N.coaList(x).length);
     const row = mk("div", "nxsz" + (x === d ? " on" : "") + (avail ? "" : " na")); row.setAttribute("role", "listitem");
     const info = mk("button", "nxsz-i"); info.type = "button"; info.setAttribute("data-sz-btn", xk + "-i");
@@ -6476,14 +6502,14 @@ function drawSheet() {
       mn.type = pl.type = "button";
       mn.setAttribute("aria-label", "One less " + dz(x)); pl.setAttribute("aria-label", "One more " + dz(x));
       mn.setAttribute("data-sz-btn", xk + "-m"); pl.setAttribute("data-sz-btn", xk + "-p");
-      qn.setAttribute("aria-live", "polite"); qn.setAttribute("aria-label", "Quantity of " + dz(x) + " in cart");
+      qn.setAttribute("aria-live", "polite"); qn.setAttribute("aria-label", "Quantity of " + dz(x) + (forgeOn() ? " in kit" : " in cart"));
       mn.disabled = q0 <= 0; pl.disabled = q0 >= cap;
       mn.addEventListener("click", () => {
-        const now = N.picks.has(xk) ? N.qty(xk) : 0;
+        const now = shQty(xk);
         setSheetQty(rec, x, now - 1);
       });
       pl.addEventListener("click", () => {
-        const now = N.picks.has(xk) ? N.qty(xk) : 0;
+        const now = shQty(xk);
         if (now >= cap) { N.capMsg(xk); return; }
         setSheetQty(rec, x, now + 1);
       });
@@ -6509,13 +6535,13 @@ function drawSheet() {
   } else box.append(mk("p", null, d.pend ? "Sent to lab — results pending" : "No lab report for this size yet."));
   if (N.SEQ[it.name] && typeof N.openMol === "function") { const m = mk("button", "nxbtn nxbtn-g nxbtn-s nxsh-3d", "Explore in 3D"); m.type = "button"; m.addEventListener("click", () => N.openMol(it)); c2.append(m); }
   c2.append(mk("p", "nxsh-ruo", "For research use only. Not for human or animal consumption."));
-  const inCart = rec.doses.filter((x) => N.picks.has(keyOf(it, x)));
+  const inCart = rec.doses.filter((x) => shHas(keyOf(it, x)));
   if (inCart.length) {
-    const n = inCart.reduce((s, x) => s + N.qty(keyOf(it, x)), 0);
-    const note = mk("p", "nxsh-incart", n + " in cart"); F.append(note);
+    const n = inCart.reduce((s, x) => s + shQty(keyOf(it, x)), 0);
+    const note = mk("p", "nxsh-incart", n + (forgeOn() ? " in kit" : " in cart")); F.append(note);
   }
   /* buy bar for the chosen size: quantity + Add to cart (same caps and stock rules as the old card controls) */
-  { const on = N.avail(d.s), have = N.picks.has(k) ? N.qty(k) : 0, room = Math.max(0, cap - have), p = priceOf(it, d);
+  { const on = N.avail(d.s), have = shQty(k), room = Math.max(0, cap - have), p = priceOf(it, d);
     cur.add = Math.max(1, Math.min(cur.add || 1, room || 1));
     const bar = mk("div", "nxsh-buy"), st = mk("div", "nxc-step nxsh-q"); st.setAttribute("role", "group"); st.setAttribute("aria-label", "Quantity");
     const m = mk("button", "nxc-step-m", "\u2212"), qn = mk("span", "nxc-step-n", String(cur.add)), pb = mk("button", "nxc-step-p", "+");
@@ -6525,15 +6551,22 @@ function drawSheet() {
     pb.addEventListener("click", () => { if (cur.add >= room) { N.capMsg(k); return; } cur.add++; drawSheet(); });
     st.append(m, qn, pb);
     const go = mk("button", "nxc-go nxsh-add"); go.type = "button"; go.setAttribute("data-sz-btn", "buy-go");
-    go.append(mk("span", "nxc-go-l", on ? "Add to cart" : (d.s === "soon" ? "Restocking" : "Sold out")), mk("span", "nxc-go-p", on && p.now != null ? N.moneyUI(p.now * cur.add) : ""));
+    const addLbl = forgeOn() ? "Add to kit" : "Add to cart";
+    go.append(mk("span", "nxc-go-l", on ? addLbl : (d.s === "soon" ? "Restocking" : "Sold out")), mk("span", "nxc-go-p", on && p.now != null ? N.moneyUI(p.now * cur.add) : ""));
     go.disabled = !on || room <= 0;
-    go.setAttribute("aria-label", on ? ("Add to cart" + (p.now != null ? " " + N.moneyUI(p.now * cur.add) : "") + ", " + cur.add + " \u00d7 " + k) : ((d.s === "soon" ? "Restocking: " : "Sold out: ") + k));
-    go.addEventListener("click", () => { const h = N.picks.has(k) ? N.qty(k) : 0; if (h >= N.capQ(k)) { N.capMsg(k); return; } const q = cur.add; cur.add = 1; addKey(rec, d, h + q); bump(go); });
+    go.setAttribute("aria-label", on ? (addLbl + (p.now != null ? " " + N.moneyUI(p.now * cur.add) : "") + ", " + cur.add + " \u00d7 " + k) : ((d.s === "soon" ? "Restocking: " : "Sold out: ") + k));
+    go.addEventListener("click", () => { const h = shQty(k); if (h >= N.capQ(k)) { N.capMsg(k); return; } const q = cur.add; cur.add = 1; if (cur.forge) { cur.forge.add(k, q); drawSheet(); } else { addKey(rec, d, h + q); bump(go); } });
     bar.append(st, go); F.append(bar); }
   if (focusBtn) shRefocus(focusBtn);
 }
 function setSheetQty(rec, x, q) {
   const xk = keyOf(rec.it, x);
+  if (cur && cur.forge) {
+    cur.forge.setQty(xk, q);
+    if (cur && cur.rec === rec) { cur.d = x; cur.q = Math.max(0, q); }
+    drawSheet();
+    return;
+  }
   if (q <= 0) {
     if (N.picks.has(xk)) { N.picks.delete(xk); delete N.QTY[xk]; N.savePicks(); N.tray(); N.draw(); toast("Removed from your cart"); }
   } else { addKey(rec, x, q); flyToCart(SH.querySelector(".nxc-plate") || SH); }
@@ -6832,7 +6865,7 @@ function route() {
   const t = document.getElementById(h); if (t) { requestAnimationFrame(() => t.scrollIntoView({block: "start"})); setTimeout(() => { const y = t.getBoundingClientRect().top; if (Math.abs(y - 72) > 40) t.scrollIntoView({block: "start"}); }, 350); }
 }
 /* premium-pack hook: lets the vial lineup open a product sheet at a given size */
-N.nxPP = {BY, openSheet, priceOf, keyOf, vkey, VIMG, dz};
+N.nxPP = {BY, openSheet, priceOf, priceEl, priceSpan, keyOf, vkey, VIMG, dz, vialPhoto, isBacLiq, aliasTag, toast, refreshSheet: () => { if (cur && !SH.hidden) drawSheet(); }, sheetOpen: () => !SH.hidden, sheetForge: () => !!(cur && cur.forge)};
 addEventListener("hashchange", route); route();
 })();
 </script>

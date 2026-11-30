@@ -305,13 +305,15 @@
         <p class="fg-more-n" id="fg-more-n" hidden></p>
         <p class="fg-ss-note" id="fg-ss-note" hidden>SS-31 50mg doesn't count toward kit discounts.</p>
       </div>
-      <div class="fg-pick-h">
-        <h3 id="fg-pick-t">Available vials</h3>
-        <p class="fg-hint" id="fg-hint"></p>
+      <div class="fg-menu" id="fg-menu">
+        <div class="fg-pick-h">
+          <h3 id="fg-pick-t">Available vials</h3>
+          <p class="fg-hint" id="fg-hint"></p>
+        </div>
+        <input class="fg-search" id="fg-search" type="search" placeholder="Search vials" aria-label="Search vials" autocomplete="off" spellcheck="false">
+        <div class="fg-cats" id="fg-cats" role="group" aria-label="Filter vials"></div>
+        <div class="fg-grid" id="fg-grid"></div>
       </div>
-      <input class="fg-search" id="fg-search" type="search" placeholder="Search vials" aria-label="Search vials" autocomplete="off" spellcheck="false">
-      <div class="fg-cats" id="fg-cats" role="group" aria-label="Filter vials"></div>
-      <div class="fg-grid" id="fg-grid"></div>
       <div class="fg-act">
         <button type="button" class="fg-go" id="fg-add"></button>
         <button type="button" id="fg-share">Share my kit</button>
@@ -323,7 +325,7 @@
 
   function drawStatic() {
     $("#fg-lede").textContent = T2("Mix and match in-stock vials in steps of 5: Core 5, Elite 10, Titan 15 or Apex 20. A kit goes to the cart once it is sealed.", "Combina viales en stock en grupos de 5: Core 5, Elite 10, Titan 15 o Apex 20. El kit pasa al carrito cuando está sellado.");
-    $("#fg-hint").textContent = T2("Tap a vial to add it. On a computer, you can also drag it into the case.", "Toca un vial para agregarlo. En computadora también puedes arrastrarlo al estuche.");
+    $("#fg-hint").textContent = T2("Tap a product to choose a size. It goes into your kit, and the kit goes to the cart once it is sealed.", "Toca un producto para elegir un tamaño. Entra en tu kit, y el kit pasa al carrito cuando está sellado.");
     $("#fg-save-l").textContent = T2("You save", "Ahorras");
     $("#fg-total-l").textContent = T2("Kit total", "Total del kit");
     $("#fg-pick-t").textContent = T2("Available vials", "Viales disponibles");
@@ -401,6 +403,131 @@
     }
   }
 
+  function recOf(row) {
+    const P = N && N.nxPP;
+    if (!P || !P.BY || !N.slug || !row || !row.it) return null;
+    return P.BY.get(N.slug(row.it.name)) || null;
+  }
+  /* Same shop rule: regular, sale/deal and VIP prices via priceOf. Never invent or raise a price. */
+  function priceOfKey(it, d) {
+    const P = N && N.nxPP;
+    if (P && P.priceOf) return P.priceOf(it, d);
+    const k = keyOf(it, d), now = (N.PRICE && N.PRICE[k]) != null ? N.PRICE[k] : d.p, was = (N.NPRICE && N.NPRICE[k]) != null ? N.NPRICE[k] : now;
+    if (N.DEALP && N.DEALP[k] && now <= N.DEALP[k] && !(N.VIPON && now < N.DEALP[k])) return { now, was, tag: "dealp" };
+    if (N.VIPON && now < was) return { now, was, tag: "vipp" };
+    return { now, was: 0 };
+  }
+  function rangeOf(row) {
+    const rec = recOf(row) || { it: row.it, doses: (row.it && row.it.doses) || [] };
+    const P = N && N.nxPP;
+    if (P && P.priceSpan && recOf(row)) return P.priceSpan(recOf(row));
+    const doses = rec.doses || [];
+    const ps = doses.map((d) => priceOfKey(rec.it, d)).filter((p) => p.now != null);
+    const fmt = (n) => (N.moneyUI ? N.moneyUI(n) : money(n));
+    const el = document.createElement("span");
+    el.className = "nxpr nxc-price fg-price";
+    if (!ps.length) { el.append(document.createElement("b")).textContent = "–"; return el; }
+    if (doses.length < 2) {
+      const p = ps[0], b = document.createElement("b");
+      if (p.was && p.was > p.now) {
+        const s = document.createElement("s"); s.textContent = fmt(p.was); el.append(s, " ");
+        if (p.tag) b.className = p.tag;
+      }
+      b.textContent = fmt(p.now); el.append(b); return el;
+    }
+    const lo = Math.min(...ps.map((p) => p.now)), hi = Math.max(...ps.map((p) => p.now));
+    const b = document.createElement("b");
+    if (ps.some((p) => p.was > p.now)) { const t = (ps.find((p) => p.tag) || {}).tag; if (t) b.className = t; }
+    b.textContent = lo === hi ? fmt(lo) : fmt(lo) + " \u2013 " + fmt(hi);
+    el.append(b);
+    return el;
+  }
+  function rangeText(row) {
+    const rec = recOf(row) || { it: row.it, doses: (row.it && row.it.doses) || [] };
+    const ps = (rec.doses || []).map((d) => priceOfKey(rec.it, d)).filter((p) => p.now != null);
+    const fmt = (n) => (N.moneyUI ? N.moneyUI(n) : money(n));
+    if (!ps.length) return "";
+    const lo = Math.min(...ps.map((p) => p.now)), hi = Math.max(...ps.map((p) => p.now));
+    return lo === hi ? fmt(lo) : fmt(lo) + " \u2013 " + fmt(hi);
+  }
+  function stockOf(row) {
+    const rec = recOf(row);
+    const doses = (rec && rec.doses) || (row.it && row.it.doses) || [];
+    let best = "out";
+    for (const d of doses) {
+      const k = keyOf(row.it, d);
+      if (!allowed(k)) continue;
+      const st = stOf(k) || d.s;
+      if (st === "in") return "in";
+      if (st === "low" && best !== "low") best = "low";
+      else if (st === "soon" && best === "out") best = "soon";
+    }
+    if (rec && rec.s) return rec.s;
+    return best;
+  }
+  function openProd(row, from, dose) {
+    const rec = recOf(row);
+    const P = N && N.nxPP;
+    if (!rec || !P || !P.openSheet) return;
+    P.openSheet(rec, from, dose, {
+      origin: "forge",
+      qtyOf: (k) => dq(k),
+      add: (k, q) => addKeys(k, q),
+      setQty: (k, q) => setDraftQty(k, q)
+    });
+  }
+  function addKeys(k, q) {
+    q = Math.floor(Number(q));
+    if (!N || !k || !okStock(k) || !(q > 0)) return 0;
+    const had = dq(k);
+    let n = 0;
+    for (let i = 0; i < q; i++) {
+      if (dq(k) >= cap(k)) { if (!n && N.capMsg) N.capMsg(k); break; }
+      draft.set(k, dq(k) + 1); n++;
+    }
+    if (!n) return 0;
+    saveDraft(); lsSet(AKEY, null);
+    if (!reduce()) buzz(10);
+    const skip = !!(N.nxPP && N.nxPP.sheetForge && N.nxPP.sheetForge());
+    paint({ dropped: countsForKit(k), fromN: lastN, skipGrid: skip });
+    if (N.nxPP && N.nxPP.toast) N.nxPP.toast(had ? T2("Kit updated", "Kit actualizado") : T2("Added to your kit", "Agregado a tu kit"));
+    return n;
+  }
+  function setDraftQty(k, q) {
+    if (!allowed(k)) return;
+    q = Math.floor(Number(q));
+    if (q <= 0) draft.delete(k);
+    else {
+      if (!okStock(k) && !draft.has(k)) return;
+      draft.set(k, Math.min(q, cap(k)));
+    }
+    saveDraft(); lsSet(AKEY, null);
+    paint({ skipGrid: true, fromN: lastN });
+  }
+  function syncForgeCards() {
+    const grid = $("#fg-grid"); if (!grid) return;
+    for (const a of $$(".fg-prod", grid)) {
+      const name = a.dataset.name;
+      if (!name) continue;
+      const row = catalog().main.concat(catalog().other).find((r) => r.it.name === name);
+      if (!row) continue;
+      let n = 0, full = true, anyOk = false;
+      for (const d of row.it.doses || []) {
+        const k = keyOf(row.it, d);
+        if (!allowed(k)) continue;
+        const have = dq(k), ok = okStock(k);
+        n += have;
+        if (ok) { anyOk = true; if (have < cap(k)) full = false; }
+      }
+      a.classList.toggle("is-in", n > 0);
+      a.classList.toggle("is-full", anyOk && full);
+      let badge = a.querySelector(".fg-inkit");
+      if (n) {
+        if (!badge) { badge = document.createElement("span"); badge.className = "fg-inkit"; const host = a.querySelector(".nxc-b, .fg-prod-b"); if (host) { const tag = host.querySelector(".nxc-tag"); if (tag) tag.after(badge); else host.append(badge); } }
+        badge.textContent = es() ? (n + " en el kit") : (n + " in kit");
+      } else if (badge) badge.remove();
+    }
+  }
   function priceHTML(k, d) {
     const p = (N.PRICE && N.PRICE[k]) != null ? N.PRICE[k] : d.p;
     const r = (N.NPRICE && N.NPRICE[k]) != null ? N.NPRICE[k] : p;
@@ -437,57 +564,64 @@
       return bits.includes(q);
     };
     grid.replaceChildren();
+    const SL = { in: T2("In stock", "En stock"), low: T2("Low stock", "Pocas unidades"), soon: T2("Restocking", "Reabasteciendo"), out: T2("Out of stock", "Agotado") };
     const paintRow = (row, host) => {
-      for (const d of row.it.doses || []) {
-        const k = keyOf(row.it, d);
-        if (!allowed(k)) continue;
-        const st = stOf(k) || d.s;
-        const ok = N.avail(st), soon = st === "soon", low = st === "low";
-        const have = dq(k), full = ok && have >= cap(k);
-        const cell = document.createElement("div");
-        cell.className = "fg-cell";
-        const el = document.createElement("button");
-        el.type = "button";
-        el.className = "fg-chip" + (!ok ? " is-oos" : "") + (soon ? " is-soon" : "") + (SS(k) ? " is-ss" : "") + (have ? " is-in" : "") + (full ? " is-full" : "");
-        el.dataset.key = k;
-        el.draggable = ok && !full && !reduce();
-        const ssEx = ssNoteOn() && SS(k);
-        let badge = "";
-        if (ssEx) badge = "<span class=\"fg-badge\">" + T2("Doesn't count toward kit discounts", "No cuenta para los descuentos del kit") + "</span>";
-        else if (soon) badge = "<span class=\"fg-badge fg-soon\">" + T2("Back soon", "Vuelve pronto") + "</span>";
-        else if (!ok) badge = "<span class=\"fg-badge\">" + T2("Out of stock", "Agotado") + "</span>";
-        else if (low) badge = "<span class=\"fg-badge fg-low\">" + T2("Low stock", "Pocas unidades") + "</span>";
-        const inKit = have ? "<span class=\"fg-inkit\">×" + have + (full ? " · " + T2("max", "máx.") : "") + "</span>" : "";
-        el.innerHTML = "<div class=\"fg-chip-t\"><b>" + esc(row.it.name) + "</b>" + priceHTML(k, d) + "</div>" +
-          "<span class=\"fg-dose\">" + esc(d.dose) + inKit + "</span>" + badge;
-        if (soon) {
-          el.setAttribute("aria-label", T2("Back soon, get a restock alert for ", "Vuelve pronto, recibe un aviso para ") + k);
-          el.setAttribute("aria-disabled", "true");
-          if (N.openNotify) el.addEventListener("click", () => N.openNotify(k, row.it.name + " " + d.dose));
-          else el.disabled = true;
-        } else if (!ok) {
-          el.setAttribute("aria-label", T2("Out of stock, ", "Agotado, ") + k);
-          el.disabled = true;
-        } else {
-          el.setAttribute("aria-label", (full ? T2("Limit reached, ", "Límite alcanzado, ") : T2("Add ", "Agregar ")) + k + (have ? (es() ? ", " + have + " en el kit" : ", " + have + " in kit") : "") + (low ? T2(", low stock", ", pocas unidades") : "") + (ssEx ? T2(", doesn't count toward kit discounts", ", no cuenta para los descuentos del kit") : ""));
-          if (full) el.setAttribute("aria-disabled", "true");
-          el.addEventListener("click", () => addKey(k));
-          el.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", k); e.dataTransfer.effectAllowed = "copy"; });
-        }
-        cell.append(el);
-        const cl = N.coaList ? N.coaList(d) : [];
-        if (cl.length && N.openCoa) {
-          const best = cl.find((c) => c.purity);
-          const lb = document.createElement("button");
-          lb.type = "button"; lb.className = "fg-lab";
-          lb.innerHTML = SHIELD + "<span>" + T2("Lab-tested", "Probado en laboratorio") + "</span>";
-          lb.setAttribute("aria-label", T2("View lab report for ", "Ver informe de laboratorio de ") + k + (best ? ", " + best.purity : ""));
-          lb.addEventListener("click", (e) => { e.stopPropagation(); N.openCoa(row.it.name.replace(/\s+blend$/i, ""), cl.map((c) => ({ ...c, dz: String(d.dose).replace(/\s*vial$/i, "") })), 0); });
-          cell.append(lb);
-          cell.classList.add("has-lab");
-        }
-        host.append(cell);
+      const rec = recOf(row);
+      const doses = ((rec && rec.doses) || row.it.doses || []).filter((d) => allowed(keyOf(row.it, d)));
+      if (!doses.length) return;
+      const st = stockOf(row);
+      const okDoses = doses.filter((d) => okStock(keyOf(row.it, d)));
+      const keys = doses.map((d) => keyOf(row.it, d));
+      const haveN = keys.reduce((s, k) => s + dq(k), 0);
+      const ssEx = ssNoteOn() && keys.some((k) => SS(k));
+      const full = okDoses.length && okDoses.every((d) => dq(keyOf(row.it, d)) >= cap(keyOf(row.it, d)));
+      const a = document.createElement("article");
+      a.className = "fg-prod nxc nxc2" + (st === "out" || st === "soon" ? " dim" : "") + (haveN ? " is-in" : "") + (full ? " is-full" : "") + (ssEx ? " is-ss" : "");
+      a.dataset.name = row.it.name;
+      if (rec && rec.slug) a.dataset.slug = rec.slug;
+      const hit = document.createElement("button");
+      hit.type = "button"; hit.className = "nxc-hit";
+      const range = rangeText(row);
+      hit.setAttribute("aria-label", T2("Choose a size of ", "Elige un tamaño de ") + row.it.name + (range ? ", " + range : ""));
+      hit.addEventListener("click", () => openProd(row, hit));
+      const pool = okDoses.length ? okDoses : doses;
+      const from = pool.reduce((m, d) => { const p = priceOfKey(row.it, d).now; return p != null && p < m.p ? { p, d } : m; }, { p: Infinity, d: pool[0] });
+      let pl;
+      if (N.nxPP && N.nxPP.vialPhoto && rec) pl = N.nxPP.vialPhoto(rec, from.d, false);
+      else { pl = document.createElement("div"); pl.className = "nxc-plate"; pl.append(document.createRange().createContextualFragment(miniVial(row.it.name, from.d && from.d.dose))); }
+      if (rec && !rec.nop && doses.some((d) => N.isBestDose ? N.isBestDose(d) : d.badge === "Best seller")) {
+        const bs = document.createElement("span"); bs.className = "nxbsel"; bs.textContent = T2("Best seller", "Más vendido"); pl.append(bs);
       }
+      { const cl = N.coaList ? N.coaList(from.d) : []; const best = cl.find((c) => parseFloat(c.purity) > 0);
+        if (best) { const bub = document.createElement("span"); bub.className = "nxcoa"; bub.title = "HPLC purity"; bub.setAttribute("aria-label", "HPLC purity");
+          const ck = document.createElement("span"); ck.className = "nxcoa-ck"; ck.textContent = "\u2713";
+          const pv = document.createElement("span"); pv.textContent = String(best.purity);
+          bub.append(ck, pv); pl.append(bub); } }
+      const b = document.createElement("div"); b.className = "nxc-b fg-prod-b";
+      const h3 = document.createElement("h3"); if (row.it.name.length > 16) h3.className = "long"; h3.textContent = row.it.name;
+      b.append(h3);
+      if (N.nxPP && N.nxPP.aliasTag && rec) { const tag = N.nxPP.aliasTag(rec); if (tag) h3.after(tag); }
+      b.append(rangeOf(row));
+      const pill = document.createElement("span"); pill.className = "nxc-tag st-" + st;
+      const dot = document.createElement("i"); dot.className = "nxdot nx-" + st;
+      const lab = document.createElement("span"); lab.textContent = SL[st] || st;
+      pill.append(dot, lab); b.append(pill);
+      if (haveN) { const ik = document.createElement("span"); ik.className = "fg-inkit"; ik.textContent = es() ? (haveN + " en el kit") : (haveN + " in kit"); b.append(ik); }
+      if (ssEx) { const bd = document.createElement("span"); bd.className = "fg-badge"; bd.textContent = T2("Doesn't count toward kit discounts", "No cuenta para los descuentos del kit"); b.append(bd); }
+      const isBac = rec && N.nxPP && N.nxPP.isBacLiq ? N.nxPP.isBacLiq(rec) : /reconstitution solution/i.test(row.it.name);
+      if (!isBac) { const n = document.createElement("span"); n.className = "nxc-lyo"; n.append("Arrives as ", Object.assign(document.createElement("strong"), { className: "lyo-em", textContent: "dry powder" }), ", ", Object.assign(document.createElement("strong"), { className: "lyo-em", textContent: "not liquid" })); b.append(n); }
+      const f = document.createElement("div"); f.className = "nxc-f nxc-addrow";
+      const go = document.createElement("button"); go.type = "button"; go.className = "nxc-go nxc-cta";
+      const gl = document.createElement("span"); gl.className = "nxc-go-l";
+      gl.textContent = doses.length > 1 ? T2("Select options", "Elegir opciones") : T2("Choose size", "Elegir tamaño");
+      go.append(gl);
+      go.setAttribute("aria-label", (doses.length > 1 ? T2("Select options for ", "Elegir opciones de ") : T2("Choose a size of ", "Elige un tamaño de ")) + row.it.name);
+      go.addEventListener("click", (e) => { e.stopPropagation(); openProd(row, go); });
+      f.append(go); b.append(f);
+      a.append(hit, pl, b);
+      const open = (from) => openProd(row, from || hit);
+      a.addEventListener("click", (e) => { if (e.target.closest(".nxc-hit, .nxc-go, .nxcoa, a, button")) return; open(a); });
+      host.append(a);
     };
     for (const row of main) if (match(row)) paintRow(row, grid);
     if (other.length) {
@@ -732,7 +866,7 @@
     drawTray();
     drawStart();
     drawCase({ stamp: sealedNow });
-    if (!opts || !opts.skipGrid) drawGrid();
+    if (!opts || !opts.skipGrid) drawGrid(); else syncForgeCards();
     paintMeters();
     if (opts && opts.dropped) {
       const slots = $$(".fg-slot.is-filled", root);
@@ -1330,7 +1464,7 @@
     presets: () => presets().map((p) => ({ id: p.id, name: p.name, items: [...p.m] })),
     popular: () => popular().map((p) => ({ id: p.id, name: p.name, items: [...p.m] })),
     lastKit: () => { const l = lastKit(); return l ? { items: [...l.m], dropped: l.dropped } : null; },
-    openCard, nameOk, cleanName, drawCard,
+    openCard, nameOk, cleanName, drawCard, openProd, rangeText, rangeOf, recOf, qtyOf: (k) => dq(k), addKeys, setDraftQty,
     isExcluded: (k) => ssNoteOn() && SS(k),
     ssNoteOn, etYmd, countsForKit,
     targetOf: () => target,
