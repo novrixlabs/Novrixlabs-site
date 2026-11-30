@@ -608,3 +608,62 @@ html.is-vip .fg-chip s:has(+ b.vipp){color:var(--nx-dim,#7c7b90);text-decoration
   .fg-sealfx{display:none}
   .fg-tray-wrap.is-sealing .fg-slot.is-locked-in::before,.fg-tray-wrap.is-sealing .fg-slot.is-locked-in::after,.fg-tray-wrap.is-sealing .fg-slot-ok,.fg-tray-wrap.is-sealing .fg-tray,.fg-tray-wrap.is-sealing .fg-plate,.fg-tray-wrap.is-sealing .fg-plate b span,.fg-dock.is-flash::after{animation:none!important}
 }
+
+/* ===== forge-spin-case: the picks on a slowly turning chrome platter (best-seller display-case look) ===== */
+.fg-spin{--cap:36px;--ph:44px;position:relative;height:216px;margin:-2px 0 12px;isolation:isolate;overflow:hidden;border-radius:16px;
+  background:radial-gradient(90% 70% at 50% 62%,rgba(155,77,255,.16),transparent 70%),linear-gradient(180deg,rgba(8,8,14,.55),rgba(8,8,14,.15));
+  box-shadow:inset 0 0 0 1px rgba(201,179,255,.12);touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+.fg-spin.is-drag{cursor:grabbing}
+.fg-spin.is-empty{height:128px;cursor:default}
+.fg-spin.is-over{box-shadow:inset 0 0 0 2px rgba(185,140,255,.75),0 0 18px rgba(155,77,255,.35)}
+.fg-spin-glow{position:absolute;left:50%;top:48%;width:96%;height:80%;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(155,77,255,.4),rgba(93,93,255,.14) 55%,transparent 100%);filter:blur(6px)}
+.fg-spin-plat{position:absolute;left:50%;bottom:var(--cap);width:min(560px,90%);height:var(--ph);transform:translateX(-50%);z-index:0;pointer-events:none}
+.fg-spin-plat::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(14,13,22,.96) 58%,rgba(70,66,94,.9) 74%,rgba(230,228,244,.85) 79%,rgba(60,56,80,.9) 84%,rgba(155,77,255,.55) 90%,transparent 100%);
+  box-shadow:0 0 26px 2px rgba(155,77,255,.38),inset 0 2px 0 rgba(255,255,255,.18)}
+.fg-spin-plat i{position:absolute;inset:4px 6%;border-radius:50%;overflow:hidden;opacity:.55}
+.fg-spin-plat i::before{content:"";position:absolute;left:50%;top:50%;width:140%;aspect-ratio:1;transform:translate(-50%,-50%) scaleY(.12) rotate(var(--rot,0deg));
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,0) 0deg 9deg,rgba(255,255,255,.16) 11deg,rgba(201,179,255,0) 13deg 30deg)}
+.fg-spin-ring{position:absolute;left:0;right:0;top:0;bottom:calc(var(--cap) + var(--ph) * .16);z-index:1;pointer-events:none}
+.fg-spin-v{position:absolute;left:50%;bottom:0;display:block;transform-origin:50% 100%;will-change:transform;pointer-events:auto}
+.fg-spin.is-morph .fg-spin-v{transition:transform .5s cubic-bezier(.22,.72,.2,1)}
+.fg-spin-ph{position:relative;display:block;width:var(--iw,76px);aspect-ratio:16/29;overflow:hidden;filter:brightness(var(--b,1)) saturate(1.06);
+  -webkit-mask-image:radial-gradient(ellipse 50% 56% at 50% 52%,#000 68%,transparent 100%);mask-image:radial-gradient(ellipse 50% 56% at 50% 52%,#000 68%,transparent 100%)}
+.fg-spin-ph img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;pointer-events:none}
+.fg-spin-ph.is-crop img{object-fit:cover;object-position:50% 46%;transform:scale(1.08)}
+.fg-spin-ph .fg-vial-fb{display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%}
+.fg-spin-ph .fg-vial-fb svg{width:72%;height:auto}
+.fg-spin-q{position:absolute;top:10%;right:-2px;min-width:22px;padding:2px 6px;border-radius:999px;font:800 .66rem/1.2 var(--nx-head);letter-spacing:.02em;font-style:normal;text-align:center;color:#14121c;
+  background:linear-gradient(180deg,#fff,#cfd2de 45%,#8d90a4 55%,#eceef6);box-shadow:0 0 0 1px rgba(26,22,38,.6),0 0 10px rgba(155,77,255,.55)}
+.fg-spin-q.is-pop{animation:fg-spin-pop .45s cubic-bezier(.2,1.6,.4,1)}
+.fg-spin-v.is-new .fg-spin-ph{animation:fg-spin-drop .7s cubic-bezier(.2,.9,.3,1.15) both}
+.fg-spin-cap{position:absolute;left:12px;right:12px;bottom:0;height:var(--cap);margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;pointer-events:none;z-index:2;transition:opacity .2s linear}
+.fg-spin-cap b{max-width:100%;font:800 .86rem/1.1 var(--nx-head);letter-spacing:.05em;text-transform:uppercase;color:#f4f1ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fg-spin-cap i{font-style:normal;font-size:.72rem;line-height:1.2;color:#b9b4cf}
+.fg-spin-cap span{font-size:.78rem;line-height:1.35;color:#9d9cb1}
+.fg-spin-n{position:absolute;left:10px;top:10px;z-index:3;padding:3px 9px;border-radius:999px;font:700 .64rem/1.3 var(--nx-head);letter-spacing:.1em;text-transform:uppercase;color:#d9ccff;
+  background:rgba(14,13,22,.72);border:1px solid rgba(201,179,255,.3);pointer-events:none}
+.fg-spin-hint{position:absolute;right:12px;top:12px;z-index:3;font-size:.7rem;line-height:1.3;color:#c9b3ff;white-space:nowrap;pointer-events:none;opacity:.9}
+.fg-spin-hint:empty{display:none}
+.fg-spin-hint::before{content:"\21C6";margin-right:5px;opacity:.85}
+.fg-tray-wrap.fg-apex .fg-spin-glow,.fg-tray-wrap.fg-apex-pre .fg-spin-glow{background:radial-gradient(closest-side,rgba(255,201,77,.34),rgba(214,160,40,.12) 55%,transparent 100%)}
+.fg-tray-wrap.fg-apex .fg-spin-plat::before{box-shadow:0 0 26px 2px rgba(255,201,77,.4),inset 0 2px 0 rgba(255,255,255,.18)}
+.fg-tray-wrap.fg-apex .fg-spin-n{color:#ffe29a;border-color:rgba(255,201,77,.45)}
+@keyframes fg-spin-drop{0%{transform:translateY(-64px) scale(.92);opacity:0}55%{transform:translateY(5px) scale(1);opacity:1}78%{transform:translateY(-3px)}100%{transform:none;opacity:1}}
+@keyframes fg-spin-pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@media (min-width:768px){
+  .fg-spin{--cap:40px;--ph:56px;height:288px;margin:0 0 16px}
+  .fg-spin.is-empty{height:150px}
+  .fg-spin-cap b{font-size:.95rem}
+  .fg-spin-cap i{font-size:.78rem}
+  .fg-spin-q{font-size:.72rem}
+}
+@media (max-width:360px){
+  .fg-spin{height:204px}
+  .fg-spin-hint{font-size:.66rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .fg-spin.is-morph .fg-spin-v{transition:none}
+  .fg-spin-v.is-new .fg-spin-ph,.fg-spin-q.is-pop{animation:none}
+}

@@ -339,6 +339,7 @@
       <div class="fg-start" id="fg-start" hidden></div>
       <div class="fg-tray-wrap" id="fg-tray-wrap">
         <div class="fg-tray-h"><b id="fg-tray-name">Core Kit</b><span id="fg-tray-count">0 / 5</span></div>
+        <div class="fg-spin is-empty" id="fg-spin" aria-hidden="true"><i class="fg-spin-glow"></i><span class="fg-spin-n" id="fg-spin-n" data-noes></span><span class="fg-spin-hint" id="fg-spin-hint" data-noes></span><div class="fg-spin-plat"><i></i></div><div class="fg-spin-ring" id="fg-spin-ring"></div><p class="fg-spin-cap" id="fg-spin-cap" data-noes></p></div>
         <div class="fg-plate" id="fg-plate" hidden></div>
         <div class="fg-tray" id="fg-tray" role="list" aria-label="Kit tray"></div>
         <p class="fg-more-n" id="fg-more-n" hidden></p>
@@ -770,6 +771,7 @@
     drawStatic();
     drawTiers();
     drawTray();
+    drawSpin();
     drawStart();
     drawCase({ stamp: sealedNow });
     if (!opts || !opts.skipGrid) drawGrid();
@@ -783,6 +785,152 @@
     lastSealed = sealedUI(n) ? n : 0;
     lastN = n;
     flash = opts && opts.keepFlash ? flash : "";
+  }
+
+  /* ---------- display case: the picks on a slowly turning chrome platter ----------
+     Same look and motion as the best-seller display case (extras2): chrome platter, purple neon, depth-scaled vials, ~8°/s.
+     One vial per product + size (a ×2 badge for doubles), newest pick turns to the front, caption names the front vial.
+     Drag / swipe to spin, tap a vial to turn it to the front. Pauses on mouse hover, while held, off-screen, hidden tab or another tab.
+     Reduced motion: still ring, no spin, no drop animation. Visual only: reads the draft; a desktop drop calls addKey() like the tray slots. */
+  const SPIN_SPEED = 8;
+  const sp = { els: new Map(), keys: [], rot: 0, vel: 0, raf: 0, last: 0, hover: false, held: false, onscreen: true, resumeAt: 0, drag: null, snapTo: null, G: null, bound: false, front: "", n: 0, sup: false, mt: 0 };
+  const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+  function spinSrc(k) {
+    const e = catalog().byKey.get(k), P = N.nxPP;
+    if (!e || !P || !P.VIMG || !P.vkey || !N.slug) return null;
+    const f = N.slug(e.it.name) + "-" + P.vkey(e.d);
+    if (!P.VIMG.has(f)) return null;
+    const mv = (s) => N.mediaVer ? N.mediaVer(s) : s;
+    /* assets/lineup = the same vial photos pre-cropped to the bottle (best-seller case); HCG/IU only has the menu photo */
+    const full = mv("assets/vials/" + f + ".webp");
+    return /\biu\b/i.test(String(e.d.dose)) || /^hcg\b/i.test(e.it.name) ? { src: full, full, w: 600, h: 750, crop: true } : { src: mv("assets/lineup/" + f + ".webp"), full, w: 300, h: 544 };
+  }
+  function spinGeo(n) {
+    const st = $("#fg-spin"), w = st ? st.clientWidth : 360, phone = w < 520;
+    const hi = phone ? 86 : 134, lo = phone ? 58 : 88;
+    const iw = Math.round(hi - (hi - lo) * clampN((n - 3) / 11, 0, 1));
+    const Rmax = phone ? Math.min(w * .38, 156) : Math.min(w * .35, 320);
+    const R = n <= 1 ? 0 : n === 2 ? iw * .95 : Math.min(Rmax, Rmax * (.42 + n * .06));
+    return { R, iw, lift: (phone ? 28 : 42) + clampN(n - 5, 0, 15) * (phone ? 1.6 : 2) };
+  }
+  function spinPaint() {
+    const ring = $("#fg-spin-ring"); if (!ring) return;
+    const n = sp.keys.length, step = n ? 360 / n : 0, G = sp.G || (sp.G = spinGeo(n));
+    let best = null, bestD = 1e9;
+    sp.keys.forEach((k, i) => {
+      const el = sp.els.get(k); if (!el) return;
+      const deg = n === 1 ? 0 : i * step + sp.rot, a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), d = (c + 1) / 2;
+      const sc = .6 + .46 * d, x = s * G.R, y = -(1 - d) * G.lift;
+      el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px),${y.toFixed(1)}px,0) scale(${sc.toFixed(3)})`;
+      el.style.zIndex = String(10 + Math.round(d * 100));
+      el.style.setProperty("--b", (.4 + .62 * d).toFixed(3));
+      const off = Math.abs(((deg % 360) + 540) % 360 - 180);
+      if (off < bestD) { bestD = off; best = k; }
+    });
+    ring.style.setProperty("--iw", G.iw + "px");
+    const st = $("#fg-spin"); if (st) st.style.setProperty("--rot", (sp.rot % 360).toFixed(2) + "deg");
+    /* caption: the vial nearest the front, faded by how far it is from dead centre */
+    const cap = $("#fg-spin-cap");
+    if (cap && n) {
+      const lim = n === 1 ? 1 : Math.min(step, 72) * .5;
+      cap.style.opacity = String(clampN(2 - bestD / lim, .78, 1).toFixed(2));
+      if (best !== sp.front) { sp.front = best; spinCap(); }
+    }
+  }
+  function spinCap() {
+    const cap = $("#fg-spin-cap"); if (!cap) return;
+    if (!sp.keys.length) { cap.innerHTML = "<span>" + esc(T2("Tap a vial below and it drops into the case.", "Toca un vial abajo y cae en el estuche.")) + "</span>"; cap.style.opacity = "1"; return; }
+    const k = sp.front || sp.keys[0], v = vialParts(k), q = dq(k);
+    cap.innerHTML = "<b>" + esc(v.nm) + "</b><i>" + esc(v.dose) + (q > 1 ? " · ×" + q : "") + "</i>";
+  }
+  const spinPaused = () => sp.hover || sp.held || !sp.onscreen || document.hidden || document.body.dataset.nxv !== "forge" || performance.now() < sp.resumeAt || reduce();
+  function spinTick(t) {
+    sp.raf = 0;
+    const dt = sp.last ? Math.min(64, t - sp.last) / 1000 : 0; sp.last = t;
+    const n = sp.keys.length;
+    if (sp.drag) { /* rot follows the pointer */ }
+    else if (Math.abs(sp.vel) > 2 && !reduce()) { sp.rot += sp.vel * dt; sp.vel *= Math.pow(.06, dt); }
+    else if (sp.snapTo != null) { const dl = ((sp.snapTo - sp.rot) % 360 + 540) % 360 - 180; if (Math.abs(dl) < .2 || reduce()) { sp.rot += dl; sp.snapTo = null; } else sp.rot += dl * Math.min(1, dt * 6); }
+    else if (!spinPaused() && n) { sp.vel = 0; sp.rot += SPIN_SPEED * dt; }
+    spinPaint();
+    if (sp.drag || (Math.abs(sp.vel) > 2 && !reduce()) || sp.snapTo != null || (!spinPaused() && n)) sp.raf = requestAnimationFrame(spinTick);
+    else sp.last = 0;
+  }
+  function spinRun() { if (!sp.raf) { sp.last = 0; sp.raf = requestAnimationFrame(spinTick); } }
+  const spinFront = (k) => { const i = sp.keys.indexOf(k); return i < 0 || sp.keys.length < 2 ? null : -i * (360 / sp.keys.length); };
+  function spinBind(st) {
+    if (sp.bound) return; sp.bound = true;
+    let rw = 0; new ResizeObserver(() => { const w = st.clientWidth; if (w === rw) return; rw = w; requestAnimationFrame(() => { sp.G = spinGeo(sp.keys.length); spinPaint(); }); }).observe(st);
+    if ("IntersectionObserver" in window) new IntersectionObserver((es) => { sp.onscreen = es[es.length - 1].isIntersecting; if (sp.onscreen) spinRun(); }).observe(st);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) spinRun(); });
+    st.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") sp.hover = true; });
+    st.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { sp.hover = false; sp.resumeAt = performance.now() + 400; setTimeout(spinRun, 420); } });
+    st.addEventListener("pointerdown", (e) => { if (e.button || sp.keys.length < 2) return; sp.held = true; sp.snapTo = null; sp.vel = 0; sp.sup = false; sp.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, r0: sp.rot, on: false, t: performance.now(), lx: e.clientX }; });
+    st.addEventListener("pointermove", (e) => {
+      const g = sp.drag; if (!g || e.pointerId !== g.id) return;
+      const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (!g.on) { if (Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy) * 1.2) { g.on = true; sp.sup = true; st.classList.add("is-drag"); try { st.setPointerCapture(e.pointerId); } catch (x) {} spinRun(); } else if (Math.abs(dy) > 10) { sp.drag = null; sp.held = false; return; } else return; }
+      const now = performance.now(), kk = 360 / (Math.PI * 2 * Math.max(60, sp.G.R)) * 1.1;
+      sp.rot = g.r0 + dx * kk;
+      sp.vel = clampN((e.clientX - g.lx) * kk / Math.max(8, now - g.t) * 1000, -420, 420); g.t = now; g.lx = e.clientX;
+      spinPaint();
+    });
+    const end = (e) => {
+      const g = sp.drag;
+      if (g && e.pointerId === g.id) {
+        if (!g.on) { sp.vel = 0; const v = e.target.closest && e.target.closest(".fg-spin-v"); if (v && e.type === "pointerup") { const to = spinFront(v.dataset.k); if (to != null) sp.snapTo = to; } }
+        if (performance.now() - g.t > 90) sp.vel = 0;
+        sp.drag = null; st.classList.remove("is-drag");
+      }
+      sp.held = false; sp.resumeAt = performance.now() + (e.pointerType === "mouse" ? 300 : 2200); spinRun(); setTimeout(spinRun, e.pointerType === "mouse" ? 320 : 2250);
+    };
+    st.addEventListener("pointerup", end); st.addEventListener("pointercancel", end);
+    st.addEventListener("dragstart", (e) => { if (!e.target.closest || !e.target.closest(".fg-chip,[draggable=true]")) e.preventDefault(); });
+    /* desktop: a vial dragged from the grid can be dropped straight into the case */
+    st.addEventListener("dragover", (e) => { e.preventDefault(); st.classList.add("is-over"); });
+    st.addEventListener("dragleave", () => st.classList.remove("is-over"));
+    st.addEventListener("drop", (e) => { e.preventDefault(); st.classList.remove("is-over"); const k = e.dataTransfer && e.dataTransfer.getData("text/plain"); if (k) addKey(k); });
+  }
+  function drawSpin() {
+    const st = $("#fg-spin"), ring = $("#fg-spin-ring"); if (!st || !ring) return;
+    spinBind(st);
+    /* one vial per product + size, in pick order */
+    const keys = []; for (const [k, q] of draft) if (q > 0 && allowed(k)) keys.push(k);
+    const prev = sp.keys, added = keys.filter((k) => !prev.includes(k)), gone = prev.filter((k) => !keys.includes(k));
+    const bumped = keys.find((k) => prev.includes(k) && dq(k) > (sp.q && sp.q[k] || 0));
+    const changed = added.length || gone.length || keys.join("|") !== prev.join("|");
+    for (const k of gone) { const el = sp.els.get(k); if (el) el.remove(); sp.els.delete(k); }
+    for (const k of added) {
+      const el = document.createElement("div"); el.className = "fg-spin-v"; el.dataset.k = k;
+      const im = spinSrc(k);
+      el.innerHTML = '<span class="fg-spin-ph' + (im && im.crop ? " is-crop" : "") + '">' + (im ? `<img src="${esc(im.src)}" width="${im.w}" height="${im.h}" alt="" decoding="async" draggable="false">` : miniVial()) + '</span><em class="fg-spin-q" hidden></em>';
+      const img = el.querySelector("img"); if (img && im && im.src !== im.full) img.addEventListener("error", () => { if (img.getAttribute("src") !== im.full) { img.src = im.full; img.width = 600; img.height = 750; el.firstChild.classList.add("is-crop"); } }, { once: true });
+      if (prev.length || sp.n) { el.classList.add("is-new"); setTimeout(() => el.classList.remove("is-new"), 900); }
+      ring.append(el); sp.els.set(k, el);
+    }
+    sp.keys = keys;
+    sp.q = {}; for (const k of keys) sp.q[k] = dq(k);
+    for (const k of keys) { const b = sp.els.get(k).querySelector(".fg-spin-q"), q = dq(k); b.hidden = q < 2; b.textContent = "×" + q; }
+    const n = kitN(), units = keys.reduce((a, k) => a + dq(k), 0);
+    st.classList.toggle("is-empty", !keys.length);
+    st.classList.toggle("is-one", keys.length === 1);
+    const cnt = $("#fg-spin-n");
+    if (cnt) cnt.textContent = !units ? T2("Display case", "Estuche") : (es() ? units + (units === 1 ? " vial" : " viales") + (keys.length < units ? " · " + keys.length + (keys.length === 1 ? " tipo" : " tipos") : "") : units + (units === 1 ? " vial" : " vials") + (keys.length < units ? " · " + keys.length + (keys.length === 1 ? " kind" : " kinds") : ""));
+    const hint = $("#fg-spin-hint");
+    if (hint) { const touch = !(window.matchMedia && matchMedia("(hover: hover)").matches); hint.textContent = keys.length < 2 ? "" : (es() ? (touch ? "Desliza para girar" : "Arrastra para girar") : (touch ? "Swipe to spin" : "Drag to spin")); }
+    if (changed) {
+      sp.G = spinGeo(keys.length);
+      const hot = added[added.length - 1] || bumped;
+      if (hot && keys.length > 1) { const to = spinFront(hot); if (reduce()) { sp.rot = to; } else { sp.snapTo = to; sp.resumeAt = performance.now() + 1800; setTimeout(spinRun, 1820); } }
+      if (!reduce() && prev.length) { clearTimeout(sp.mt); st.classList.add("is-morph"); sp.mt = setTimeout(() => st.classList.remove("is-morph"), 600); }
+      sp.front = ""; 
+    } else if (bumped && keys.length > 1) {
+      const to = spinFront(bumped); if (reduce()) sp.rot = to; else { sp.snapTo = to; sp.resumeAt = performance.now() + 1800; setTimeout(spinRun, 1820); }
+      const b = sp.els.get(bumped).querySelector(".fg-spin-q"); if (b && !reduce()) { b.classList.remove("is-pop"); void b.offsetWidth; b.classList.add("is-pop"); }
+    }
+    sp.n = n;
+    spinPaint(); spinCap();
+    spinRun();
   }
 
   /* ---------- actions ---------- */
@@ -1138,6 +1286,7 @@
 
   function vis(on) {
     if (on) { if (embers) embers.start(); }
+    if (on && booted) spinRun();
     else { if (embers) embers.stop(); }
     document.body.classList.toggle("fg-dock-on", !!(on && booted && (draft.size || lsGet(AKEY))));
   }
@@ -1379,6 +1528,7 @@
     targetOf: () => target,
     setTarget: (s) => { if (SIZES.includes(s)) { pinned = s; paint(); } },
     tapTier, pinnedOf: () => pinned, goalOf: () => goalOf(kitN()),
+    spin: () => ({ keys: [...sp.keys], rot: sp.rot, paused: spinPaused(), front: sp.front, running: !!sp.raf }),
     introPlaying: () => intro.state.playing,
     introDone: () => intro.state.done && !intro.state.el,
     skipIntro
