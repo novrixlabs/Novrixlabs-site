@@ -47,6 +47,7 @@
       for (const it of (g.items || [])) {
         if (EXCL.test(it.name)) continue;
         if (/\bIU\b/i.test(it.name) && !/^HCG\b/i.test(it.name)) continue;
+        if (/reconstitution/i.test(it.name)) continue; /* Owner, Nov 30: Reconstitution Solution is not offered in the Forge (still sold in the shop). */
         const row = { it, group: g.group };
         if (/^HCG\b/i.test(it.name)) other.push(row); else main.push(row);
         for (const d of it.doses || []) {
