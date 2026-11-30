@@ -264,10 +264,49 @@
   /* The customer's own referral code (novrix-mycode), if they have one. Never someone else's code. */
   function myCode() { const v = (lsGet("novrix-mycode") || "").trim(); return /^[A-Za-z0-9-]{3,24}$/.test(v) ? v : ""; }
   function shareURL() { const ref = myCode(); return MENU + (ref ? "?ref=" + encodeURIComponent(ref) : "") + "#forge=" + enc(); }
-  function miniVial(name, dose) {
-    const nm = String(name || "").replace(/\s+blend$/i, "");
-    const cut = nm.length > 11 ? nm.slice(0, 10) + "…" : nm;
-    return `<svg class="fg-vial" viewBox="0 0 80 150" aria-hidden="true"><rect x="18" y="6" width="44" height="20" rx="4" fill="#c9c6d4"/><rect x="21" y="26" width="38" height="9" fill="#8d90a0"/><path d="M24 35h32v6c6 2 10 5 10 11v84a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8V52c0-6 4-9 10-11z" fill="#0d0d16" fill-opacity=".7" stroke="rgba(255,255,255,.35)"/><path d="M16 118h48v18a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6z" fill="#f2efe9" fill-opacity=".92"/><rect x="14" y="66" width="52" height="44" fill="#0b0b12"/><text x="40" y="88" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="9" fill="#fff">${esc(cut.toUpperCase())}</text><text x="40" y="100" text-anchor="middle" font-family="Michroma,Arial" font-size="4.1" fill="#b9a6ff">NOVRIX</text></svg>`;
+  function miniVial() {
+    return `<span class="fg-vial fg-vial-fb" aria-hidden="true"><svg viewBox="0 0 80 150" aria-hidden="true"><rect x="18" y="6" width="44" height="20" rx="4" fill="#c9c6d4"/><rect x="21" y="26" width="38" height="9" fill="#8d90a0"/><path d="M24 35h32v6c6 2 10 5 10 11v84a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8V52c0-6 4-9 10-11z" fill="#0d0d16" fill-opacity=".7" stroke="rgba(255,255,255,.35)"/><path d="M16 118h48v18a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6z" fill="#f2efe9" fill-opacity=".92"/></svg></span>`;
+  }
+  function slotVial(k) {
+    const e = catalog().byKey.get(k);
+    const P = N.nxPP;
+    if (e && P && P.VIMG && P.vkey && N.slug) {
+      const f = N.slug(e.it.name) + "-" + P.vkey(e.d);
+      if (P.VIMG.has(f)) {
+        const src = N.mediaVer ? N.mediaVer("assets/vials/" + f + ".webp") : ("assets/vials/" + f + ".webp");
+        return `<span class="fg-vial"><img src="${esc(src)}" width="80" height="100" alt="" decoding="async" loading="lazy"></span>`;
+      }
+    }
+    return miniVial();
+  }
+  function fitLabs(box) {
+    const bs = box.querySelectorAll(".fg-slot-lab b");
+    if (!bs.length) return;
+    const probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;left:-9999px;top:0;white-space:nowrap;visibility:hidden;pointer-events:none";
+    document.body.append(probe);
+    for (const b of bs) {
+      b.style.fontSize = "";
+      const cs = getComputedStyle(b);
+      probe.style.font = cs.font;
+      probe.style.letterSpacing = cs.letterSpacing;
+      probe.style.textTransform = cs.textTransform;
+      const max = b.clientWidth;
+      if (!(max > 0)) continue;
+      let px = parseFloat(cs.fontSize);
+      const words = String(b.textContent || "").split(/\s+/).filter(Boolean);
+      const widest = () => Math.max(0, ...words.map((w) => { probe.textContent = w; return probe.getBoundingClientRect().width; }));
+      while (widest() > max + 0.5 && px > 9) {
+        px -= 0.4;
+        probe.style.fontSize = px + "px";
+        b.style.fontSize = px + "px";
+      }
+    }
+    probe.remove();
+  }
+  function slotLab(k) {
+    const v = vialParts(k);
+    return `<span class="fg-slot-lab"><b>${esc(v.nm)}</b><i>${esc(v.dose)}</i></span>`;
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
@@ -379,7 +418,7 @@
       slot.setAttribute("role", "listitem");
       slot.dataset.i = String(i);
       slot.innerHTML = "<span class=\"fg-slot-n\">" + (i + 1) + "</span>" +
-        (keys[i] ? miniVial(keys[i].replace(/\s+\S+$/, ""), keys[i].split(" ").pop()) + "<span class=\"fg-slot-lab\">" + esc(keys[i]) + "</span>" : "") +
+        (keys[i] ? slotVial(keys[i]) + slotLab(keys[i]) : "") +
         "<button type=\"button\" aria-label=\"" + esc(keys[i] ? (es() ? "Quitar " + keys[i] + " del kit" : "Remove " + keys[i] + " from kit") : (es() ? "Espacio vacío " + (i + 1) + " de " + size : "Empty slot " + (i + 1) + " of " + size)) + "\"></button>";
       if (sealed && keys[i]) { const ok = document.createElement("i"); ok.className = "fg-slot-ok"; ok.setAttribute("aria-hidden", "true"); slot.append(ok); }
       const btn = slot.querySelector("button");
@@ -390,6 +429,7 @@
       slot.addEventListener("drop", (e) => { e.preventDefault(); slot.classList.remove("is-over"); const k = e.dataTransfer.getData("text/plain"); if (k) addKey(k, slot); });
       box.append(slot);
     }
+    fitLabs(box);
     const more = $("#fg-more-n");
     if (more) { more.hidden = n <= size; more.textContent = n > size ? (es() ? "+" + (n - size) + " viales más en este kit · " + n + " en total" : "+" + (n - size) + " more vials in this kit · " + n + " total") : ""; }
     const note = $("#fg-ss-note");
@@ -579,12 +619,12 @@
       p.id = "fg-lock-p";
       const G = goalOf(n);
       p.textContent = aimed(n) && isSealed(n)
-        ? T2("This kit has " + n + " vials. Keep going to " + G + " for a " + tierWord(G) + " kit, or seal it now as a " + tierWord(n) + " kit.", "Este kit tiene " + n + " viales. Sigue hasta " + G + " para un kit " + tierWord(G) + " o séllalo ahora como kit " + tierWord(n) + ".")
+        ? T2("Your " + tierWord(n) + " kit has " + n + " vials. Keep going to " + G + " for a " + tierWord(G) + " kit, or seal it now.", "Tu kit " + tierWord(n) + " tiene " + n + " viales. Sigue hasta " + G + " para un kit " + tierWord(G) + ", o séllalo ahora.")
         : aimed(n) && n >= STEP
-        ? T2("This kit has " + n + " vials. Seal it at " + G + ", or remove " + inStep + " to seal it at " + (n - inStep) + ".", "Este kit tiene " + n + " viales. Séllalo con " + G + " o quita " + inStep + " para sellarlo con " + (n - inStep) + ".")
+        ? T2("Your " + tierWord(G) + " kit has " + n + " of " + G + " vials. Add " + (G - n) + " more to seal it, or remove " + inStep + " to seal a " + tierWord(n - inStep) + " kit of " + (n - inStep) + ".", "Tu kit " + tierWord(G) + " tiene " + n + " de " + G + " viales. Agrega " + (G - n) + " más para sellarlo, o quita " + inStep + " para sellar un kit " + tierWord(n - inStep) + " de " + (n - inStep) + ".")
         : n < STEP
         ? T2("Kits seal at 5, 10, 15 or 20 vials. Until then the kit stays here and can't go to the cart.", "Los kits se sellan con 5, 10, 15 o 20 viales. Mientras tanto el kit se queda aquí y no pasa al carrito.")
-        : T2("This kit has " + n + " vials. Seal it at " + stepOf(n) + ", or remove " + inStep + " to seal it at " + (n - inStep) + ".", "Este kit tiene " + n + " viales. Séllalo con " + stepOf(n) + " o quita " + inStep + " para sellarlo con " + (n - inStep) + ".");
+        : T2("Your kit has " + n + " vials. Add " + (stepOf(n) - n) + " more to seal a " + tierWord(stepOf(n)) + " kit of " + stepOf(n) + ", or remove " + inStep + " to seal a " + tierWord(n - inStep) + " kit of " + (n - inStep) + ".", "Tu kit tiene " + n + " viales. Agrega " + (stepOf(n) - n) + " más para sellar un kit " + tierWord(stepOf(n)) + " de " + stepOf(n) + ", o quita " + inStep + " para sellar un kit " + tierWord(n - inStep) + " de " + (n - inStep) + ".");
       const row = document.createElement("div"); row.className = "fg-case-a";
       const sealNow = () => { if (aimed(n) && isSealed(n)) caseBtn(row, "fg-seal-now", T2("Seal at " + n, "Sellar con " + n), "", () => { pinned = 0; paint({ skipGrid: true, fromN: -1 }); }); };
       if (n || pinned) {
@@ -596,7 +636,7 @@
           sealNow();
           const s = document.createElement("small"); s.className = "fg-plan"; s.id = "fg-plan";
           { const list = [...plan.adds].map(([k, q]) => q + "× " + k); const tot = [...plan.adds.values()].reduce((x, y) => x + y, 0);
-            s.textContent = list.length <= 4 ? T2("Adds ", "Agrega ") + adds : T2("Adds " + tot + " vials: ", "Agrega " + tot + " viales: ") + list.slice(0, 3).join(", ") + T2(" and " + (list.length - 3) + " more", " y " + (list.length - 3) + " más"); } box.append(top, pips, p, row, s);
+            s.textContent = list.length <= 4 ? T2("To reach " + G + ", this adds ", "Para llegar a " + G + ", esto agrega ") + adds : T2("To reach " + G + ", this adds " + tot + " vials: ", "Para llegar a " + G + ", esto agrega " + tot + " viales: ") + list.slice(0, 3).join(", ") + T2(" and " + (list.length - 3) + " more", " y " + (list.length - 3) + " más"); } box.append(top, pips, p, row, s);
         } else {
           const s = document.createElement("p"); s.className = "fg-plan is-short"; s.id = "fg-plan";
           sealNow();
@@ -1318,6 +1358,9 @@
     vis(document.body.dataset.nxv === "forge");
     window.__FG.booted = true;
     playIntro();
+    const refit = () => { const box = $("#fg-tray"); if (box) fitLabs(box); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit).catch(() => {});
+    addEventListener("resize", refit, { passive: true });
   }
 
   window.__FG = {

@@ -64,8 +64,9 @@ html:not(.is-vip) .fg-meter.fg-save b{background:none;-webkit-text-fill-color:#c
 .fg-tray-h b{font:800 1.05rem/1.2 var(--nx-head);letter-spacing:.06em;text-transform:uppercase;color:#f4f1ff;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fg-tray-h span{flex:none;font-size:.76rem;color:#9d9cb1}
 .fg-tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;min-width:0}
-.fg-slot{position:relative;aspect-ratio:3/4;min-width:0;border-radius:12px;border:1px dashed rgba(201,179,255,.28);
-  background:linear-gradient(180deg,#0c0c14,#16161f);overflow:hidden;display:grid;place-items:center;transition:border-color .2s,box-shadow .2s,background .2s}
+.fg-slot{position:relative;aspect-ratio:unset;min-height:132px;min-width:0;border-radius:12px;border:1px dashed rgba(201,179,255,.28);
+  background:linear-gradient(180deg,#0c0c14,#16161f);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:22px 4px 7px;gap:6px;transition:border-color .2s,box-shadow .2s,background .2s}
 .fg-slot.is-over{border-style:solid;border-color:#c9b3ff;box-shadow:0 0 16px rgba(155,77,255,.45);background:#1a1630}
 .fg-slot.is-filled{border-style:solid;border-color:rgba(155,77,255,.7);background:radial-gradient(80% 60% at 50% 80%,rgba(155,77,255,.35),#12121c 70%);box-shadow:0 0 14px rgba(155,77,255,.28)}
 .fg-slot.is-ignite{animation:fg-ignite .55s cubic-bezier(.2,.9,.25,1)}
@@ -75,8 +76,13 @@ html:not(.is-vip) .fg-meter.fg-save b{background:none;-webkit-text-fill-color:#c
 .fg-slot>button{all:unset;cursor:pointer;position:absolute;inset:0;z-index:2;border-radius:inherit}
 .fg-slot>button:focus-visible{outline:2px solid #b9a6ff;outline-offset:-2px}
 .fg-slot-n{position:absolute;left:4px;top:3px;z-index:1;font:700 .58rem/1 var(--f-brand);letter-spacing:.06em;color:rgba(201,179,255,.45);pointer-events:none}
-.fg-vial{width:72%;height:auto;max-height:86%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55));pointer-events:none}
-.fg-slot-lab{position:absolute;left:3px;right:3px;bottom:4px;z-index:1;font:700 .58rem/1.15 var(--f-body);text-align:center;color:#f2f0ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px #000}
+.fg-vial{display:block;width:86%;max-width:72px;aspect-ratio:3/4.15;flex:none;overflow:hidden;border-radius:10px;background:#0c0a14;box-shadow:0 6px 14px rgba(0,0,0,.5);pointer-events:none}
+.fg-vial img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%;transform:scale(1.72);transform-origin:50% 36%;filter:saturate(1.06)}
+.fg-vial-fb{display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(80% 70% at 50% 80%,rgba(155,77,255,.22),#12121c 72%)}
+.fg-vial-fb svg{width:52%;height:auto;max-height:86%}
+.fg-slot-lab{position:static;z-index:1;width:100%;min-width:0;font:700 .62rem/1.15 var(--f-body);text-align:center;color:#f2f0ff;pointer-events:none}
+.fg-slot-lab b{display:block;font:700 .68rem/1.15 var(--nx-head);letter-spacing:0;text-transform:none;color:#f2f0ff;overflow-wrap:normal;word-break:keep-all;hyphens:manual}
+.fg-slot-lab i{display:block;margin-top:1px;font:600 .58rem/1.2 var(--f-body);font-style:normal;color:#c9b3ff;letter-spacing:.02em}
 .fg-ss-note{margin:10px 12px 0;font-size:.78rem;line-height:1.4;color:#c9b3ff}
 
 /* ----- picker ----- */
@@ -158,6 +164,11 @@ html.is-vip .fg-chip s:has(+ b.vipp){color:var(--nx-dim,#7c7b90);text-decoration
   .fg-hero{padding:48px 40px 52px}
   .fg-stamp{width:92px;height:108px}
   .fg-stamp img{width:92px;height:108px}
+}
+@media (max-width:430px){
+  .fg-tray-wrap{padding:14px 8px 16px}
+  .fg-tray{gap:5px}
+  .fg-slot{padding:18px 2px 5px}
 }
 @media (max-width:390px){
   .fg-hero{padding:14px 12px 16px;margin:0 0 14px;margin-inline:0}
@@ -510,6 +521,9 @@ html.is-vip .fg-chip s:has(+ b.vipp){color:var(--nx-dim,#7c7b90);text-decoration
 @media (min-width:768px){
   .fg-tray[data-size="5"]{max-width:560px;margin-inline:auto}
   .fg-tray:not([data-size="5"]){grid-template-columns:repeat(10,minmax(0,1fr))}
+  .fg-tray:not([data-size="5"]) .fg-vial{width:90%;max-width:86px}
+  .fg-tray[data-size="5"] .fg-vial{max-width:86px}
+  .fg-slot{min-height:148px;padding:24px 4px 8px;gap:7px}
 }
 @media (max-width:767px){
   .fg-qs-row{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}
