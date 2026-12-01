@@ -102,6 +102,8 @@
   const isSealed = (n) => n >= STEP && n % STEP === 0;
   const stepOf = (n) => n + needOf(n);
   const nameOf = (n) => NAMES[n] || (n > 20 ? "Apex Kit" : "Core Kit");
+  const dispName = (n) => { const en = nameOf(n); return es() ? en.replace(/^(\w+) Kit$/, "Kit $1") : en; };
+  const aAn = (w) => /^[AEIOUaeiou]/.test(w) ? "an" : "a";
   /* Tier tap: `pinned` is the size the customer picked. While the kit is below it, the kit stays locked toward that size.
      At or above it, the usual stepOf logic applies (vials are never dropped). */
   const goalOf = (n) => { const st = stepOf(n) || STEP; return pinned > n ? Math.max(pinned, st) : st; };
@@ -399,7 +401,7 @@
     const sealed = sealedUI(n);
     const size = Math.min(20, goalOf(n));
     target = size;
-    $("#fg-tray-name").textContent = nameOf(size);
+    $("#fg-tray-name").textContent = dispName(size);
     $("#fg-tray-count").textContent = Math.min(n, size) + " / " + size;
     const wrap = $("#fg-tray-wrap");
     wrap.classList.toggle("is-sealed", sealed);
@@ -620,12 +622,12 @@
       p.id = "fg-lock-p";
       const G = goalOf(n);
       p.textContent = aimed(n) && isSealed(n)
-        ? T2("Your " + tierWord(n) + " kit has " + n + " vials. Keep going to " + G + " for a " + tierWord(G) + " kit, or seal it now.", "Tu kit " + tierWord(n) + " tiene " + n + " viales. Sigue hasta " + G + " para un kit " + tierWord(G) + ", o séllalo ahora.")
+        ? T2("Your " + tierWord(n) + " kit has " + n + " vials. Keep going to " + G + " for " + aAn(tierWord(G)) + " " + tierWord(G) + " kit, or seal it now.", "Tu kit " + tierWord(n) + " tiene " + n + " viales. Sigue hasta " + G + " para un kit " + tierWord(G) + ", o séllalo ahora.")
         : aimed(n) && n >= STEP
-        ? T2("Your " + tierWord(G) + " kit has " + n + " of " + G + " vials. Add " + (G - n) + " more to seal it, or remove " + inStep + " to seal a " + tierWord(n - inStep) + " kit of " + (n - inStep) + ".", "Tu kit " + tierWord(G) + " tiene " + n + " de " + G + " viales. Agrega " + (G - n) + " más para sellarlo, o quita " + inStep + " para sellar un kit " + tierWord(n - inStep) + " de " + (n - inStep) + ".")
+        ? T2("Your " + tierWord(G) + " kit has " + n + " of " + G + " vials. Add " + (G - n) + " more to seal it, or remove " + inStep + " to seal " + aAn(tierWord(n - inStep)) + " " + tierWord(n - inStep) + " kit of " + (n - inStep) + ".", "Tu kit " + tierWord(G) + " tiene " + n + " de " + G + " viales. Agrega " + (G - n) + " más para sellarlo, o quita " + inStep + " para sellar un kit " + tierWord(n - inStep) + " de " + (n - inStep) + ".")
         : n < STEP
         ? T2("Kits seal at 5, 10, 15 or 20 vials. Until then the kit stays here and can't go to the cart.", "Los kits se sellan con 5, 10, 15 o 20 viales. Mientras tanto el kit se queda aquí y no pasa al carrito.")
-        : T2("Your kit has " + n + " vials. Add " + (stepOf(n) - n) + " more to seal a " + tierWord(stepOf(n)) + " kit of " + stepOf(n) + ", or remove " + inStep + " to seal a " + tierWord(n - inStep) + " kit of " + (n - inStep) + ".", "Tu kit tiene " + n + " viales. Agrega " + (stepOf(n) - n) + " más para sellar un kit " + tierWord(stepOf(n)) + " de " + stepOf(n) + ", o quita " + inStep + " para sellar un kit " + tierWord(n - inStep) + " de " + (n - inStep) + ".");
+        : T2("Your kit has " + n + " vials. Add " + (stepOf(n) - n) + " more to seal " + aAn(tierWord(stepOf(n))) + " " + tierWord(stepOf(n)) + " kit of " + stepOf(n) + ", or remove " + inStep + " to seal " + aAn(tierWord(n - inStep)) + " " + tierWord(n - inStep) + " kit of " + (n - inStep) + ".", "Tu kit tiene " + n + " viales. Agrega " + (stepOf(n) - n) + " más para sellar un kit " + tierWord(stepOf(n)) + " de " + stepOf(n) + ", o quita " + inStep + " para sellar un kit " + tierWord(n - inStep) + " de " + (n - inStep) + ".");
       const row = document.createElement("div"); row.className = "fg-case-a";
       const sealNow = () => { if (aimed(n) && isSealed(n)) caseBtn(row, "fg-seal-now", T2("Seal at " + n, "Sellar con " + n), "", () => { pinned = 0; paint({ skipGrid: true, fromN: -1 }); }); };
       if (n || pinned) {
@@ -656,7 +658,7 @@
     const seal = document.createElement("div"); seal.className = "fg-seal" + (opts && opts.stamp && !reduce() ? " is-stamp" : ""); seal.innerHTML = NIMG(64, 75) + "<i class=\"fg-seal-ring\"></i>";
     const tx = document.createElement("div"); tx.className = "fg-seal-t";
     const sm = document.createElement("small"); sm.textContent = T2("Kit sealed", "Kit sellado");
-    const h = document.createElement("h3"); h.className = "fg-case-h"; h.id = "fg-case-h"; h.textContent = nameOf(n) + (n > 20 ? " · " + n : "");
+    const h = document.createElement("h3"); h.className = "fg-case-h"; h.id = "fg-case-h"; h.textContent = dispName(n) + (n > 20 ? " · " + n : "");
     const p = document.createElement("p"); p.id = "fg-seal-line"; p.textContent = sealLine(n) + (pct ? (es() ? " " + pct + "% de descuento." : " " + pct + "% off.") : "");
     tx.append(sm, h, p);
     const top = document.createElement("div"); top.className = "fg-seal-row"; top.append(seal, tx);
@@ -697,7 +699,7 @@
     const bar = $("#fg-molten-i"), wrap = $("#fg-molten"), lab = $("#fg-prog"), unl = $("#fg-unl");
     if (bar) bar.style.width = pct + "%";
     if (wrap) { wrap.classList.toggle("is-sealed", sealedUI(n)); wrap.classList.toggle("fg-apex", sealedUI(n) && n >= 20); wrap.setAttribute("aria-valuenow", String(Math.min(n, 20))); wrap.setAttribute("aria-valuetext", n + T2(" vials. ", " viales. ") + progressCopy(n)); wrap.setAttribute("aria-label", T2("Kit progress", "Progreso del kit")); }
-    if (lab) lab.textContent = aimed(n) || sealedUI(n) || !n ? progressCopy(n) : (es() ? n + " de " + stepOf(n) + " viales · " + nameOf(Math.min(stepOf(n), 20)) : n + " of " + stepOf(n) + " vials · " + nameOf(Math.min(stepOf(n), 20)));
+    if (lab) lab.textContent = aimed(n) || sealedUI(n) || !n ? progressCopy(n) : (es() ? n + " de " + stepOf(n) + " viales · " + dispName(Math.min(stepOf(n), 20)) : n + " of " + stepOf(n) + " vials · " + dispName(Math.min(stepOf(n), 20)));
     if (unl) unl.textContent = n || pinned ? unlockCopy(n) : (pctAt(5, T.sub || 1) ? T2("5 vials unlock " + pctAt(5, T.sub || 1) + "% off", "Con 5 viales: " + pctAt(5, T.sub || 1) + "% de descuento") : "");
     const need = needTo(n), sealed = sealedUI(n), added = !draft.size && !!lsGet(AKEY) && !pinned;
     const share = $("#fg-share"), add = $("#fg-add"), clr = $("#fg-clear");
@@ -716,7 +718,7 @@
       document.body.classList.toggle("fg-dock-on", on && document.body.dataset.nxv === "forge");
       if (on) {
         const size = added ? 0 : goalOf(n);
-        $("#fg-dock-n").textContent = added ? T2("Kit in cart", "Kit en el carrito") : (n + " / " + size + " · " + nameOf(Math.min(size, 20)));
+        $("#fg-dock-n").textContent = added ? T2("Kit in cart", "Kit en el carrito") : (n + " / " + size + " · " + dispName(Math.min(size, 20)));
         $("#fg-dock-p").textContent = added ? "" : money(T.after) + (save ? T2(" · save ", " · ahorras ") + money(save) : "");
         $("#fg-dock-i").style.transform = "scaleX(" + (added ? 1 : (sealed ? 1 : aimed(n) ? n / size : (n % STEP) / STEP)) + ")";
         dock.classList.toggle("is-sealed", sealed || added);
@@ -955,7 +957,7 @@
     if (!SIZES.includes(s)) return;
     const n = kitN();
     pinned = s;
-    if (n > s) flash = T2("This kit already has " + n + " vials, so it seals at " + stepOf(n) + ". Remove vials in the case to make it a " + tierWord(s) + " kit.", "Este kit ya tiene " + n + " viales, así que se sella con " + stepOf(n) + ". Quita viales del estuche para que sea un kit " + tierWord(s) + ".");
+    if (n > s) flash = T2("This kit already has " + n + " vials, so it seals at " + stepOf(n) + ". Remove vials in the case to make it " + aAn(tierWord(s)) + " " + tierWord(s) + " kit.", "Este kit ya tiene " + n + " viales, así que se sella con " + stepOf(n) + ". Quita viales del estuche para que sea un kit " + tierWord(s) + ".");
     if (lsGet(AKEY) && !draft.size) lsSet(AKEY, null);
     paint({ skipGrid: true, keepFlash: true, fromN: n === s ? -1 : n });
     reveal();
@@ -1054,7 +1056,7 @@
     $("#fg-card-share", card).textContent = T2("Share card", "Compartir tarjeta");
     $("#fg-card-dl", card).textContent = T2("Download PNG", "Descargar PNG");
     const inp = $("#fg-card-name", card);
-    inp.placeholder = nameOf(n);
+    inp.placeholder = dispName(n);
     inp.value = cleanName(lsGet(NKEY) || "");
     let t = 0;
     const redraw = () => { clearTimeout(t); t = setTimeout(() => renderCard(), 160); };
@@ -1132,7 +1134,7 @@
     const img = await loadN();
     if (img) { x.save(); x.shadowColor = GLOW; x.shadowBlur = 38; x.drawImage(img, xr - 150, 300, 146, 170); x.restore(); }
     // kit name in script
-    const title = name || (es() ? nameOf(n).replace(/^(\w+) Kit$/, "Kit $1") : nameOf(n));
+    const title = name || dispName(n);
     const ts = fitFont(x, title, '400 %px NxCardScript, "Exo 2", Georgia, serif', 78, 40, xr - 190 - x0);
     glowText(title, x0, 500 + ts * 0.25, '400 ' + ts + 'px NxCardScript, "Exo 2", Georgia, serif', WH, 14);
     // tier badge + sealed count
