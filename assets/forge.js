@@ -89,9 +89,8 @@
 
   /* Items that count toward the kit size. Mirrors the counter live totals() uses:
      sale tiers count every item (including Reconstitution Solution); MULTI skips reconstitution.
-     From Dec 1, SS-31 is omitted from this display count only. */
+     SS-31 always counts toward the kit size (BOH Dec 1 rules); from Dec 1 it just gets no tier % itself (totals() NOTIER). */
   function countsForKit(k) {
-    if (ssNoteOn() && SS(k)) return false;
     if (N && N.saleOn && N.SALE) return true;
     if (N && N.MULTI && N.MULTI.skip && N.MULTI.skip.test(k)) return false;
     return true;
@@ -344,7 +343,7 @@
         <div class="fg-plate" id="fg-plate" hidden></div>
         <div class="fg-tray" id="fg-tray" role="list" aria-label="Kit tray"></div>
         <p class="fg-more-n" id="fg-more-n" hidden></p>
-        <p class="fg-ss-note" id="fg-ss-note" hidden>SS-31 50mg doesn't count toward kit discounts.</p>
+        <p class="fg-ss-note" id="fg-ss-note" hidden>SS-31 50mg counts toward your kit size but gets no kit discount.</p>
       </div>
       <div class="fg-pick-h">
         <h3 id="fg-pick-t">Available vials</h3>
@@ -437,8 +436,8 @@
     const note = $("#fg-ss-note");
     if (note) {
       note.textContent = ssInDraft()
-        ? T2("SS-31 50mg is in your kit. It doesn't count toward kit discounts.", "SS-31 50mg está en tu kit. No cuenta para los descuentos del kit.")
-        : T2("SS-31 50mg doesn't count toward kit discounts.", "SS-31 50mg no cuenta para los descuentos del kit.");
+        ? T2("SS-31 50mg is in your kit. It counts toward the kit size but gets no kit discount.", "SS-31 50mg está en tu kit. Cuenta para el tamaño del kit, pero no recibe descuento de kit.")
+        : T2("SS-31 50mg counts toward your kit size but gets no kit discount.", "SS-31 50mg cuenta para el tamaño de tu kit, pero no recibe descuento de kit.");
       note.hidden = !ssNoteOn();
     }
   }
@@ -495,7 +494,7 @@
         el.draggable = ok && !full && !reduce();
         const ssEx = ssNoteOn() && SS(k);
         let badge = "";
-        if (ssEx) badge = "<span class=\"fg-badge\">" + T2("Doesn't count toward kit discounts", "No cuenta para los descuentos del kit") + "</span>";
+        if (ssEx) badge = "<span class=\"fg-badge\">" + T2("No kit discount on this vial", "Sin descuento de kit en este vial") + "</span>";
         else if (soon) badge = "<span class=\"fg-badge fg-soon\">" + T2("Back soon", "Vuelve pronto") + "</span>";
         else if (!ok) badge = "<span class=\"fg-badge\">" + T2("Out of stock", "Agotado") + "</span>";
         else if (low) badge = "<span class=\"fg-badge fg-low\">" + T2("Low stock", "Pocas unidades") + "</span>";
@@ -511,7 +510,7 @@
           el.setAttribute("aria-label", T2("Out of stock, ", "Agotado, ") + k);
           el.disabled = true;
         } else {
-          el.setAttribute("aria-label", (full ? T2("Limit reached, ", "Límite alcanzado, ") : T2("Add ", "Agregar ")) + k + (have ? (es() ? ", " + have + " en el kit" : ", " + have + " in kit") : "") + (low ? T2(", low stock", ", pocas unidades") : "") + (ssEx ? T2(", doesn't count toward kit discounts", ", no cuenta para los descuentos del kit") : ""));
+          el.setAttribute("aria-label", (full ? T2("Limit reached, ", "Límite alcanzado, ") : T2("Add ", "Agregar ")) + k + (have ? (es() ? ", " + have + " en el kit" : ", " + have + " in kit") : "") + (low ? T2(", low stock", ", pocas unidades") : "") + (ssEx ? T2(", no kit discount on this vial", ", sin descuento de kit en este vial") : ""));
           if (full) el.setAttribute("aria-disabled", "true");
           el.addEventListener("click", () => addKey(k));
           el.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", k); e.dataTransfer.effectAllowed = "copy"; });
