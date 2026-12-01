@@ -6738,9 +6738,9 @@ const syncCart = () => { const T = N.totals(), b = $("#nx-cart-n"); b.hidden = !
   if (pill) {
     pill.hidden = !T.n || open;
     const pn = pill.querySelector(".nx-pill-n"), pt = pill.querySelector(".nx-pill-t");
-    if (pn) pn.textContent = N.nxItems(T.n);
+    { const vbar = window.matchMedia("(max-width: 899px)").matches && document.body.dataset.nxv !== "forge"; const es = (document.documentElement.lang || "").toLowerCase().startsWith("es"); const cart = es ? "Carrito" : "Cart"; if (pn) pn.textContent = (vbar ? "" : cart + " · ") + N.nxItems(T.n); }
     if (pt) pt.textContent = N.moneyUI(T.after);
-    pill.setAttribute("aria-label", "Open cart, " + T.n + " item" + (T.n === 1 ? "" : "s") + ", " + N.moneyUI(T.after));
+    pill.setAttribute("aria-label", ( (document.documentElement.lang || "").toLowerCase().startsWith("es") ? "Abrir carrito, " : "Open cart, ") + T.n + ((document.documentElement.lang || "").toLowerCase().startsWith("es") ? (T.n === 1 ? " artículo, " : " artículos, ") : (" item" + (T.n === 1 ? "" : "s") + ", ")) + N.moneyUI(T.after));
     if (T.n > lastCartN && !open) { pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump"); }
   }
   lastCartN = T.n;
@@ -6749,7 +6749,7 @@ const syncCart = () => { const T = N.totals(), b = $("#nx-cart-n"); b.hidden = !
     else if (!open) trayEl.hidden = true;
   }
   for (const a of $$(".nxc")) { const r = BY.get(a.dataset.slug); if (r) a.querySelector(".nxc-add")?.classList.toggle("on", r.doses.some((d) => N.picks.has(keyOf(r.it, d)))); } };
-N.hookTray(syncCart); syncCart();
+N.hookTray(syncCart); document.addEventListener("nx-view", syncCart); syncCart();
 /* sticky toolbar: tucks away once the product grid has scrolled past (the legacy rule watched the hidden list) */
 { const bar = $(".bar"); let t = 0; const upd = () => { t = 0; if (!bar) return; bar.classList.toggle("nx-off", G.getBoundingClientRect().bottom < bar.offsetHeight + 60); };
   addEventListener("scroll", () => { if (!t) t = requestAnimationFrame(upd); }, {passive: true}); upd(); }
@@ -6847,7 +6847,7 @@ const VMAP = {"": "shop", top: "shop", shop: "shop", menu: "shop", list: "shop",
   forge: "forge", "the-forge": "forge", "la-forja": "forge", kit: "forge", "build-a-kit": "forge"};
 const TOPS = new Set(["", "top", "lab-reports", "reports", "track-order", "track", "rewards", "info", "check-creds", "forge", "the-forge"]);
 function setView(v) { if (document.body.dataset.nxv && document.body.dataset.nxv !== v) { const c = $("#cart"); if (c && !c.hidden) $("#tray-toggle").click(); } document.body.dataset.nxv = v; $$("[data-nxv]", document).forEach((a) => { if (a.tagName !== "BODY") { if (a.dataset.nxv === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); } });
-  if (v === "reports" && !repDrawn) drawReports(); if (v === "track") mountTrack(); }
+  if (v === "reports" && !repDrawn) drawReports(); if (v === "track") mountTrack();  try { document.dispatchEvent(new Event("nx-view")); } catch (e) {} }
 function route() {
   let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = location.hash.slice(1); }
   if (/^cart=/.test(h)) { setView("shop"); return; }

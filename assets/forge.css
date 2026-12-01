@@ -493,7 +493,7 @@ html.is-vip .fg-chip s:has(+ b.vipp){color:var(--nx-dim,#7c7b90);text-decoration
   #forge .fg-dock .fg-go,.fg-dock .fg-go{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--nx-grad);color:#fff;font:700 .86rem/1 var(--f-body);cursor:pointer;white-space:nowrap}
   .fg-dock .fg-go:focus-visible{outline:2px solid #b9a6ff;outline-offset:2px}
   body.fg-dock-on .wrap{padding-bottom:calc(var(--nx-bn) + 96px)!important}
-  body.fg-dock-on .nx-pill{transform:translateY(-64px)}
+  body.fg-dock-on button.nx-pill{display:none!important} /* STE-26: the cart pill sat over the kit totals; bottom-nav cart icon still opens the regular cart */
 }
 
 /* kit card dialog */
