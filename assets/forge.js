@@ -176,7 +176,7 @@
   }
 
   /* ---------- suggestions: only available vials, within capQ, nothing excluded ---------- */
-  const suggestable = (k) => okStock(k) && countsForKit(k) && !/reconstitution/i.test(k) && !/^HCG\b/i.test(k);
+  const suggestable = (k) => okStock(k) && countsForKit(k) && !/reconstitution/i.test(k) && !/^HCG\b/i.test(k) && !(ssNoteOn() && SS(k)); /* from Dec 1 SS-31 gets no kit discount, so "Complete my kit" never fills a kit with it */
   function purityOf(d) { const v = (N.coaList ? N.coaList(d) : []).map((c) => parseFloat(c.purity)).filter((x) => x > 0); return v.length ? Math.max(...v) : 0; }
   function suggestOrder() {
     const out = [];
