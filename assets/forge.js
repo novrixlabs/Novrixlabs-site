@@ -37,7 +37,7 @@
   const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 
-  let booted = false, target = 5, pinned = 0, lastN = 0, lastSealed = 0, rafOd, embers, search = "", cat = "All", flash = "";
+  let booted = false, target = 5, pinned = 0, lastN = 0, lastSealed = 0, rafOd, embers, search = "", cat = "All", flash = "", sugOpen = false;
   const od = { total: 0, save: 0, shownT: 0, shownS: 0 };
 
   /* ---------- catalog + draft ---------- */
@@ -327,6 +327,7 @@
           <h2 class="fg-name" id="fg-h">THE FORGE</h2>
           <p class="fg-tag">Build a Kit</p>
           <p class="fg-lede" id="fg-lede"></p>
+          <button type="button" class="fg-how-link" id="fg-how-link"></button>
           <p class="fg-ruo">For research use only. Not for human or animal consumption.</p>
         </div>
       </div>
@@ -371,6 +372,18 @@
         <button type="button" class="fg-pop-x" id="fg-pop-x" aria-label="Close"></button>
         <div class="fg-pop-in" id="fg-pop-in"></div>
       </div>`;
+    if (!document.getElementById("fg-how")) {
+      const scrim = document.createElement("div");
+      scrim.className = "fg-how-scrim"; scrim.id = "fg-how-scrim"; scrim.hidden = true;
+      const how = document.createElement("div");
+      how.className = "fg-how"; how.id = "fg-how"; how.hidden = true;
+      how.setAttribute("role", "dialog");
+      how.setAttribute("aria-modal", "true");
+      how.setAttribute("aria-labelledby", "fg-how-t");
+      how.setAttribute("aria-describedby", "fg-how-steps");
+      how.innerHTML = '<button type="button" class="fg-how-x" id="fg-how-x" aria-label="Close"></button><div class="fg-how-in" id="fg-how-in"></div>';
+      document.body.append(scrim, how);
+    }
   }
 
   function drawStatic() {
@@ -382,6 +395,11 @@
     $("#fg-share").textContent = T2("Share my kit", "Compartir mi kit");
     $("#fg-clear").textContent = T2("Clear kit", "Vaciar kit");
     $("#fg-search").placeholder = T2("Search vials", "Buscar viales");
+    const howL = $("#fg-how-link");
+    if (howL) howL.textContent = T2("How it works", "¿Cómo funciona?");
+    const howX = $("#fg-how-x");
+    if (howX) howX.setAttribute("aria-label", T2("Close", "Cerrar"));
+    if (howOpen()) drawHow();
   }
 
   function drawTiers() {
@@ -549,6 +567,7 @@
     return $$("button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex=\"-1\"])", pop).filter((el) => el.getClientRects().length);
   }
   function openProd(row, from, dose) {
+    if (howOpen()) return;
     if (!row || !row.it) return;
     const doses = (row.it.doses || []).filter((d) => allowed(keyOf(row.it, d)));
     if (!doses.length) return;
@@ -868,6 +887,8 @@
     box.hidden = !show;
     if (!show) { box.replaceChildren(); return; }
     box.replaceChildren();
+    const panel = document.createElement("div"); panel.id = "fg-sug-panel"; panel.className = "fg-sug-panel" + (sugOpen ? " is-open" : "");
+    const inner = document.createElement("div"); inner.className = "fg-sug-in";
     const sec = (title, list, cls) => {
       if (!list.length) return;
       const w = document.createElement("div"); w.className = "fg-qs " + (cls || "");
@@ -884,14 +905,31 @@
         b.addEventListener("click", () => loadSet(p.m, p.note));
         row.append(b);
       }
-      w.append(row); box.append(w);
+      w.append(row); inner.append(w);
     };
     const quick = presets();
     const lk = lastKit();
     if (lk) { const n = countOf(lk.m); quick.unshift({ id: "reforge", name: T2("Forge it again", "Forjar de nuevo"), sub: n + T2(" vials, rechecked against stock", " viales, revisados con el stock"), m: lk.m, note: lk.dropped }); }
     sec(T2("Quick start", "Inicio rápido"), quick, "fg-qs-quick");
     sec(T2("Popular builds", "Kits populares"), popular(), "fg-qs-pop");
-    box.hidden = !box.childNodes.length;
+    if (!inner.childNodes.length) { box.hidden = true; return; }
+    panel.append(inner);
+    panel.setAttribute("aria-hidden", String(!sugOpen));
+    if (!sugOpen) panel.setAttribute("inert", "");
+    const tog = document.createElement("button");
+    tog.type = "button"; tog.className = "fg-sug-tog"; tog.id = "fg-sug-tog";
+    tog.setAttribute("aria-controls", "fg-sug-panel");
+    tog.setAttribute("aria-expanded", String(!!sugOpen));
+    tog.innerHTML = "<span>" + T2("Need suggestions?", "¿Necesitas sugerencias?") + "</span><i aria-hidden=\"true\"></i>";
+    tog.addEventListener("click", () => {
+      sugOpen = !sugOpen;
+      tog.setAttribute("aria-expanded", String(!!sugOpen));
+      panel.classList.toggle("is-open", sugOpen);
+      panel.setAttribute("aria-hidden", String(!sugOpen));
+      if (sugOpen) panel.removeAttribute("inert"); else panel.setAttribute("inert", "");
+    });
+    box.append(tog, panel);
+    box.hidden = false;
   }
   function loadSet(m, dropped) {
     const c = clean([...m]);
@@ -1581,6 +1619,138 @@
     embers = { start, stop, burst };
   }
 
+
+  /* ---------- How the Forge works (first-open guide) ---------- */
+  const HKEY = "novrix-forge-howto";
+  let howOpener = null, howTimer = 0, gateWatch = null;
+  const howSeen = () => lsGet(HKEY) === "1";
+  const markHow = () => lsSet(HKEY, "1");
+  const howEls = () => ({ scrim: $("#fg-how-scrim"), how: $("#fg-how"), box: $("#fg-how-in"), x: $("#fg-how-x") });
+  const howOpen = () => { const el = $("#fg-how"); return !!(el && !el.hidden); };
+  function howFocusables() {
+    const { how } = howEls();
+    if (!how || how.hidden) return [];
+    return $$("button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex=\"-1\"])", how).filter((el) => el.getClientRects().length);
+  }
+  function kitLadder() {
+    const sub = Math.max(1, (kitTotals() && kitTotals().sub) || 1);
+    return SIZES.map((s) => ({ n: s, name: tierWord(s), pct: pctAt(s, sub) }));
+  }
+  const ico = (k) => {
+    const svgs = {
+      tap: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 3.4h4v2.2h-4z" fill="currentColor" opacity=".85"/><circle cx="17.5" cy="16.5" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M17.5 15v3M16 16.5h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+      mix: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="6" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9.5" y="7" width="6" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="16" y="4" width="5.5" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+      total: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6 12h7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16.5" cy="12" r="1.6" fill="currentColor"/></svg>',
+      seal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10v11H7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 14l2 2 3.5-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    };
+    return svgs[k] || "";
+  };
+  function drawHow() {
+    const { how, box, x } = howEls();
+    if (!how || !box) return;
+    if (x) x.setAttribute("aria-label", T2("Close", "Cerrar"));
+    const ladder = kitLadder();
+    const steps = [
+      { ico: "tap", en: "Tap a product, pick a size, and add it to your kit.", es: "Toca un producto, elige un tamaño y agrégalo a tu kit." },
+      { ico: "mix", en: "Mix any vials. More vials means a bigger discount.", es: "Combina los viales que quieras. Más viales, mayor descuento." },
+      { ico: "total", en: "Watch your kit total at the bottom. It shows how many more vials unlock the next tier.", es: "Mira el total de tu kit en la parte de abajo. Ahí verás cuántos viales más desbloquean el siguiente nivel." },
+      { ico: "seal", en: "Seal your kit to send it to the cart, then check out as usual.", es: "Sella tu kit para enviarlo al carrito y paga como siempre." }
+    ];
+    box.replaceChildren();
+    const h = document.createElement("h3"); h.id = "fg-how-t"; h.className = "fg-how-t";
+    h.textContent = T2("How the Forge works", "Cómo funciona The Forge");
+    const ol = document.createElement("ol"); ol.id = "fg-how-steps"; ol.className = "fg-how-steps";
+    steps.forEach((s, i) => {
+      const li = document.createElement("li");
+      const ic = document.createElement("span"); ic.className = "fg-how-ico";
+      const num = document.createElement("b"); num.setAttribute("aria-hidden", "true"); num.textContent = String(i + 1);
+      ic.innerHTML = ico(s.ico); ic.prepend(num);
+      const body = document.createElement("div");
+      const p = document.createElement("p"); p.textContent = T2(s.en, s.es);
+      body.append(p);
+      if (i === 1) {
+        const ul = document.createElement("ul"); ul.className = "fg-how-tiers"; ul.setAttribute("aria-label", T2("Kit discount tiers", "Niveles de descuento del kit"));
+        for (const t of ladder) {
+          const row = document.createElement("li");
+          const name = document.createElement("b"); name.textContent = t.name;
+          const vials = document.createElement("span"); vials.textContent = t.n + T2(" vials", " viales");
+          const pct = document.createElement("em"); pct.textContent = t.pct ? (t.pct + T2("% off", "% desc.")) : T2("—", "—");
+          row.append(name, vials, pct); ul.append(row);
+        }
+        body.append(ul);
+      }
+      li.append(ic, body); ol.append(li);
+    });
+    const notes = document.createElement("div"); notes.className = "fg-how-notes";
+    if (ssNoteOn()) {
+      const ss = document.createElement("p");
+      ss.textContent = T2("SS-31 50mg counts toward your kit size but gets no kit discount.", "SS-31 50mg cuenta para el tamaño de tu kit, pero no recibe descuento de kit.");
+      notes.append(ss);
+      const vip = document.createElement("p");
+      vip.textContent = T2("VIPs also get 5% off regular prices.", "Los VIP también obtienen 5% de descuento sobre los precios regulares.");
+      notes.append(vip);
+    }
+    const go = document.createElement("button"); go.type = "button"; go.className = "fg-go fg-how-go"; go.id = "fg-how-go";
+    go.textContent = T2("Got it, start building", "Entendido, empezar");
+    go.addEventListener("click", () => closeHow());
+    box.append(h, ol, notes, go);
+  }
+  function openHow(opts) {
+    if (gateUp()) return false;
+    if (intro.state.playing || (intro.state.el && !intro.state.done)) return false;
+    if (document.body.dataset.nxv !== "forge") return false;
+    closePop(true);
+    drawHow();
+    const { scrim, how, x } = howEls();
+    if (!how) return false;
+    if (howTimer) { clearTimeout(howTimer); howTimer = 0; }
+    howOpener = (opts && opts.from && opts.from.isConnected) ? opts.from : document.activeElement;
+    scrim.hidden = false; how.hidden = false;
+    document.body.classList.add("fg-how-on");
+    void how.offsetWidth;
+    scrim.classList.add("on"); how.classList.add("on");
+    const go = $("#fg-how-go", how);
+    setTimeout(() => { try { (go || x).focus({ preventScroll: true }); } catch (e) {} }, 40);
+    return true;
+  }
+  function closeHow(instant, opts) {
+    const { scrim, how } = howEls();
+    if (!how || (how.hidden && !document.body.classList.contains("fg-how-on"))) return;
+    if (!opts || opts.remember !== false) markHow();
+    const opener = howOpener;
+    const finish = () => {
+      how.hidden = true; if (scrim) scrim.hidden = true;
+      how.classList.remove("on"); if (scrim) scrim.classList.remove("on");
+      document.body.classList.remove("fg-how-on");
+      howOpener = null;
+      if (opener && opener.isConnected) try { opener.focus({ preventScroll: true }); } catch (e) {}
+    };
+    how.classList.remove("on"); if (scrim) scrim.classList.remove("on");
+    if (instant || reduce()) { if (howTimer) { clearTimeout(howTimer); howTimer = 0; } finish(); return; }
+    if (howTimer) clearTimeout(howTimer);
+    howTimer = setTimeout(finish, 220);
+  }
+  function skipAutoHow() { return !!(window.__FG_SKIP_INTRO || window.__FG_SKIP_HOWTO); }
+  function watchGateForHow() {
+    const g = document.getElementById("gate");
+    if (!g || gateWatch) return;
+    gateWatch = new MutationObserver(() => {
+      if (gateUp()) return;
+      if (gateWatch) { gateWatch.disconnect(); gateWatch = null; }
+      queueHowto();
+    });
+    gateWatch.observe(g, { attributes: true, attributeFilter: ["hidden", "class", "style"] });
+  }
+  function queueHowto() {
+    if (skipAutoHow() || howSeen() || howOpen()) return;
+    if (gateUp()) { watchGateForHow(); return; }
+    if (intro.state.playing || (intro.state.el && !intro.state.done)) return;
+    if (document.body.dataset.nxv !== "forge") return;
+    const go = () => { if (!skipAutoHow() && !howSeen() && !howOpen() && !gateUp() && document.body.dataset.nxv === "forge") openHow({ auto: true }); };
+    if (reduce()) requestAnimationFrame(go);
+    else setTimeout(go, 120);
+  }
+
   function bind() {
     $("#fg-search").addEventListener("input", (e) => { search = e.target.value; drawGrid(); });
     $("#fg-share").addEventListener("click", share);
@@ -1598,7 +1768,22 @@
     const { scrim, pop, x } = popEls();
     if (x) x.addEventListener("click", () => closePop());
     if (scrim) scrim.addEventListener("click", () => closePop());
+    const howL = $("#fg-how-link");
+    if (howL) howL.addEventListener("click", () => openHow({ from: howL }));
+    const hs = howEls();
+    if (hs.x) hs.x.addEventListener("click", () => closeHow());
+    if (hs.scrim) hs.scrim.addEventListener("click", () => closeHow());
     document.addEventListener("keydown", (e) => {
+      if (howOpen()) {
+        if (e.key === "Escape") { e.preventDefault(); closeHow(); return; }
+        if (e.key === "Tab") {
+          const f = howFocusables(); if (!f.length) return;
+          const a = f[0], z = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+          else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+        }
+        return;
+      }
       if (popOpen()) {
         if (e.key === "Escape") { e.preventDefault(); closePop(); return; }
         if (e.key === "Tab") {
@@ -1620,7 +1805,7 @@
   function vis(on) {
     if (on) { if (embers) embers.start(); }
     if (on && booted) spinRun();
-    else { if (embers) embers.stop(); closePop(true); }
+    else { if (embers) embers.stop(); closePop(true); if (howOpen()) closeHow(true, { remember: false }); }
     document.body.classList.toggle("fg-dock-on", !!(on && booted && (draft.size || lsGet(AKEY))));
   }
 
@@ -1652,6 +1837,7 @@
       if (intro.state.el === el) intro.state.el = null;
       rise();
       document.body.classList.remove("fg-intro-on");
+      queueHowto();
     };
     if (!el || !instant || reduce()) { finish(); return; }
     rise();
@@ -1729,7 +1915,12 @@
   }
   function playIntro() {
     if (intro.state.el) endIntro(true);
-    if (window.__FG_SKIP_INTRO || gateUp()) { dropPre(); rise(); intro.state.done = true; return; }
+    if (window.__FG_SKIP_INTRO || gateUp()) {
+      dropPre(); rise(); intro.state.done = true;
+      if (gateUp()) watchGateForHow();
+      else queueHowto();
+      return;
+    }
     let hash = "";
     try { hash = decodeURIComponent((location.hash || "").slice(1)); } catch (e) { hash = (location.hash || "").slice(1); }
     const mode = reduce() ? "reduced" : (introSeen() || hash.startsWith("forge=")) ? "short" : "full";
@@ -1864,7 +2055,13 @@
     spin: () => ({ keys: [...sp.keys], rot: sp.rot, paused: spinPaused(), front: sp.front, running: !!sp.raf }),
     introPlaying: () => intro.state.playing,
     introDone: () => intro.state.done && !intro.state.el,
-    skipIntro
+    skipIntro,
+    openHowto: (from) => openHow({ from }),
+    closeHowto: (instant, opts) => closeHow(instant, opts),
+    howtoOpen: howOpen,
+    howtoSeen: howSeen,
+    sugOpen: () => sugOpen,
+    setSugOpen: (v) => { sugOpen = !!v; drawStart(); }
   };
 
   /* Replay the opening each time the tab is opened again (short after the first one this session). */
