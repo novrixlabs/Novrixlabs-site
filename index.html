@@ -1787,6 +1787,29 @@ window.NX_ES = {t: {
 "Please add a check that you agree to the terms and that vials ship as lyophilized powder.": "Marca la casilla para aceptar los términos y confirmar que los viales se envían como polvo liofilizado."
 }; for (const k in T) if (!(k in X.t)) X.t[k] = T[k]; })();
 </script>
+<script id="forge-tap-mg-es">
+/* forge-tap-mg: Spanish for the Forge size popup (add to kit) */
+(() => { const X = window.NX_ES; if (!X) return; const T = {
+"Add to kit": "Agregar al kit",
+"Added to your kit": "Agregado a tu kit",
+"Kit updated": "Kit actualizado",
+"Choose size": "Elegir tamaño",
+"in kit": "en el kit",
+"Category of study": "Categoría de estudio",
+"Tap a product to choose a size. It goes into your kit, and the kit goes to the cart once it is sealed.": "Toca un producto para elegir un tamaño. Entra en tu kit, y el kit pasa al carrito cuando está sellado."
+}; for (const k in T) if (!(k in X.t)) X.t[k] = T[k];
+  X.rx = X.rx || [];
+  X.rx.push(
+    ["^(\\d+) in kit$", "$1 en el kit"],
+    ["^Quantity of (.+) in kit$", "Cantidad de $1 en el kit"],
+    ["^Add to kit: (.+)$", "Agregar al kit: $1"],
+    ["^Add to kit (\\$[\\d,.]+), (.+)$", "Agregar al kit $1, $2"],
+    ["^Add to kit, (.+)$", "Agregar al kit, $1"],
+    ["^Choose a size of (.+)$", "Elige un tamaño de $1"],
+    ["^Choose size of (.+)$", "Elegir tamaño de $1"]
+  );
+})();
+</script>
 <script>
 (() => { try { const u = new URLSearchParams(location.search), o = {}; for (const k of ["utm_source", "utm_medium", "utm_campaign", "ref"]) { const v = (u.get(k) || "").trim().replace(/[^A-Za-z0-9._-]/g, "").slice(0, 40); if (v) o[k] = v; } if (Object.keys(o).length) sessionStorage.setItem("novrix-src", JSON.stringify(o)); } catch (e) {} })(); // where the visitor came from (utm_* and ref), this tab only
 (() => {
