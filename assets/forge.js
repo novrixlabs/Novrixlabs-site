@@ -28,6 +28,9 @@
     return "$" + v.toLocaleString("en-US", { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 });
   };
   const keyOf = (it, d) => it.name + " " + d.dose;
+  /* Display-only familiar names. Do not change DATA / product names. Same in ES. */
+  const ALSO = { "NVL-R3": "Reta", "NVL-T2": "Tirz" };
+  const alsoOf = (name) => ALSO[name] || "";
   const buzz = (pat) => { try { if (!navigator.vibrate) return; const ua = navigator.userActivation; if (ua && !ua.isActive && !ua.hasBeenActive) return; navigator.vibrate(pat); } catch (e) {} };
   const MENU = "https://novrixlabs.shop/";
   const DKEY = "novrix-forge-draft", AKEY = "novrix-forge-added", LKEY = "novrix-forge-last", NKEY = "novrix-forge-name";
@@ -599,11 +602,14 @@
     box.replaceChildren();
     if (x) x.setAttribute("aria-label", T2("Close", "Cerrar"));
     const t = document.createElement("h3"); t.id = "fg-pop-t"; t.className = "fg-pop-t"; t.textContent = row.it.name;
+    const aka = alsoOf(row.it.name);
+    let akaEl = null;
+    if (aka) { akaEl = document.createElement("p"); akaEl.className = "fg-pop-aka"; akaEl.textContent = aka; }
     const catP = document.createElement("p"); catP.className = "fg-pop-cat";
     const catK = document.createElement("b"); catK.textContent = T2("Category of study", "Categoría de estudio");
     const catV = document.createElement("span"); catV.textContent = cat.label || T2("Research", "Investigación");
     catP.append(catK, catV);
-    box.append(t, catP);
+    box.append(t); if (akaEl) box.append(akaEl); box.append(catP);
     if (!isBac(row)) {
       const n = document.createElement("p"); n.className = "fg-pop-lyo";
       const em = (s) => { const e = document.createElement("strong"); e.className = "lyo-em"; e.textContent = s; return e; };
@@ -784,7 +790,7 @@
     const match = (row) => {
       if (cat !== "All" && row.cat !== cat) return false;
       if (!q) return true;
-      const bits = (row.it.name + " " + (row.it.doses || []).map((d) => d.dose).join(" ") + " " + (catOf(row).label || "")).toLowerCase();
+      const bits = (row.it.name + " " + alsoOf(row.it.name) + " " + (row.it.doses || []).map((d) => d.dose).join(" ") + " " + (catOf(row).label || "")).toLowerCase();
       return bits.includes(q);
     };
     grid.replaceChildren();
@@ -806,8 +812,16 @@
       if (rec && rec.slug) el.dataset.slug = rec.slug;
       const range = rangeText(row);
       const top = document.createElement("div"); top.className = "fg-chip-t";
+      const col = document.createElement("div"); col.className = "fg-chip-n";
       const nm = document.createElement("b"); nm.textContent = row.it.name;
-      top.append(nm, rangeOf(row));
+      col.append(nm);
+      const aka = alsoOf(row.it.name);
+      if (aka) {
+        const sub = document.createElement("span"); sub.className = "fg-aka"; sub.textContent = aka;
+        col.append(sub);
+        el.dataset.aka = aka;
+      }
+      top.append(col, rangeOf(row));
       el.append(top);
       if (haveN) {
         const ik = document.createElement("span"); ik.className = "fg-inkit";
@@ -831,7 +845,7 @@
         bd.textContent = T2("Low stock", "Pocas unidades");
         el.append(bd);
       }
-      el.setAttribute("aria-label", T2("Choose a size of ", "Elige un tamaño de ") + row.it.name + (range ? ", " + range : ""));
+      el.setAttribute("aria-label", T2("Choose a size of ", "Elige un tamaño de ") + row.it.name + (aka ? " (" + aka + ")" : "") + (range ? ", " + range : ""));
       el.addEventListener("click", () => openProd(row, el));
       host.append(el);
     };

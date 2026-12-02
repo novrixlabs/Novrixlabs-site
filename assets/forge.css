@@ -713,3 +713,160 @@ html.is-vip .fg-sz-p b.vipp,.fg-chip-t .fg-price b.vipp{color:transparent;backgr
 @media (prefers-reduced-motion:reduce){
   .fg-pop,.fg-pop-scrim{transition:none}
 }
+
+/* ----- forge-tap-mg-v3: premium metal + chrome-violet chips / popup ----- */
+#forge .fg-chip{
+  position:relative;
+  isolation:isolate;
+  gap:6px;
+  padding:11px 12px 10px;
+  border-radius:12px;
+  color:#f3f1fb;
+  border:1px solid transparent;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 22%),
+    linear-gradient(180deg,#17171f 0%,#12121a 58%,#0d0d14 100%) padding-box,
+    linear-gradient(135deg,#e8e7ef 0%,#c9b3ff 42%,#7a4de0 100%) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.1),
+    inset 0 -1px 0 rgba(0,0,0,.35),
+    0 1px 1px rgba(0,0,0,.35);
+  transition:box-shadow .22s ease,transform .16s ease,filter .22s ease;
+}
+#forge .fg-chip::before{
+  content:"";
+  position:absolute;
+  inset:1px;
+  border-radius:11px;
+  pointer-events:none;
+  z-index:0;
+  opacity:.55;
+  background:repeating-linear-gradient(90deg,
+    rgba(255,255,255,.035) 0 1px,
+    rgba(0,0,0,.05) 1px 2px,
+    transparent 2px 4px);
+  mix-blend-mode:overlay;
+}
+#forge .fg-chip>*{position:relative;z-index:1}
+@media (hover:hover){
+  #forge .fg-chip:hover{
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.14),
+      inset 0 -1px 0 rgba(0,0,0,.35),
+      0 0 0 1px rgba(185,166,255,.28),
+      0 0 16px rgba(155,77,255,.38);
+  }
+}
+#forge .fg-chip:focus-visible{
+  outline:2px solid #b9a6ff;
+  outline-offset:2px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 16px rgba(155,77,255,.38);
+}
+#forge .fg-chip:active{
+  transform:translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.08),
+    inset 0 2px 6px rgba(0,0,0,.45),
+    0 0 10px rgba(155,77,255,.22);
+}
+#forge .fg-chip.is-in{
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.14),
+    0 0 0 1px rgba(155,77,255,.45),
+    0 0 16px rgba(155,77,255,.32);
+}
+#forge .fg-chip.is-ss{
+  background:
+    linear-gradient(180deg,rgba(185,166,255,.08),rgba(255,255,255,0) 28%),
+    linear-gradient(180deg,#17171f 0%,#12121a 58%,#0d0d14 100%) padding-box,
+    linear-gradient(135deg,#e8e7ef 0%,#c9b3ff 46%,#7a4de0 100%) border-box;
+}
+#forge .fg-chip.is-oos,#forge .fg-chip.is-soon{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+#forge .fg-chip-t{align-items:flex-start;gap:8px}
+#forge .fg-chip-n{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;flex:1 1 auto}
+#forge .fg-chip-t b{
+  min-width:0;
+  font:700 .9rem/1.15 var(--nx-head);
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  color:#f7f5ff;
+  text-shadow:0 1px 0 rgba(0,0,0,.55);
+  overflow-wrap:anywhere;
+}
+#forge .fg-aka,#forge .fg-pop-aka{
+  display:block;
+  margin:0;
+  font:400 .55rem/1 var(--f-brand);
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:#c9b3ff;
+  white-space:nowrap;
+}
+#forge .fg-pop-aka{margin:2px 40px 10px 0;color:#c9b3ff}
+#forge .fg-pop-t{margin-bottom:0}
+#forge .fg-chip-t .fg-price,
+#forge .fg-chip-t .fg-price b{
+  flex:none;
+  font:600 .8rem/1.2 var(--nx-head);
+  letter-spacing:.01em;
+  white-space:nowrap;
+  color:#e4dff8;
+  background-image:none;
+  -webkit-text-fill-color:#e4dff8;
+  text-shadow:0 0 10px rgba(185,166,255,.25);
+}
+#forge .fg-chip .fg-badge{
+  align-self:stretch;
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  margin-top:2px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#forge .fg-sz{
+  border-radius:12px;
+  border:1px solid transparent;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.04),transparent 30%),
+    linear-gradient(180deg,#17171f,#101018) padding-box,
+    linear-gradient(135deg,#dcdce8,#9b4dff) border-box;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  transition:box-shadow .2s ease,background .2s ease;
+}
+#forge .fg-sz.on{
+  background:
+    linear-gradient(180deg,rgba(185,166,255,.1),transparent 46%),
+    linear-gradient(180deg,#19162a,#12101c) padding-box,
+    linear-gradient(135deg,#eeeef6,#9b4dff) border-box;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 14px rgba(155,77,255,.24);
+}
+#forge .fg-sz-p,
+#forge .fg-sz-p b{
+  color:#e4dff8;
+  background-image:none;
+  -webkit-text-fill-color:#e4dff8;
+}
+#forge .fg-pop-go{
+  box-shadow:0 8px 22px rgba(110,80,255,.38),inset 0 1px 0 rgba(255,255,255,.28);
+  transition:box-shadow .2s ease,transform .16s ease,filter .2s ease;
+}
+#forge .fg-pop-go:hover{
+  box-shadow:0 10px 28px rgba(110,80,255,.5),inset 0 1px 0 rgba(255,255,255,.35);
+}
+#forge .fg-pop-go:active{transform:translateY(1px)}
+html.is-vip #forge .fg-chip-t .fg-price b.vipp,
+html.is-vip #forge .fg-sz-p b.vipp{
+  color:transparent;
+  background-image:var(--vip-price);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  text-shadow:none;
+  filter:drop-shadow(0 0 5px var(--vip-price-glow));
+}
+@media (prefers-reduced-motion:reduce){
+  #forge .fg-chip,#forge .fg-sz,#forge .fg-pop-go{transition:none}
+  #forge .fg-chip:active,#forge .fg-pop-go:active{transform:none}
+}
