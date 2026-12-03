@@ -1,4 +1,4 @@
-/* site-extras-2: holographic vial labels, power-on section reveals, 3D best-seller display case, chrome cursor.
+/* site-extras-2: holographic vial labels, power-on section reveals, 3D best-seller display case.
    Visual only: reads the page but never changes prices, the cart, the order text or any data line.
    No network requests. Off or static under prefers-reduced-motion. EN + ES. */
 (() => {
@@ -16,8 +16,8 @@
   const BLOCK = /testosterone|nvleq|anavar|havoc|trenbolone|nandrolone|boldenone|oxandrolone|masteron|primobolan|semaglutide|cockbomb|\bhgh\b|somatropin|191aa|nvl-h|j2941|hulk|nightfall|\bhcg\b|\d\s*iu\b/i;
   const langCbs = []; new MutationObserver(() => langCbs.forEach((f) => { try { f(); } catch (e) {} })).observe(H, {attributes: true, attributeFilter: ["lang"]});
 
-  const start = () => { for (const f of [holo, reveals, showcase, cursor]) try { f(); } catch (e) { console.warn("extras2", f.name, e); } };
-  { const l = mk("link"); l.rel = "stylesheet"; l.href = "assets/extras2.css?v=2"; let go = false; const run = () => { if (go) return; go = true; start(); }; l.onload = run; l.onerror = () => {}; D.head.append(l); }
+  const start = () => { for (const f of [holo, reveals, showcase]) try { f(); } catch (e) { console.warn("extras2", f.name, e); } };
+  { const l = mk("link"); l.rel = "stylesheet"; l.href = "assets/extras2.css?v=3"; let go = false; const run = () => { if (go) return; go = true; start(); }; l.onload = run; l.onerror = () => {}; D.head.append(l); }
 
   /* ---------- 1. Holographic vial labels ----------
      A foil layer sits over the label of each vial photo / SVG vial (color-dodge, so the black panel and the white type stay put and only the
@@ -175,35 +175,4 @@
     paint(); setTimeout(run, 700);
   }
 
-  /* ---------- 4. Chrome cursor ----------
-     Mouse / fine pointers only. The arrow is moved inside the pointermove handler itself (no easing), so it never trails the real pointer;
-     only the faint purple trail eases behind it. Over text fields, links, buttons and other controls the native cursor comes back (I-beam, hand).
-     Off on touch, reduced motion, forced colors, and the moment a touch or pen tap is seen. */
-  function cursor() {
-    const mq = matchMedia("(hover: hover) and (pointer: fine)"), fc = matchMedia("(forced-colors: active)");
-    if (!mq.matches || still() || fc.matches) return;
-    const NATIVE = 'a,button,input,textarea,select,label,summary,option,iframe,[role="button"],[role="tab"],[role="link"],[role="option"],[role="slider"],[contenteditable],[tabindex]:not([tabindex="-1"])';
-    const cu = mk("div", "x2-cu"); cu.setAttribute("aria-hidden", "true");
-    cu.innerHTML = '<svg viewBox="0 0 22 28"><defs><linearGradient id="x2c-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#cfd2de"/><stop offset=".5" stop-color="#6e7184"/><stop offset=".7" stop-color="#eceef6"/><stop offset="1" stop-color="#8d90a4"/></linearGradient></defs><path d="M1.5 1.5v21.2l5.6-5.2 3.7 8.6 3.6-1.6-3.6-8.4 7.7-.3z" fill="url(#x2c-g)" stroke="#1a1626" stroke-width="1.3" stroke-linejoin="round"/><path d="M3.4 5.2v13" stroke="#fff" stroke-opacity=".8" stroke-width=".9" stroke-linecap="round"/><path d="M1.5 1.5v21.2l5.6-5.2" fill="none" stroke="#b58bff" stroke-opacity=".7" stroke-width=".6"/></svg>';
-    const NT = 6, tr = []; for (let i = 0; i < NT; i++) { const t = mk("i", "x2-tr"); t.setAttribute("aria-hidden", "true"); t.style.setProperty("--o", (.42 * (1 - i / NT)).toFixed(2)); t.style.width = t.style.height = (8 - i * .8).toFixed(1) + "px"; tr.push({el: t, x: -100, y: -100}); }
-    let x = -100, y = -100, raf = 0, on = false, live = true, overNative = false;
-    const enable = () => { D.body.append(cu, ...tr.map((t) => t.el)); H.classList.add("x2-cur"); };
-    const disable = () => { live = false; H.classList.remove("x2-cur"); cu.remove(); tr.forEach((t) => t.el.remove()); };
-    const show = (v) => { if (v === on) return; on = v; cu.classList.toggle("on", v); for (const t of tr) t.el.classList.toggle("on", v); };
-    const step = () => { raf = 0; let px = x, py = y, moving = false;
-      for (let i = 0; i < NT; i++) { const t = tr[i], k = .42 - i * .03; t.x += (px - t.x) * k; t.y += (py - t.y) * k; if (Math.abs(px - t.x) + Math.abs(py - t.y) > .3) moving = true; t.el.style.transform = `translate3d(${t.x.toFixed(1)}px,${t.y.toFixed(1)}px,0)`; px = t.x; py = t.y; }
-      if (moving) raf = requestAnimationFrame(step); };
-    D.addEventListener("pointermove", (e) => { if (!live) return; if (e.pointerType !== "mouse") { if (e.pointerType === "touch") disable(); return; }
-      x = e.clientX; y = e.clientY; cu.style.transform = `translate3d(${x}px,${y}px,0)`;
-      const tg = e.target, nat = !!(tg && tg.closest && tg.closest(NATIVE)); overNative = nat;
-      if (!on && !nat) for (const t of tr) { t.x = x; t.y = y; }
-      show(!nat); if (!raf) raf = requestAnimationFrame(step); }, {passive: true, capture: true});
-    D.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" || e.pointerType === "pen") disable(); }, {passive: true, capture: true});
-    D.addEventListener("mouseout", (e) => { if (!e.relatedTarget) show(false); }, {passive: true});
-    W.addEventListener("blur", () => show(false));
-    const off = () => { if (!mq.matches || still() || fc.matches) disable(); };
-    for (const m of [mq, RM, fc]) m.addEventListener ? m.addEventListener("change", off) : m.addListener(off);
-    enable();
-    API.cursor = {el: cu, get on() { return on; }, get live() { return live; }, get overNative() { return overNative; }};
-  }
 })();

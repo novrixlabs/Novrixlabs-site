@@ -1,4 +1,4 @@
-/* site-extras-2: holo vial labels, power-on reveals, 3D display case, chrome cursor.
+/* site-extras-2: holo vial labels, power-on reveals, 3D display case.
    Visual only. Every rule is scoped to x2-* classes that assets/extras2.js adds, so with no JS nothing here applies. */
 
 /* ---------- 1. Holographic vial labels ---------- */
@@ -57,18 +57,5 @@
 .x2-hint2::before{content:"\21C6";margin-right:5px;opacity:.85}
 @media (max-width:599px){.x2-plat{bottom:24px;height:44px;width:94%}}
 
-/* ---------- 4. Chrome cursor (fine pointers only) ---------- */
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-html.x2-cur,html.x2-cur body,html.x2-cur body *:not(:is(a,button,input,textarea,select,label,summary,option,iframe,[role="button"],[role="tab"],[role="link"],[role="option"],[role="slider"],[contenteditable],[tabindex]:not([tabindex="-1"]))):not(:is(a,button,label,summary,[role="button"],[role="tab"],[role="link"],[contenteditable]) *){cursor:none}
-html.x2-cur .x2-case .nxshelf-stage{cursor:none}
-}
-.x2-cu{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:22px;height:28px;margin:0;transform:translate3d(-100px,-100px,0);opacity:0;transition:opacity .12s linear;
-  filter:drop-shadow(0 0 3px rgba(155,77,255,.85)) drop-shadow(0 1px 1px rgba(0,0,0,.7))}
-.x2-cu.on{opacity:1}
-.x2-cu svg{display:block;width:100%;height:100%}
-.x2-tr{position:fixed;left:0;top:0;z-index:2147483646;pointer-events:none;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;opacity:0;
-  background:radial-gradient(circle,rgba(226,210,255,.95),rgba(155,77,255,.6) 45%,rgba(155,77,255,0) 72%);transform:translate3d(-100px,-100px,0)}
-.x2-tr.on{opacity:var(--o,.5)}
-
-@media (prefers-reduced-motion:reduce){.x2-rv{opacity:1!important;transform:none!important}.x2-pw{animation:none!important}.x2-holo{animation:none!important}.x2-cu,.x2-tr{display:none!important}}
-@media (forced-colors:active){.x2-cu,.x2-tr,.x2-holo{display:none!important}}
+@media (prefers-reduced-motion:reduce){.x2-rv{opacity:1!important;transform:none!important}.x2-pw{animation:none!important}.x2-holo{animation:none!important}}
+@media (forced-colors:active){.x2-holo{display:none!important}}

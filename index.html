@@ -8103,6 +8103,24 @@ html.nx-filters-on .nxh-filters{border-color:rgba(185,166,255,.7);background:rgb
   #nxgrid article.nxc.nxc2 .nxc-b{padding:8px 12px 10px!important}
 }
 
+/* vial-fit: tablet and desktop show the whole vial inside the plate, with room
+   for the cap and for the BEST SELLER / purity badges. Phone (<768px) is unchanged. */
+@media (min-width:768px){
+  #nxgrid article.nxc.nxc2 > .nxc-plate.nxph{
+    aspect-ratio:4/5!important;
+    box-sizing:border-box;
+    padding:0;
+  }
+  #nxgrid article.nxc.nxc2 > .nxc-plate.nxph img{
+    object-fit:contain;
+    object-position:50% 50%;
+  }
+  #nxgrid article.nxc.nxc2:hover > .nxc-plate.nxph img,
+  #nxgrid article.nxc.nxc2:focus-within > .nxc-plate.nxph img{
+    transform:scale(1.03);
+  }
+}
+
 #nxh-salepop{
   display:none;position:fixed;z-index:80;left:12px;right:12px;padding:12px 14px;border-radius:12px;
   background:#1a1624;border:1px solid rgba(240,215,138,.35);color:#e6dfc8;font-size:.82rem;line-height:1.4;
