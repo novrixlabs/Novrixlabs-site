@@ -4829,6 +4829,24 @@ body.nx-co-on #nx-toast{opacity:0!important;pointer-events:none!important}
   }
 }
 </style>
+<style id="nx-card-mg">
+/* shop-card strength: a small chrome-violet pill under the product name (from DATA sizes). */
+#nxgrid article.nxc.nxc2 .nxc-str{
+  align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;
+  max-width:100%;box-sizing:border-box;margin:1px 0 0;padding:2px 8px;min-height:18px;
+  border-radius:999px;
+  background:linear-gradient(180deg,rgba(36,32,52,.95),rgba(14,12,22,.98));
+  border:1px solid rgba(185,166,255,.42);
+  box-shadow:0 0 8px rgba(123,63,228,.22),inset 0 1px 0 rgba(255,255,255,.16);
+  color:#e6dff8;
+  font:700 .68rem/1.15 var(--f-body),Inter,system-ui,sans-serif;
+  letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  pointer-events:none;
+}
+@media (min-width:900px){
+  #nxgrid article.nxc.nxc2 .nxc-str{min-height:20px;padding:2px 9px;font-size:.7rem}
+}
+</style>
 <style id="alias-tags">
 /* Display-only alias pills (RETA / TIRZ). Same family as Batch verified. */
 .nx-alias{
@@ -6216,16 +6234,38 @@ const NOPROMO = /^hcg$/i;
 const okDose = (it, d) => !BLOCK.test(it.name + " " + d.dose + " " + (d.ids || []).join(" ")) && (!/\biu\b/i.test(d.dose) || NOPROMO.test(it.name));
 const SL = {in: "In stock", low: "Low stock", soon: "Restocking", out: "Out of stock"};
 const dz = (d) => String(d.dose).replace(/\s*vial$/i, "");
+const sizeUnit = (u) => {
+  const t = String(u || "").replace(/\s+/g, " ").trim();
+  const low = t.toLowerCase();
+  if (low === "iu") return "IU";
+  if (low === "mg" || low === "mcg" || low === "ml") return low;
+  return t;
+};
+const parseSz = (s) => {
+  const m = String(s).trim().match(/^([\d,]+(?:\.\d+)?)\s*(.*)$/);
+  if (!m) return null;
+  const n = parseFloat(m[1].replace(/,/g, ""));
+  if (!Number.isFinite(n)) return null;
+  return {n, u: sizeUnit(m[2]), src: m[1]};
+};
+const fmtSz = (n, src) => {
+  if (Number.isInteger(n) && /[,\s]/.test(String(src || ""))) return n.toLocaleString("en-US");
+  if (Number.isInteger(n)) return String(n);
+  return String(n);
+};
+const sizeLabel = (p) => fmtSz(p.n, p.src) + (p.u ? " " + p.u : "");
 const sizeSpan = (rec) => {
   const zs = rec.doses.map(dz);
-  if (zs.length <= 1) return zs[0] || "";
-  const parsed = zs.map((s) => { const m = String(s).match(/^([\d.]+)\s*(.*)$/); return m ? {n: +m[1], u: (m[2] || "").trim()} : null; });
+  if (!zs.length) return "";
+  const parsed = zs.map(parseSz);
+  if (zs.length === 1) return parsed[0] ? sizeLabel(parsed[0]) : zs[0];
   if (parsed.every((x) => x && x.u === parsed[0].u)) {
     const lo = Math.min(...parsed.map((x) => x.n)), hi = Math.max(...parsed.map((x) => x.n));
-    const fmt = (n) => (Number.isInteger(n) ? String(n) : String(n));
-    return fmt(lo) + "\u2013" + fmt(hi) + parsed[0].u;
+    const u = parsed[0].u, src = parsed.find((x) => x.n === lo)?.src;
+    if (lo === hi) return fmtSz(lo, src) + (u ? " " + u : "");
+    return fmtSz(lo, src) + "\u2013" + fmtSz(hi, parsed.find((x) => x.n === hi)?.src) + (u ? " " + u : "");
   }
-  return zs.join(" \u00b7 ");
+  return parsed.map((p, i) => p ? sizeLabel(p) : zs[i]).join(" \u00b7 ");
 };
 const keyOf = (it, d) => it.name + " " + d.dose;
 const ITEMS = [], BY = new Map();
@@ -6360,6 +6400,7 @@ function card(rec, i) {
     if (rep) { const bub = mk("span", "nxcoa"); bub.title = "HPLC purity"; bub.setAttribute("aria-label", "HPLC purity"); bub.append(mk("span", "nxcoa-ck", "\u2713"), mk("span", null, String(rep.purity))); pl.append(bub); } }
   const b = mk("div", "nxc-b"), h3 = mk("h3", rec.it.name.length > 16 ? "long" : null, rec.it.name);
   b.append(h3); { const tag = aliasTag(rec); if (tag) h3.after(tag); }
+  { const lab = sizeSpan(rec); if (lab) { const sz = mk("span", "nxc-str", lab); sz.setAttribute("data-noes", ""); (b.querySelector(".nx-alias") || h3).after(sz); } }
   b.append(priceSpan(rec));
   const pill = mk("span", "nxc-tag");
   pill.classList.add("st-" + rec.s); pill.append(mk("i", "nxdot nx-" + rec.s), mk("span", null, SL[rec.s]));
