@@ -8695,7 +8695,7 @@ html.nx-slim #nxh .nxh-em{width:22px;height:28px}
     const top = mk("span", "xmt-top"); top.append(mk("b", "xmt-n", String(E.n)), mk("span", "xmt-d", XMD.date(E.d))); 
     const body = mk("span", "xmt-b"); if (fin) body.append(mk("em", "xmt-f", tx("finale")));
     if (st === "locked") { body.append(svg(LOCK), mk("span", "xmt-s", tx("unlocks") + " " + XMD.date(E.d))); if (XMD.tomorrow() && idx === 0) body.append(mk("span", "xmt-c", tx("tomorrow"))); }
-    else if (st === "past") { body.append(svg(FLAKE), mk("span", "xmt-s", tx("opened")), mk("span", "xmt-l", fin ? tx("third") : E.label)); if (E.refx2) body.append(mk("span", "xmt-c", tx("ref"))); }
+    else if (st === "past") { body.append(svg(FLAKE), mk("span", "xmt-s", tx("opened")), mk("span", "xmt-l", fin ? tx("third") : E.label)); }
     else { body.append(mk("span", "xmt-s xmt-now", tx("today")), mk("span", "xmt-h", fin ? tx("third") : (E.pct || XMD.daily) + (XMD.es() ? "% dto." : "% off")), mk("span", "xmt-l", fin ? tx("buy2") : E.label)); if (E.refx2) body.append(mk("span", "xmt-c", tx("ref"))); body.append(mk("span", "xmt-go", tx("shop"))); }
     t.append(top, body); t.setAttribute("aria-label", tx("day") + " " + E.n + ", " + XMD.date(E.d) + ": " + (st === "locked" ? tx("unlocks") + " " + XMD.date(E.d) : st === "past" ? tx("opened") : XMD.dealText(E)));
     if (st === "open") t.addEventListener("click", () => shopToday(E)); return t; }
