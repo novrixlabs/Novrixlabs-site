@@ -954,3 +954,59 @@ body.fg-how-on{overflow:hidden}
   .fg-how,.fg-how-scrim,.fg-sug-panel,.fg-sug-tog i,.fg-how-go{transition:none}
   .fg-how-go:active{transform:none}
 }
+
+/* ===== Forge product-name lettering, variant B "Atelier" (Fraunces, title case, warm silver + violet glint) ===== */
+@font-face{font-family:"NX Fraunces";font-style:normal;font-weight:500 650;font-display:swap;src:url(fonts/forge-fraunces.woff2) format("woff2")}
+#forge{--fg-silver:linear-gradient(100deg,#f8f3ea 0%,#e3dde8 44%,#cdb9ff 55%,#f4eee6 63%,#d0c9d9 100%)}
+#forge .fg-chip{
+  box-shadow:
+    inset 0 1px 0 rgba(255,238,214,.17),
+    inset 0 0 0 1px rgba(255,255,255,.02),
+    inset 0 -1px 0 rgba(0,0,0,.45),
+    0 1px 1px rgba(0,0,0,.4),
+    0 8px 14px -10px rgba(0,0,0,.7);
+}
+#forge .fg-chip::after{
+  content:"";position:absolute;inset:1px;border-radius:11px;pointer-events:none;z-index:0;opacity:0;
+  background:linear-gradient(100deg,transparent 40%,rgba(255,236,208,.13) 49%,rgba(190,160,255,.16) 53%,transparent 61%);
+  background-size:260% 100%;background-position:90% 0;
+}
+#forge .fg-chip-n > b{
+  font:560 .98rem/1.2 "NX Fraunces",Georgia,"Times New Roman",serif;
+  letter-spacing:.004em;
+  text-transform:none;
+  font-variant-numeric:lining-nums;
+  background:var(--fg-silver);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  text-shadow:none;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(155,77,255,.2));
+  text-rendering:geometricPrecision;overflow-wrap:break-word;word-break:normal;
+}
+#forge .fg-pop-t{
+  font:580 1.3rem/1.2 "NX Fraunces",Georgia,"Times New Roman",serif;
+  letter-spacing:.004em;
+  text-transform:none;
+  font-variant-numeric:lining-nums;
+  background:var(--fg-silver);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  text-shadow:none;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(155,77,255,.26));
+  text-rendering:geometricPrecision;overflow-wrap:break-word;word-break:normal;
+}
+#forge .fg-slot-lab b{
+  font:560 .76rem/1.15 "NX Fraunces",Georgia,"Times New Roman",serif;
+  letter-spacing:.004em;
+  text-transform:none;
+  color:#f3eee9;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  #forge .fg-chip:not(.is-oos):not(.is-soon):hover::after{opacity:1;animation:fg-sweep .95s cubic-bezier(.3,.1,.2,1) forwards}
+  @keyframes fg-sweep{from{background-position:90% 0}to{background-position:10% 0}}
+}
+
+#forge .fg-slot-lab b{overflow-wrap:break-word;word-break:normal;hyphens:manual}
+
+#forge .fg-sz-i b{font:560 .98rem/1.2 "NX Fraunces",Georgia,"Times New Roman",serif;letter-spacing:.004em;color:#f6f1ea;font-variant-numeric:lining-nums;text-rendering:geometricPrecision}
+#forge .fg-sz-p{font:600 .98rem/1.1 "NX Fraunces",Georgia,"Times New Roman",serif;font-variant-numeric:lining-nums;text-rendering:geometricPrecision}
