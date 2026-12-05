@@ -1278,12 +1278,12 @@ article.nxc.xm-hl{outline:2px solid #bfe4ff;outline-offset:3px;box-shadow:0 0 0 
    daily    = default % off for daily days (25 = the 25% order cap; a day can set its own pct). refx2 = double-referral-credit day (display only; BOH issues the credit).
    finale   = the 3-for-2 allowlist (ONE array, swap freely) and maxFree (most free vials per order).
    show     = ET window the calendar and banner are visible (inclusive). Outside it the whole thing is off and the site behaves exactly as before.
-   shipBy   = last ET day the "paid by ... ships in time for Christmas" line shows (through 11:59 PM ET).
+   shipBy   = THE ONE cutoff constant: the banner/cart line reads "Paid by <this date> ships UPS 2-Day in time for Christmas." (EN + ES built from it) and hides after it (11:59 PM ET). Swap "2026-12-21" for "2026-12-18" if the cutoff moves.
    Every deal is a better-of: the cart gets the lower of (calendar deal) or (normal pricing: bulk tiers, VIP, codes, item sales), never both.
    Preview flags: ?xmasday=YYYY-MM-DD simulates that ET day (noon ET; sessionStorage; also drives Date for the rest of the page), ?xmas=1 = Dec 13, ?xmas=0 clears. */
 const XMD = {
   name: "12 Days of Novrix", show: ["2026-12-09", "2026-12-21"], daily: 25, shipBy: "2026-12-21",
-  shipMsg: "Paid by Dec 21 ships UPS 2-Day in time for Christmas.", previewDefault: "2026-12-13",
+  previewDefault: "2026-12-13",
   finale: {name: "Third One\u2019s On Us", badge: "3-for-2", maxFree: 2,
     list: ["BPC-157 10mg", "Ipamorelin 10mg", "Semax 10mg", "Selank 10mg", "DSIP 10mg", "Kisspeptin-10 10mg", "GHK-Cu 100mg", "CJC-1295 (no DAC) & Ipamorelin 10mg vial", "Cartalax 20mg", "NAD+ (buffered) 1000mg", "5-Amino-1MQ 50mg", "KLOW 80mg", "Tri-Heal blend 30mg", "NVL-R3 10mg", "NVL-R3 20mg", "NVL-R3 30mg", "NVL-R3 40mg"]},
   days: [
@@ -1299,6 +1299,8 @@ const XMD = {
     {n: 10, d: "2026-12-19", kind: "finale"}, {n: 11, d: "2026-12-20", kind: "finale"}, {n: 12, d: "2026-12-21", kind: "finale"}
   ]
 };
+{ const MEN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"], p = XMD.shipBy.split("-").map(Number);
+  XMD.shipMsg = "Paid by " + MEN[p[1] - 1] + " " + p[2] + " ships UPS 2-Day in time for Christmas."; XMD.shipEs = "Pagado antes del " + p[2] + " de " + MES[p[1] - 1] + ", sale por UPS 2-Day y llega a tiempo para Navidad."; }
 (() => {
   const K = "novrix-xmasday", D0 = Date, ymd = (ms) => new D0(ms).toLocaleDateString("en-CA", {timeZone: "America/New_York"});
   let sim = ""; try { const q = new URLSearchParams(location.search), xd = q.get("xmasday"), x1 = q.get("xmas");
@@ -1316,7 +1318,7 @@ const XMD = {
     "Day": ["Day", "D\u00eda"], "off": ["off", "de descuento"], "today": ["today", "hoy"], "Finale": ["Finale", "Gran final"],
     "Buy 2, get the 3rd free": ["Buy 2, get the 3rd free", "Compra 2 y el 3.\u00ba va gratis"], "Double referral credit": ["Double referral credit", "Cr\u00e9dito de referido doble"],
     "Third One\u2019s On Us": ["Third One\u2019s On Us", "El tercero va por nuestra cuenta"], "12 Days of Novrix": ["12 Days of Novrix", "Los 12 d\u00edas de Novrix"],
-    "Paid by Dec 21 ships UPS 2-Day in time for Christmas.": ["Paid by Dec 21 ships UPS 2-Day in time for Christmas.", "Pagado antes del 21 de dic, sale por UPS 2-Day y llega a tiempo para Navidad."]
+    [XMD.shipMsg]: [XMD.shipMsg, XMD.shipEs]
   };
   XMD.t = (k) => (T[k] || [k, k])[es() ? 1 : 0]; XMD.es = es;
   XMD.date = (d, long) => { const [y, m, dd] = d.split("-").map(Number); return es() ? dd + " " + MS[m - 1] : MO[m - 1] + " " + dd; };
@@ -2805,7 +2807,7 @@ const xmDaily = (k) => { const E = xmE(); return E && E.kind === "daily" && xmas
 (() => { const X = window.NX_ES; if (!X) return; const T = {
 "Third One\u2019s On Us": "El tercero va por nuestra cuenta",
 "Buy 2, get the 3rd free": "Compra 2 y el 3.\u00ba va gratis",
-"Paid by Dec 21 ships UPS 2-Day in time for Christmas.": "Pagado antes del 21 de dic, sale por UPS 2-Day y llega a tiempo para Navidad.",
+[XMD.shipMsg]: XMD.shipEs,
 "3-for-2": "3x2", "FREE": "GRATIS",
 "Add 1 more eligible vial to get one free": "Agrega 1 vial elegible m\u00e1s y lleva uno gratis",
 "Add 2 more eligible vials to get one free": "Agrega 2 viales elegibles m\u00e1s y lleva uno gratis",
