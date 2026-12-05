@@ -38,7 +38,7 @@
     const T = NX.totals(); if (!T || !T.n) return null;
     const saleT = NX.saleOn && NX.SALE && Array.isArray(NX.SALE.tiers) && (!NX.SALE.minSub || T.sub >= NX.SALE.minSub) ? NX.SALE.tiers : [];
     const cap = NX.DCAP, capPct = Math.round(cap * 100);
-    const off = (T.vip || 0) + (T.crew || 0) + (T.deal || 0) + (T.disc || 0) + (T.so || 0) + (T.ref || 0) - (T.lift || 0);
+    const off = (T.vip || 0) + (T.crew || 0) + (T.deal || 0) + (T.disc || 0) + (T.so || 0) + (T.wl || 0) + (T.ref || 0) - (T.lift || 0);
     const base = T.reg || T.sub;
     const atCap = T.capped || off >= base * cap - 0.004;
     const cands = []; for (const [m, pc] of NX.MULTI.tiers) if (T.mn < m && pc > T.pct) cands.push([m - T.mn, pc]);

@@ -1042,7 +1042,7 @@
   function paintMeters() {
     const T = kitTotals();
     const totEl = $("#fg-total"), savEl = $("#fg-save");
-    const save = Math.round((T.vip + T.deal + T.disc + T.ref + T.so) * 100) / 100;
+    const save = Math.round((T.vip + T.deal + T.disc + T.ref + T.so + (T.wl || 0)) * 100) / 100;
     tween(od.shownT, T.after, totEl);
     tween(od.shownS, save, savEl);
     od.shownT = T.after; od.shownS = save;
