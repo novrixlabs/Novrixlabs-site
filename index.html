@@ -1280,8 +1280,8 @@ article.nxc.xm-hl{outline:2px solid #bfe4ff;outline-offset:3px;box-shadow:0 0 0 
    finale   = the 3-for-2 allowlist (ONE array, swap freely) and maxFree (most free vials per order).
    show     = ET window the calendar and banner are visible (inclusive). Outside it the whole thing is off and the site behaves exactly as before.
    shipBy   = THE ONE cutoff constant: the banner/cart line reads "Paid by <this date> ships UPS 2-Day in time for Christmas." (EN + ES built from it) and hides after it (11:59 PM ET). Swap "2026-12-21" for "2026-12-18" if the cutoff moves.
-   Every deal is a better-of: the cart gets the lower of (calendar deal) or (normal pricing: bulk tiers, VIP, codes, item sales), never both.
-   Preview flags: ?xmasday=YYYY-MM-DD simulates that ET day (noon ET; sessionStorage; also drives Date for the rest of the page), ?xmas=1 = Dec 13, ?xmas=0 clears. */
+   Pricing follows the BOH holiday12 spec: featured / free+grouped units never stack with bulk tiers, VIP or the typed code; every other line prices as usual.
+   Preview flags: ?xmasday=YYYY-MM-DD simulates that ET day (noon ET; URL only, never stored; also drives Date for the rest of the page), ?xmas=1 = Dec 13, ?xmas=0 clears. */
 const XMD = {
   name: "12 Days of Novrix", show: ["2026-12-09", "2026-12-21"], daily: 25, codeOnDealOfMonth: true, shipBy: "2026-12-21",
   previewDefault: "2026-12-13",
@@ -1305,8 +1305,8 @@ const XMD = {
 (() => {
   const K = "novrix-xmasday", D0 = Date, ymd = (ms) => new D0(ms).toLocaleDateString("en-CA", {timeZone: "America/New_York"});
   let sim = ""; try { const q = new URLSearchParams(location.search), xd = q.get("xmasday"), x1 = q.get("xmas");
-    if (x1 === "0" || xd === "off") sessionStorage.removeItem(K); else if (/^\d{4}-\d{2}-\d{2}$/.test(xd || "")) sessionStorage.setItem(K, xd); else if (x1 === "1") sessionStorage.setItem(K, XMD.previewDefault);
-    sim = sessionStorage.getItem(K) || ""; } catch (e) {}
+    sessionStorage.removeItem(K); /* the preview day lives ONLY in the URL (?xmasday= / ?xmas=1): nothing is remembered, so a normal visit never shows the preview row or a fake date */
+    sim = (x1 === "0" || xd === "off") ? "" : /^\d{4}-\d{2}-\d{2}$/.test(xd || "") ? xd : x1 === "1" ? XMD.previewDefault : ""; } catch (e) {}
   if (sim && !isNaN(D0.parse(sim + "T17:00:00Z"))) { const off = D0.parse(sim + "T17:00:00Z") - D0.now(); /* simulated day, 12:00 PM ET: the whole page (sales, cutoffs, deals) sees that day */
     function SD(...a) { return a.length ? new D0(...a) : new D0(D0.now() + off); } SD.prototype = D0.prototype; SD.now = () => D0.now() + off; SD.parse = D0.parse; SD.UTC = D0.UTC; window.Date = SD; } else sim = "";
   const now = () => ymd(Date.now());
@@ -2815,11 +2815,11 @@ const xmDaily = (k) => { const E = xmE(); return E && E.kind === "daily" && xmas
 "Add 2 more eligible vials to get one free": "Agrega 2 viales elegibles m\u00e1s y lleva uno gratis",
 "Third One\u2019s On Us applied. It replaces bulk, VIP and deal pricing on the eligible vials.": "El tercero va por nuestra cuenta aplicado. Reemplaza el precio por volumen, VIP y de oferta en los viales elegibles.",
 "Better price applied: your regular discount beats Third One\u2019s On Us on this cart. The two don\u2019t combine.": "Precio mejor aplicado: tu descuento habitual supera El tercero va por nuestra cuenta en este carrito. Las dos ofertas no se combinan.",
-"Better price applied: your regular discount beats today\u2019s deal on this cart. The two don\u2019t combine.": "Precio mejor aplicado: tu descuento habitual supera la oferta de hoy en este carrito. Las dos ofertas no se combinan.",
+"Today\u2019s deal isn\u2019t added to these items: your current price is already lower.": "La oferta de hoy no se suma a estos art\u00edculos: tu precio actual ya es menor.",
 "Double referral credit today: referral credit on referred first orders paid today is doubled.": "Cr\u00e9dito de referido doble hoy: el cr\u00e9dito por pedidos de referidos pagados hoy se duplica."
 }; for (const k in T) if (!(k in X.t)) X.t[k] = T[k];
   X.a = X.a || {}; X.a["Third One\u2019s On Us: buy 2, get the 3rd free"] = "El tercero va por nuestra cuenta: compra 2 y el 3.\u00ba va gratis"; X.a["Day deal"] = "Oferta del d\u00eda";
-  X.rx = X.rx || []; X.rxF = X.rxF || []; X.rxF.push(["^Code ([A-Z0-9]+) saved\\. Today\u2019s deal is the better price on these items\\.$", "C\u00f3digo $1 guardado. La oferta de hoy es el mejor precio en estos art\u00edculos."], ["^Third One\u2019s On Us \\((\\d+) free\\)$", "El tercero va por nuestra cuenta ($1 gratis)"], ["^Day (\\d+) deal \\((\\d+)% off\\)$", "Oferta del d\u00eda $1 ($2% de descuento)"], ["^Day (\\d+) deal$", "Oferta d\u00eda $1"],
+  X.rx = X.rx || []; X.rxF = X.rxF || []; X.rxF.push(["^Code ([A-Z0-9]+) saved\\. It doesn\u2019t apply to today\u2019s deal items\\.$", "C\u00f3digo $1 guardado. No se aplica a los art\u00edculos de la oferta de hoy."], ["^Third One\u2019s On Us \\((\\d+) free\\)$", "El tercero va por nuestra cuenta ($1 gratis)"], ["^Day (\\d+) deal \\((\\d+)% off\\)$", "Oferta del d\u00eda $1 ($2% de descuento)"], ["^Day (\\d+) deal$", "Oferta d\u00eda $1"],
     ["^Day (\\d+) deal applied\\. It replaces bulk, VIP and other discounts on the featured items\\.$", "Oferta del d\u00eda $1 aplicada. Reemplaza el descuento por volumen, VIP y otros en los art\u00edculos destacados."]); })();
 const ntSub = (P) => [...picks.keys()].filter((k) => NOTIER.has(k)).reduce((a, k) => a + qty(k) * (P[k] || 0), 0);
 const multiN = () => XN + [...picks.keys()].filter((k) => !MULTI.skip.test(k)).reduce((a, k) => a + qty(k), 0);
@@ -2966,7 +2966,7 @@ function vipRefRow() { // VIPs can stack a friend's $10 under the 25% cap (owner
 }
 function promoRow() {
   const T = totals(), L = CREWON ? "Crew" : "VIP", c = PROMOK, r = el("div", "codeb-r promo-r");
-  const txt = (T.wlSt === "on" && T.xm > 0 && !(T.wl > 0)) ? "Code " + c + " saved. Today\u2019s deal is the better price on these items." : T.wlSt === "on" ? "Code " + c + " applied" + (T.wl > 0 ? " \u00b7 saving " + moneyUI(T.wl) : "")
+  const txt = (T.wlSt === "on" && T.xm > 0 && !(T.wl > 0)) ? "Code " + c + " saved. It doesn\u2019t apply to today\u2019s deal items." : T.wlSt === "on" ? "Code " + c + " applied" + (T.wl > 0 ? " \u00b7 saving " + moneyUI(T.wl) : "")
     : T.wlSt === "vip" ? "Code " + c + " is not added: your " + L + " pricing is already better."
     : T.wlSt === "tier" ? "Code " + c + " is not added: your bulk discount is already better."
     : T.sub > 0 ? "Code " + c + " saved. Add " + moneyUI(Math.round((PROMOC.min - T.sub) * 100) / 100) + " more to reach the $" + PROMOC.min + " minimum."
@@ -3006,7 +3006,7 @@ const nxItems = (n) => ((document.documentElement.lang || "").toLowerCase().star
 function xmFreeRow(k, f) { const r = el("div", "cl-xm"), a = el("span", "xm-l"), nm = el("span", "xm-n", f + "\u00d7 " + k), pr = el("span", "xm-p"); nm.setAttribute("data-noes", ""); a.append(el("span", "xm-tag", XMAS.name), nm); pr.append(el("s", null, moneyUI(f * NPRICE[k])), " ", el("b", null, "FREE")); r.append(a, pr); return r; }
 function xmasNote(T, host) { const X = T.xmas; if (!X || !X.on) return; const fin = X.kind === "finale";
   if (X.applied) host.append(el("p", "cnote xmnote", fin ? "Third One\u2019s On Us applied. It replaces bulk, VIP and deal pricing on the eligible vials." : "Day " + X.n + " deal applied. It replaces bulk, VIP and other discounts on the featured items."));
-  else if (fin ? X.nf > 0 : X.elig > 0) host.append(el("p", "cnote xmnote", "Better price applied: your regular discount beats " + (fin ? "Third One\u2019s On Us" : "today\u2019s deal") + " on this cart. The two don\u2019t combine.")); }
+  else if (!fin && X.elig > 0) host.append(el("p", "cnote xmnote", "Today\u2019s deal isn\u2019t added to these items: your current price is already lower.")); }
 function xmasShipNote(T, host) { const X = T.xmas; if (X && X.on && X.kind === "finale" && X.elig > 0 && xmasShip()) host.append(el("p", "cnote xmship", XMAS.shipMsg)); }
 function xmasNudge(T, host) { const X = T.xmas; if (X && X.on && X.need) host.append(el("p", "bigb xmb", X.need === 1 ? "Add 1 more eligible vial to get one free" : "Add 2 more eligible vials to get one free")); }
 function tray() {
@@ -8677,7 +8677,7 @@ html.nx-slim #nxh .nxh-em{width:22px;height:28px}
   const L = {
     eyebrow: ["Advent calendar", "Calendario de adviento"], title: ["12 Days of Novrix", "Los 12 d\u00edas de Novrix"],
     sub: [() => "A new deal unlocks every day at 12:00 AM ET, " + XMD.range() + ".", () => "Cada d\u00eda a las 12:00 AM (hora del Este) se abre una oferta nueva, del " + XMD.range() + "."],
-    note: ["Daily deals take 25% off the featured vials. They don\u2019t combine with bulk, VIP or other discounts: you always get the better price. Research use only \u00b7 21+ \u00b7 US only.", "Las ofertas diarias dan 25% de descuento en los viales destacados. No se combinan con descuentos por volumen, VIP u otros: siempre recibes el mejor precio. Solo para investigaci\u00f3n \u00b7 21+ \u00b7 solo EE. UU."],
+    note: ["Daily deals take 25% off the featured vials and don\u2019t combine with bulk, VIP or other discounts. Research use only \u00b7 21+ \u00b7 US only.", "Las ofertas diarias dan 25% de descuento en los viales destacados y no se combinan con descuentos por volumen, VIP u otros. Solo para investigaci\u00f3n \u00b7 21+ \u00b7 solo EE. UU."],
     opened: ["Opened", "Abierto"], today: ["Today", "Hoy"], tomorrow: ["Tomorrow", "Ma\u00f1ana"], unlocks: ["Unlocks", "Se abre"], shop: ["Shop deal", "Ver oferta"], finale: ["Finale", "Gran final"], day: ["Day", "D\u00eda"],
     ref: ["2\u00d7 referral credit", "Cr\u00e9dito de referido \u00d72"], buy2: ["Buy 2, get the 3rd free", "Compra 2 y el 3.\u00ba va gratis"], third: ["Third One\u2019s On Us", "El tercero va por nuestra cuenta"], pv: ["Preview day", "D\u00eda de vista previa"], pvn: ["Preview only", "Solo vista previa"]
   };
