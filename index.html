@@ -1176,18 +1176,41 @@ html.is-vip b.dealp{color:#ff9a5c}
     <p class="gate-x" id="gate-x" hidden>You must be 21 or older and agree to all of the research-use terms to view this site.</p>
   </div>
 </div>
-<div class="sale" id="sale" hidden><b id="sale-n"></b><span id="sale-t"></span><span id="sale-s"></span></div>
 <style id="xmd-css">
 /* 12 Days of Novrix (preview). Dark metal + frost + purple neon. Silver/ice accents; no red/green. */
-.xm-bar{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 12px;padding:9px 16px;text-align:center;font-size:.8rem;line-height:1.35;color:#e8f1fb;background:radial-gradient(90px 40px at 8% 20%,rgba(255,255,255,.10),transparent 70%),radial-gradient(120px 46px at 92% 80%,rgba(190,225,255,.10),transparent 70%),linear-gradient(100deg,#0b0b14 0%,#1a1534 50%,#0b0b14 100%);border-bottom:1px solid rgba(200,225,250,.28);box-shadow:inset 0 -1px 0 rgba(150,110,255,.28),0 1px 18px rgba(120,90,255,.14)}
+/* announcement bar: ONE bar at the very top (it replaces the Holiday Stock-Up strip while it shows, and carries that message). Sticky like #sale, z-index under the age gate, header, sheets and cart. */
+.xm-bar{position:sticky;top:0;z-index:45;box-sizing:border-box;display:flex;align-items:center;min-height:34px;padding:0 40px 0 14px;font-size:.76rem;line-height:1.3;color:#e3ebf5;isolation:isolate;overflow:hidden;
+background:linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(255,255,255,.05) 50%,rgba(255,255,255,0) 100%),repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#1b1b25 0%,#0d0d15 100%);
+border-bottom:1px solid rgba(160,120,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 14px rgba(130,90,255,.28)}
 .xm-bar[hidden]{display:none}
-.xm-bar .xm-a{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 12px;color:inherit;text-decoration:none}
-.xm-bar b{font-family:var(--f-brand,inherit);font-weight:400;letter-spacing:.16em;text-transform:uppercase;font-size:.72rem;background:var(--chrome,linear-gradient(180deg,#fff,#8d90a0));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-flex;align-items:center;gap:8px}
-.xm-bar b svg{width:13px;height:13px;flex:none;stroke:#bfe4ff;fill:none;stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(170,215,255,.7))}
-.xm-bar .xm-t{font-weight:600;color:#f1f7ff}
-.xm-bar .xm-d{color:#bfe4ff;letter-spacing:.06em;font-variant-numeric:tabular-nums;padding:2px 9px;border:1px solid rgba(190,225,255,.35);border-radius:999px;font-size:.72rem;white-space:nowrap}
-.xm-bar .xm-s{color:#b9c9dc;font-size:.74rem;flex-basis:100%;text-align:center}
-@media (max-width:560px){.xm-bar{gap:2px 8px;padding:8px 10px;font-size:.74rem}.xm-bar .xm-a{gap:2px 8px}.xm-bar b{font-size:.62rem;letter-spacing:.1em}.xm-bar .xm-d{font-size:.66rem;padding:1px 7px}.xm-bar .xm-s{font-size:.68rem}}
+html.xm-top #sale,html.xm-top #sale.sale,html.xm-top #sale.sale.nov{display:none!important}
+.xm-bar .xm-in>*{flex:none}
+.xm-bar .xm-in{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px 14px;white-space:nowrap;overflow:hidden}
+.xm-bar .xm-a{display:inline-flex;align-items:center;gap:4px 10px;color:inherit;text-decoration:none;min-width:0}
+.xm-bar a.xm-a:hover .xm-go,.xm-bar a.xm-a:focus-visible .xm-go{text-decoration-color:#d9c8ff}
+.xm-bar a.xm-a:focus-visible,.xm-bar .xm-x:focus-visible{outline:2px solid #bfa4ff;outline-offset:2px;border-radius:6px}
+.xm-bar b{font-family:var(--f-brand,inherit);font-weight:400;letter-spacing:.14em;text-transform:uppercase;font-size:.62rem;background:linear-gradient(180deg,#ffffff,#9ea3b8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;white-space:nowrap}
+.xm-bar .xm-t{font-weight:600;color:#f3f6fb}
+.xm-bar .xm-go{color:#cdb8ff;font-weight:600;text-decoration:underline;text-decoration-color:rgba(205,184,255,.45);text-underline-offset:3px;white-space:nowrap}
+.xm-bar .xm-2{display:inline-flex;align-items:center;gap:4px 14px;min-width:0}
+.xm-bar .xm-s{color:#b8c3d6;white-space:nowrap}
+.xm-bar .xm-s::before{content:"";display:inline-block;width:1px;height:.95em;background:rgba(190,200,230,.35);margin-right:14px;vertical-align:-.12em}
+.xm-bar .xm-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:grid;place-items:center;border:0;background:transparent;color:#aeb7c9;cursor:pointer;border-radius:8px;padding:0;font:inherit}
+.xm-bar .xm-x:hover{color:#fff;background:rgba(255,255,255,.08)}
+.xm-bar .xm-x svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+@media (max-width:560px){
+ .xm-bar{min-height:52px;padding:0 34px 0 10px;font-size:.72rem}
+ .xm-bar .xm-in{position:relative;height:46px;display:block;overflow:hidden}
+ .xm-bar .xm-a,.xm-bar .xm-s{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;align-items:center;text-align:center;white-space:normal;gap:1px 8px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+ .xm-bar .xm-on{opacity:1;visibility:visible;transition:opacity .45s ease}
+ .xm-bar .xm-s::before{display:none}
+ .xm-bar .xm-x{right:2px}
+}
+@media (max-width:560px) and (prefers-reduced-motion:reduce){
+ .xm-bar{min-height:0;padding-top:5px;padding-bottom:5px}.xm-bar .xm-in{height:auto;display:flex;flex-direction:column;gap:3px;overflow:visible}
+ .xm-bar .xm-a,.xm-bar .xm-s{position:static;opacity:1;visibility:visible;transition:none}
+}
+html.nx-slim .xm-bar{height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;box-shadow:none!important}
 /* calendar */
 .xmc{max-width:1120px;margin:34px auto 6px;padding:0 14px;scroll-margin-top:70px}
 .xmc[hidden]{display:none}
@@ -1270,7 +1293,8 @@ article.nxc.xm-hl{outline:2px solid #bfe4ff;outline-offset:3px;box-shadow:0 0 0 
 .crc .xm-ref{margin:8px 0 0;padding:7px 10px;border-radius:10px;font-size:.78rem;font-weight:600;color:#e8f1fb;background:rgba(190,225,255,.08);border:1px solid rgba(190,225,255,.32)}
 @media (prefers-reduced-motion:reduce){.xmc-sky i,.xmt-locked::after,.xmt-new,.xmt-new::before,article.nxc.xm-hl{animation:none!important}.xmt-new::before{display:none}.xmt-open{transition:none}}
 </style>
-<div class="xm-bar" id="xm-bar" role="note" hidden></div>
+<div class="xm-bar" id="xm-bar" role="region" aria-label="Announcement" hidden></div>
+<div class="sale" id="sale" hidden><b id="sale-n"></b><span id="sale-t"></span><span id="sale-s"></span></div>
 <script id="xmd-config">
 /* THE 12 DAYS OF NOVRIX: Christmas advent calendar with daily deals and a 3-for-2 finale. PREVIEW ONLY, not approved, not live.
    Everything editable lives in XMD (a new const; no protected line is touched).
@@ -1283,7 +1307,7 @@ article.nxc.xm-hl{outline:2px solid #bfe4ff;outline-offset:3px;box-shadow:0 0 0 
    Pricing follows the BOH holiday12 spec: featured / free+grouped units never stack with bulk tiers, VIP or the typed code; every other line prices as usual.
    Preview flags: ?xmasday=YYYY-MM-DD simulates that ET day (noon ET; URL only, never stored; also drives Date for the rest of the page), ?xmas=1 = Dec 13, ?xmas=0 clears. */
 const XMD = {
-  name: "12 Days of Novrix", show: ["2026-12-09", "2026-12-21"], daily: 25, codeOnDealOfMonth: true, shipBy: "2026-12-21",
+  name: "12 Days of Novrix", show: ["2026-12-09", "2026-12-21"], bar: ["2026-12-01", "2026-12-21"], /* top announcement bar window (ET dates): shows from bar[0] through the end of bar[1] (Dec 21 11:59 PM ET) */ stock: {from: "2026-12-09", to: "2026-12-19"}, /* Holiday Stock-Up strip is folded into the bar on these dates (mirrors SALES, checked by the tests) */ daily: 25, codeOnDealOfMonth: true, shipBy: "2026-12-21",
   previewDefault: "2026-12-13",
   finale: {name: "Third One\u2019s On Us", badge: "3-for-2", maxFree: 2,
     list: ["BPC-157 10mg", "Ipamorelin 10mg", "Semax 10mg", "Selank 10mg", "DSIP 10mg", "Kisspeptin-10 10mg", "GHK-Cu 100mg", "CJC-1295 (no DAC) & Ipamorelin 10mg vial", "Cartalax 20mg", "NAD+ (buffered) 1000mg", "Testagen 20mg", "5-Amino-1MQ 50mg", "NVL-R3 10mg", "NVL-R3 20mg", "NVL-R3 30mg", "NVL-R3 40mg"]},
@@ -1311,7 +1335,7 @@ const XMD = {
     function SD(...a) { return a.length ? new D0(...a) : new D0(D0.now() + off); } SD.prototype = D0.prototype; SD.now = () => D0.now() + off; SD.parse = D0.parse; SD.UTC = D0.UTC; window.Date = SD; } else sim = "";
   const now = () => ymd(Date.now());
   Object.assign(XMD, {sim, now, on() { const d = now(); return d >= XMD.show[0] && d <= XMD.show[1]; }, entry() { return XMD.on() ? XMD.days.find((x) => x.d === now()) || null : null; },
-    ship() { const E = XMD.entry(); return !!E && E.kind === "finale" && now() <= XMD.shipBy; }, tomorrow() { return XMD.on() && now() < XMD.days[0].d; }});
+    ship() { const E = XMD.entry(); return !!E && E.kind === "finale" && now() <= XMD.shipBy; }, barOn() { const d = now(); return d >= XMD.bar[0] && d <= XMD.bar[1]; }, barShip() { return XMD.barOn() && now() <= XMD.shipBy; }, tomorrow() { return XMD.on() && now() < XMD.days[0].d; }});
   const MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], MS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   const es = () => (document.documentElement.lang || "").toLowerCase().startsWith("es") || (() => { try { return localStorage.getItem("novrix-lang") === "es"; } catch (e) { return false; } })();
   const T = {
@@ -1325,15 +1349,36 @@ const XMD = {
   XMD.date = (d, long) => { const [y, m, dd] = d.split("-").map(Number); return es() ? dd + " " + MS[m - 1] : MO[m - 1] + " " + dd; };
   XMD.range = () => { const a = XMD.days[0].d.split("-").map(Number), b = XMD.days[XMD.days.length - 1].d.split("-").map(Number); return es() ? a[2] + "\u2013" + b[2] + " " + MS[a[1] - 1] : MO[a[1] - 1] + " " + a[2] + "\u2013" + b[2]; };
   XMD.dealText = (E) => E.kind === "finale" ? XMD.t("Third One\u2019s On Us") : (E.pct || XMD.daily) + (es() ? "% de descuento en " : "% off ") + E.label;
-  /* top banner: built before first paint, so nothing shifts */
-  XMD.paintBar = () => { const bar = document.getElementById("xm-bar"); if (!bar) return; if (!XMD.on()) { bar.hidden = true; return; }
-    const E = XMD.entry(), mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-    bar.replaceChildren(); const a = mk("a", "xm-a"); a.href = "#xm-cal"; a.setAttribute("data-noes", "");
-    const b = mk("b"); b.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M4.2 7l15.6 10M19.8 7L4.2 17M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5"/></svg>'); b.append(mk("span", null, XMD.t("12 Days of Novrix") + (E ? " \u00b7 " + XMD.t("Day") + " " + E.n : "")));
-    let t; if (!E) t = XMD.t("Starts tomorrow") + " \u00b7 " + XMD.t("a new deal every day") + " \u00b7 " + XMD.range();
-    else if (E.kind === "finale") t = XMD.t("Third One\u2019s On Us") + ": " + XMD.t("Buy 2, get the 3rd free"); else t = XMD.dealText(E) + " " + XMD.t("today") + (E.refx2 ? " + " + XMD.t("Double referral credit").toLowerCase() : "");
-    a.append(b, mk("span", "xm-t", t)); if (E) a.append(mk("span", "xm-d", XMD.date(E.d)));
-    bar.append(a); if (XMD.ship()) bar.append(mk("span", "xm-s", XMD.t(XMD.shipMsg))); bar.hidden = false; };
+  /* top announcement bar: built before first paint (sticky, reserved height), so nothing shifts. Dismiss is remembered for the day (ET). */
+  const BK = "novrix-xmbar-x", dismissed = () => { try { return localStorage.getItem(BK) === now(); } catch (e) { return false; } };
+  XMD.paintBar = () => { const bar = document.getElementById("xm-bar"), root = document.documentElement; if (!bar) return;
+    if (!XMD.barOn() || dismissed()) { bar.hidden = true; root.classList.remove("xm-top"); return; }
+    const E = XMD.entry(), live = XMD.on(), L = es() ? 1 : 0, mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    const first = XMD.days[0], sk = XMD.stock;
+    bar.replaceChildren(); bar.setAttribute("aria-label", es() ? "Anuncio" : "Announcement");
+    const inn = mk("div", "xm-in"), a = mk(live ? "a" : "span", "xm-a"); if (live) { a.href = "#xm-cal"; } a.setAttribute("data-noes", "");
+    const b = mk("b"), t = mk("span", "xm-t"), go = mk("span", "xm-go", (es() ? "Ver la oferta" : "Shop the deal") + " \u2192");
+    if (!E) { b.textContent = XMD.t("12 Days of Novrix"); t.textContent = es() ? "empiezan el " + XMD.date(first.d) + " \u00b7 una oferta nueva cada d\u00eda a medianoche (ET)" : "starts " + XMD.date(first.d) + " \u00b7 a new deal every day at midnight ET"; a.append(b, " ", t); if (live) a.append(" ", mk("span", "xm-go", (es() ? "Ver el calendario" : "See the calendar") + " \u2192")); }
+    else { b.textContent = es() ? "D\u00eda " + E.n + " de 12:" : "Day " + E.n + " of 12 Days:";
+      t.textContent = E.kind === "finale" ? XMD.t("Third One\u2019s On Us") + " \u00b7 " + XMD.t("Buy 2, get the 3rd free") : E.label + (es() ? " " + (E.pct || XMD.daily) + "% de descuento hoy" : " " + (E.pct || XMD.daily) + "% off today") + (E.refx2 ? (es() ? " + cr\u00e9dito de referido doble" : " + double referral credit") : "");
+      a.append(b, " ", t, " ", go); }
+    inn.append(a);
+    const d = now(), segs = [];
+    if (sk && d >= sk.from && d <= sk.to) segs.push(mk("span", "xm-s", es() ? "Abasto de temporada \u00b7 Env\u00edo gratis \u00b7 Termina el " + XMD.date(sk.to) : "Holiday Stock-Up \u00b7 Free shipping \u00b7 Ends " + XMD.date(sk.to)));
+    if (XMD.barShip()) segs.push(mk("span", "xm-s", XMD.t(XMD.shipMsg)));
+    segs.forEach((e) => inn.append(" ", e));
+    /* phone: one message at a time, rotating (static stack under reduced motion) */
+    clearInterval(XMD.rot); a.classList.add("xm-on"); const slides = [a, ...segs]; let ri = 0;
+    if (slides.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) XMD.rot = setInterval(() => { if (!matchMedia("(max-width:560px)").matches || document.hidden) return; slides[ri].classList.remove("xm-on"); ri = (ri + 1) % slides.length; slides[ri].classList.add("xm-on"); }, 5000);
+    const x = mk("button", "xm-x"); x.type = "button"; x.setAttribute("aria-label", es() ? "Cerrar el anuncio" : "Dismiss announcement"); x.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>');
+    x.addEventListener("click", () => { try { localStorage.setItem(BK, now()); } catch (e) {} bar.hidden = true; root.classList.remove("xm-top"); root.style.setProperty("--sale-h", "0px"); window.dispatchEvent(new Event("resize")); });
+    bar.append(inn, x); bar.hidden = false; root.classList.add("xm-top"); root.style.setProperty("--sale-h", bar.offsetHeight + "px");
+    /* desktop: one line; drop the least important segments (ship line first) instead of overflowing */
+    XMD.fitBar = () => { const segs = [...bar.querySelectorAll(".xm-s")]; segs.forEach((e) => { e.hidden = false; }); if (matchMedia("(max-width:560px)").matches) return; for (let i = segs.length - 1; i >= 0 && inn.scrollWidth > inn.clientWidth + 1; i--) segs[i].hidden = true; };
+    XMD.fitBar(); };
+  addEventListener("resize", () => { const bar = document.getElementById("xm-bar"); if (bar && !bar.hidden && XMD.fitBar) XMD.fitBar(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) XMD.paintBar(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const bar = document.getElementById("xm-bar"); if (bar && !bar.hidden && XMD.fitBar) XMD.fitBar(); });
   XMD.paintBar(); new MutationObserver(XMD.paintBar).observe(document.documentElement, {attributes: true, attributeFilter: ["lang"]});
 })();
 </script>
@@ -6406,7 +6451,7 @@ footer small, .nxft small, .legal, address, .ruo-note, .disc, #tag{
 <script>
 (function(){
   const set = () => {
-    const s = document.getElementById("sale");
+    const s = document.documentElement.classList.contains("xm-top") ? document.getElementById("xm-bar") : document.getElementById("sale");
     const on = s && !s.hidden && getComputedStyle(s).display !== "none";
     document.documentElement.style.setProperty("--sale-h", (on ? s.offsetHeight : 0) + "px");
   };
@@ -8473,7 +8518,7 @@ html.nx-filters-on .nxh-filters{border-color:rgba(185,166,255,.7);background:rgb
 
   const setVars = () => {
     const slim = root.classList.contains("nx-slim");
-    const saleH = slim || !sale || sale.hidden ? 0 : sale.offsetHeight;
+    const topBar = root.classList.contains("xm-top") ? document.getElementById("xm-bar") : sale; const saleH = slim || !topBar || topBar.hidden ? 0 : topBar.offsetHeight;
     root.style.setProperty("--sale-h", saleH + "px");
     const row = document.querySelector(".nxchiprow");
     const chipsOn = row && getComputedStyle(row).display !== "none";
@@ -8721,7 +8766,7 @@ html.nx-slim #nxh .nxh-em{width:22px;height:28px}
   new MutationObserver(() => { if (built) build(); }).observe(document.documentElement, {attributes: true, attributeFilter: ["lang"]});
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (built && Math.abs((root.clientWidth || 0) - 8 - lastW) > 40) build(); }, 200); });
   const E1 = XMD.entry(); if (E1 && E1.refx2) { refNote(); setTimeout(refNote, 1500); }
-  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("#xm-bar .xm-a"); if (!a) return; e.preventDefault(); go(); root.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"}); });
+  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("#xm-bar a.xm-a"); if (!a) return; e.preventDefault(); go(); root.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"}); });
 })();
 </script>
 
