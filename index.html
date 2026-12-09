@@ -2710,6 +2710,9 @@ async function vipUnlock(code) {
     const map = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: "AES-GCM", iv: b64u(VIPB.iv)}, key, b64u(VIPB.c))));
     for (const g of DATA) for (const it of g.items) for (const d of it.doses) { const k = it.name + " " + d.dose, v = d.ids.map((x) => map[x]).find((x) => x > 0); if (v && v < NPRICE[k]) PRICE[k] = Math.min(v, DEALP[k] || v); }
     if (DEC1ON) for (const k in NPRICE) { const v5 = Math.round(NPRICE[k] * (100 - DEC1.vipPct)) / 100; if (v5 > 0 && v5 < PRICE[k]) PRICE[k] = v5; }
+    // Owner 2026-12-08 8:33 PM ET: VIP-only flat unit price for HCG 10,000 IU (hcg-10kiu) = $40. Runs only inside vipUnlock, after the VIP 5%, so it stacks with kit tiers and the 25% cap exactly like the VIP price. Only ever lowers a VIP price (min), never touches regular prices, CREWB or any data line, and is not shown in any promo, banner or badge.
+    const VIPFIX = {"hcg-10kiu": 40};
+    for (const g of DATA) for (const it of g.items) for (const d of it.doses) { const k = it.name + " " + d.dose, v = (d.ids || []).map((x) => VIPFIX[x]).find((x) => x > 0); if (v > 0 && v < PRICE[k]) PRICE[k] = v; }
     if (CREWON) crewOff(); VIPON = true; document.documentElement.classList.add("is-vip"); try { saleRefresh(); } catch (e) {} return true;
   } catch (e) { return false; }
 }
