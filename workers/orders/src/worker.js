@@ -126,25 +126,75 @@ async function handleOrder(req, env, ctx, ch, now) {
   return json({ ok: true, ref, duplicate: false }, 201, ch);
 }
 
-// Back-office webhook. Body = the envelope below; headers carry the HMAC. See CONTRACT.md.
-export async function forwardOne(env, ref, now = Date.now()) {
-  const row = await env.DB.prepare("SELECT * FROM orders WHERE ref = ?1").bind(ref).first();
-  if (!row || row.fwd_status !== "pending") return row && row.fwd_status;
-  if (!env.BOH_WEBHOOK_URL || !env.BOH_WEBHOOK_SECRET) return "pending";
-  const body = JSON.stringify({ v: 1, event: "order.created", ref: row.ref, idempotencyKey: row.ref, createdAt: new Date(row.created_at).toISOString(), attempt: row.fwd_attempts + 1, source: { origin: row.origin, test: !!row.test, worker: "novrix-orders@" + VERSION }, order: JSON.parse(row.payload) });
+// ---- Back-office webhook (receiver: novrix-boh-svc /svc/order-webhook, HMAC v1, see CONTRACT.md section 2) ----
+// The receiver compares the payload's items / totals.orderTotal / payment.amountDue with the order text and holds the order
+// (no number) when they disagree. These helpers mirror its text parser so we can send a consistent payload and say so in the log.
+const ITEM_RE = /^\s*[-\u2022*]?\s*(\d+)\s*[x\u00d7]\s*(.+?)\s*@\s*\$?([\d.,]+)/i;
+const money = (s) => { const m = /\$\s*([\d,]+(?:\.\d+)?)/.exec(String(s || "")); return m ? parseFloat(m[1].replace(/,/g, "")) : null; };
+const textLine = (text, label) => { const m = new RegExp("^[ \\t]*" + label + "[ \\t]*:[ \\t]*(.*)$", "im").exec(String(text || "").replace(/\r/g, "")); return m ? m[1].trim() : ""; };
+export function textFacts(text) {
+  const items = []; for (const l of String(text || "").split("\n")) { const x = ITEM_RE.exec(l); if (x) items.push({ name: x[2].trim(), qty: parseInt(x[1], 10), unitPrice: parseFloat(x[3].replace(/,/g, "")) }); }
+  const total = money(textLine(text, "Order total")), amt = money(textLine(text, "Amount to send"));
+  return { items, total, due: amt != null ? amt : total };
+}
+const normName = (x) => String(x == null ? "" : x).toLowerCase().replace(/[^a-z0-9]/g, "");
+const itemSig = (arr) => arr.map((i) => normName(i.name) + "x" + i.qty + "@" + Number(i.unitPrice).toFixed(2)).sort().join("|");
+// Returns { order, notes }: the order to send (items rebuilt from the text rows when they differ, e.g. a promo that splits one cart line
+// into several priced rows) and a list of remaining disagreements the receiver will hold (totals / amount due).
+export function alignOrder(o) {
+  const t = textFacts(o.text), notes = []; let order = o;
+  if (t.items.length && itemSig(t.items) !== itemSig(o.items || [])) {
+    order = { ...o, items: t.items.map((i) => ({ name: i.name, qty: i.qty, unitPrice: i.unitPrice, lineTotal: Math.round(i.qty * i.unitPrice * 100) / 100 })) };
+    notes.push("items_from_text");
+  }
+  if (!t.items.length) notes.push("mismatch:items");
+  if (t.total == null || Math.abs(Number(o.totals.orderTotal) - t.total) > 0.01) notes.push("mismatch:orderTotal");
+  if (t.due == null || Math.abs(Number(o.payment.amountDue) - t.due) > 0.01) notes.push("mismatch:amountDue");
+  return { order, notes };
+}
+const LEASE_MS = 2 * 60 * 1000; // one attempt at a time: cron and the first background attempt can never both send
+export function webhookEnvelope(row, order, attempt, test, origin) {
+  return JSON.stringify({ v: 1, event: "order.created", ref: row.ref, idempotencyKey: row.ref, createdAt: new Date(row.created_at).toISOString(), attempt, source: { origin, test: !!test, worker: "novrix-orders@" + VERSION }, order });
+}
+// One signed POST. Returns { status, note, text }. status 0 = network error / timeout.
+async function postSigned(env, body, ref) {
   const ts = String(Math.floor(Date.now() / 1000)), sig = await hmacHex(env.BOH_WEBHOOK_SECRET, ts + "." + body);
-  let status = 0, note = "";
+  let status = 0, note = "", text = "";
   try {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
-    const r = await (env.__fetch || fetch)(env.BOH_WEBHOOK_URL, { method: "POST", body, signal: ctl.signal, headers: { "Content-Type": "application/json", "User-Agent": "novrix-orders/" + VERSION, "Idempotency-Key": row.ref, "X-Novrix-Event": "order.created", "X-Novrix-Delivery": crypto.randomUUID(), "X-Novrix-Timestamp": ts, "X-Novrix-Signature": "v1=" + sig } });
-    clearTimeout(t); status = r.status; note = "http " + r.status;
+    const r = await (env.__fetch || fetch)(env.BOH_WEBHOOK_URL, { method: "POST", body, signal: ctl.signal, headers: { "Content-Type": "application/json", "User-Agent": "novrix-orders/" + VERSION, "Idempotency-Key": ref, "X-Novrix-Event": "order.created", "X-Novrix-Delivery": crypto.randomUUID(), "X-Novrix-Timestamp": ts, "X-Novrix-Signature": "v1=" + sig } });
+    clearTimeout(t); status = r.status; note = "http " + r.status; try { text = (await r.text()).slice(0, 400); } catch (e) {}
   } catch (e) { note = (e && e.name) || "fetch_error"; }
-  const n = row.fwd_attempts + 1, okd = (status >= 200 && status < 300) || status === 409;
-  const permanent = !okd && status >= 400 && status < 500 && ![408, 425, 429].includes(status);
+  return { status, note, text };
+}
+export async function forwardOne(env, ref, now = Date.now()) {
+  if (!env.BOH_WEBHOOK_URL || !env.BOH_WEBHOOK_SECRET) { const r0 = await env.DB.prepare("SELECT fwd_status FROM orders WHERE ref = ?1").bind(ref).first(); return r0 ? r0.fwd_status : null; }
+  // Claim: only one sender per due order (lease). Anyone else sees no row and stops.
+  const claimed = await env.DB.prepare("UPDATE orders SET fwd_next_at = ?2 WHERE ref = ?1 AND fwd_status = 'pending' AND test = 0 AND fwd_next_at <= ?3 RETURNING ref").bind(ref, now + LEASE_MS, now).first();
+  if (!claimed) { const r0 = await env.DB.prepare("SELECT fwd_status FROM orders WHERE ref = ?1").bind(ref).first(); return r0 ? r0.fwd_status : null; }
+  const row = await env.DB.prepare("SELECT * FROM orders WHERE ref = ?1").bind(ref).first();
+  const al = alignOrder(JSON.parse(row.payload));
+  const r = await postSigned(env, webhookEnvelope(row, al.order, row.fwd_attempts + 1, false, row.origin), row.ref);
+  const note = (r.note + (al.notes.length ? " " + al.notes.join(" ") : "") + (r.status === 422 ? " excluded_item" : "")).trim();
+  const n = row.fwd_attempts + 1, okd = (r.status >= 200 && r.status < 300) || r.status === 409;
+  const permanent = !okd && r.status >= 400 && r.status < 500 && ![408, 425, 429].includes(r.status); // 422 (excluded item) lands here: never retried
   const st = okd ? "ok" : permanent || n > RETRY_MIN.length ? "failed" : "pending";
   await env.DB.prepare("UPDATE orders SET fwd_status = ?2, fwd_attempts = ?3, fwd_next_at = ?4, fwd_last = ?5, fwd_ok_at = ?6 WHERE ref = ?1")
     .bind(ref, st, n, st === "pending" ? now + RETRY_MIN[n - 1] * 60000 : null, note, okd ? now : null).run();
   return st;
+}
+// Admin-only synthetic ping (source.test:true, fixed test ref, nothing stored): the receiver verifies it and ignores it.
+const PING_REF = "NXW-TE5TP1NG";
+export async function sendTestPing(env) {
+  if (!env.BOH_WEBHOOK_URL || !env.BOH_WEBHOOK_SECRET) return { sent: false, error: "webhook_unset" };
+  const text = "NOVRIX ORDER\n\nName: Test Buyer\nPhone: 5555550100\nEmail: qa-test@example.invalid\nDelivery: Standard (3\u20135 days)\nAddress: 1 Test St, Testville, FL 33101\nPayment: Zelle\nPayment code: KYQL\nResearch use only: confirmed by customer\n\nItems:\n- 2x KPV 10mg @ $25 = $50\n\nSubtotal: $50\nShipping: Free\nOrder total: $50\nAmount to send: $50\nAcknowledged: Terms + lyophilized powder";
+  const order = { kind: "order_notice", subject: "New Novrix order \u2013 Test Buyer \u2013 $50 \u2013 KYQL", text, payCode: "KYQL", vip: false, kitLine: "", lang: "en", test: true,
+    customer: { name: "Test Buyer", phone: "5555550100", email: "qa-test@example.invalid", delivery: "Standard (3\u20135 days)", deliveryMode: "std", pickup: "", address: "1 Test St, Testville, FL 33101", notes: "", standingOrderDays: "", foundUs: "", ruoConfirmed: true },
+    payment: { method: "Zelle", methodKey: "zelle", feePct: 0, feeAmount: 0, amountDue: 50, cryptoTx: "" },
+    items: [{ name: "KPV 10mg", qty: 2, unitPrice: 25, lineTotal: 50 }], totals: { subtotal: 50, regularTotal: 50, shipping: 0, orderTotal: 50 } };
+  const r = await postSigned(env, webhookEnvelope({ ref: PING_REF, created_at: Date.now() }, order, 1, true, "novrix-orders:admin-ping"), PING_REF);
+  let summary = ""; try { const j = JSON.parse(r.text); summary = Object.entries(j).filter(([k, v]) => typeof v !== "object").map(([k, v]) => k + "=" + v).join(" "); } catch (e) { summary = r.text.slice(0, 80).replace(/[^\w .=:-]/g, ""); }
+  return { sent: true, status: r.status, ok: r.status >= 200 && r.status < 300, response: summary };
 }
 
 const scrub = (s, max) => String(s == null ? "" : s).replace(/[^\s@"'<>]+@[^\s@"'<>]+/g, "[email]").replace(/\+?\d[\d\s().-]{6,}\d/g, "[num]").replace(/[\u0000-\u0008\u000b-\u001f]/g, "").slice(0, max);
@@ -197,6 +247,11 @@ export default {
         if (await limited(env, "admin", await ipHash(req, env), now)) return json({ ok: false, error: "rate_limited" }, 429);
         if (!authed(req, env)) return json({ ok: false, error: "unauthorized" }, 401, { "WWW-Authenticate": "Bearer" });
         return json(path === "/errors/summary" ? await errorSummary(env, url, now) : await orderSummary(env, url));
+      }
+      if (req.method === "POST" && path === "/admin/webhook-ping") {
+        if (await limited(env, "admin", await ipHash(req, env), now)) return json({ ok: false, error: "rate_limited" }, 429);
+        if (!authed(req, env)) return json({ ok: false, error: "unauthorized" }, 401, { "WWW-Authenticate": "Bearer" });
+        return json({ ok: true, ...(await sendTestPing(env)) });
       }
       return json({ ok: false, error: "not_found" }, 404, ch || {});
     } catch (e) {

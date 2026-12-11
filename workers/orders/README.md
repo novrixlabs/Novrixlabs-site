@@ -9,4 +9,4 @@ Full spec: [CONTRACT.md](CONTRACT.md).
 - Tests: `npm test` (node:sqlite stands in for D1, webhook is a local stub) and `node test/remote.test.mjs` (deployed Worker, preview Origin, so rows are `test=1`, never forwarded).
 - Deploy (box): `python3 deploy/build-mcp.py` → Cloudflare MCP `execute` with `code=$file:/workspace/novrix-order-worker/private/deploy.js` → `rm private/deploy.js`. Secrets live in `private/` (0600, not in git).
 
-Turn on forwarding (after Omar's receiver passes the HMAC check in CONTRACT.md §2): set Worker secret `BOH_WEBHOOK_SECRET` and var/secret `BOH_WEBHOOK_URL`, then `GET /health` shows `"webhook": true`.
+Forwarding is on (Dec 11, 2026): `python3 deploy/build-mcp.py` adds `BOH_WEBHOOK_URL` (var) and `BOH_WEBHOOK_SECRET` (secret, read from the receiver's secret file, newline stripped); `GET /health` shows `"webhook": true`. Ping: `POST /admin/webhook-ping` with the admin token.

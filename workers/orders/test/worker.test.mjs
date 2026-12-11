@@ -161,3 +161,55 @@ test("bundle payload: referredBy + optIn stored byte-for-byte; pickup with empty
     const row = await env.DB.prepare("SELECT payload FROM orders WHERE ref = ?1").bind(r.j.ref).first(); assert.deepEqual(JSON.parse(row.payload), o); }
   const bad = clone(B.ship); bad.customer.optIn = "yes"; const r = await call(env, "/orders", { body: bad }); assert.equal(r.status, 400); assert.ok(r.j.fields.includes("customer.optIn"));
 });
+
+test("forwarding: 422 (excluded item) is never retried and is logged; 429 and network errors are retried with backoff", async () => {
+  const hook = await stubHook([422, 429]); const env = mkEnv({ BOH_WEBHOOK_URL: hook.url, BOH_WEBHOOK_SECRET: "x".repeat(32) });
+  await call(env, "/orders", { body: FX.ship });
+  let row = await env.DB.prepare("SELECT * FROM orders").first(); assert.equal(row.fwd_status, "failed"); assert.equal(row.fwd_attempts, 1); assert.equal(row.fwd_next_at, null); assert.match(row.fwd_last, /http 422 excluded_item/);
+  await env.DB.prepare("UPDATE orders SET fwd_next_at = 0").run(); await worker.scheduled({}, env, ctx()); assert.equal(hook.got.length, 1); // failed rows are never picked up
+  const e2 = mkEnv({ BOH_WEBHOOK_URL: hook.url, BOH_WEBHOOK_SECRET: "x".repeat(32) });
+  await call(e2, "/orders", { body: FX.pickup }); row = await e2.DB.prepare("SELECT * FROM orders").first(); assert.equal(row.fwd_status, "pending"); assert.equal(row.fwd_last, "http 429"); assert.ok(row.fwd_next_at > Date.now());
+  hook.close();
+  const e3 = mkEnv({ BOH_WEBHOOK_URL: "http://127.0.0.1:9/none", BOH_WEBHOOK_SECRET: "x".repeat(32), __fetch: async () => { throw Object.assign(new Error("net"), { name: "TypeError" }); } });
+  await call(e3, "/orders", { body: FX.ship }); row = await e3.DB.prepare("SELECT * FROM orders").first(); assert.equal(row.fwd_status, "pending"); assert.equal(row.fwd_last, "TypeError");
+  assert.ok(row.fwd_next_at - Date.now() > 50000 && row.fwd_next_at - Date.now() < 70000); // 1 minute backoff
+});
+
+test("forwarding: simultaneous attempts (first send + cron) send exactly once", async () => {
+  const hook = await stubHook([200, 200, 200]); const env = mkEnv({ BOH_WEBHOOK_URL: hook.url, BOH_WEBHOOK_SECRET: "x".repeat(32) });
+  const c = ctx(); const r = await call(env, "/orders", { body: FX.ship, c });
+  await env.DB.prepare("UPDATE orders SET fwd_status = 'pending', fwd_attempts = 0, fwd_next_at = 0").run(); hook.got.length = 0;
+  await Promise.all([forwardOne(env, r.j.ref), forwardOne(env, r.j.ref), forwardOne(env, r.j.ref)]);
+  assert.equal(hook.got.length, 1); hook.close();
+});
+
+test("forwarding: items are rebuilt from the text rows when a promo splits a cart line; totals disagreements are noted", async () => {
+  const hook = await stubHook([200, 200]); const env = mkEnv({ BOH_WEBHOOK_URL: hook.url, BOH_WEBHOOK_SECRET: "x".repeat(32) });
+  const o = clone(FX.ship); o.text = o.text.replace(/^- .*$/m, "- 2x KPV 10mg @ $25 = $50\n- 1x KPV 10mg @ $0 = $0"); o.items[0].qty = 3; o.items[0].lineTotal = 50;
+  const r = await call(env, "/orders", { body: o }); assert.equal(r.status, 201);
+  let b = JSON.parse(hook.got[0].b); assert.deepEqual(b.order.items.map((i) => [i.qty, i.unitPrice]).sort(), [[1, 0], [1, 22.5], [2, 25]]);
+  let row = await env.DB.prepare("SELECT fwd_last FROM orders").first(); assert.match(row.fwd_last, /items_from_text/);
+  assert.equal(JSON.parse((await env.DB.prepare("SELECT payload FROM orders").first()).payload).items[0].qty, 3); // stored copy is untouched
+  const env2 = mkEnv({ BOH_WEBHOOK_URL: hook.url, BOH_WEBHOOK_SECRET: "x".repeat(32) }); const o2 = clone(FX.pickup); o2.payment.amountDue += 5;
+  await call(env2, "/orders", { body: o2 }); row = await env2.DB.prepare("SELECT fwd_last FROM orders").first(); assert.match(row.fwd_last, /mismatch:amountDue/);
+  hook.close();
+});
+
+test("live-origin order flagged test:true is stored as test and never forwarded", async () => {
+  const hook = await stubHook([200]); const env = mkEnv({ BOH_WEBHOOK_URL: hook.url, BOH_WEBHOOK_SECRET: "x".repeat(32) });
+  const o = clone(FX.ship); o.test = true; await call(env, "/orders", { body: o });
+  const row = await env.DB.prepare("SELECT test, fwd_status FROM orders").first(); assert.equal(row.test, 1); assert.equal(row.fwd_status, "skipped_test"); assert.equal(hook.got.length, 0); hook.close();
+});
+
+test("admin webhook ping: needs the admin token, sends one signed source.test:true ping, stores nothing", async () => {
+  const SECRET = "p".repeat(64); const hook = await stubHook([200]); const env = mkEnv({ BOH_WEBHOOK_URL: hook.url, BOH_WEBHOOK_SECRET: SECRET });
+  assert.equal((await call(env, "/admin/webhook-ping", { origin: null })).status, 401); assert.equal(hook.got.length, 0);
+  const r = await call(env, "/admin/webhook-ping", { origin: null, headers: { Authorization: "Bearer " + ADMIN } });
+  assert.equal(r.status, 200); assert.equal(r.j.status, 200); assert.equal(r.j.ok, true); assert.equal(hook.got.length, 1);
+  const g = hook.got[0], b = JSON.parse(g.b), ts = g.h["x-novrix-timestamp"];
+  assert.equal(g.h["x-novrix-signature"], "v1=" + (await hmacHex(SECRET, ts + "." + g.b))); assert.equal(g.h["idempotency-key"], b.ref); assert.equal(b.idempotencyKey, b.ref);
+  assert.equal(b.source.test, true); assert.match(b.ref, /^NXW-[0-9A-HJKMNP-TV-Z]{8}$/);
+  assert.equal(validateOrder(b.order).errors.length, 0); assert.ok(b.order.text.includes("\nPayment code: " + b.order.payCode)); assert.equal(b.order.customer.ruoConfirmed, true);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM orders").first()).n, 0);
+  hook.close(); const e2 = mkEnv(); const r2 = await call(e2, "/admin/webhook-ping", { origin: null, headers: { Authorization: "Bearer " + ADMIN } }); assert.equal(r2.j.sent, false);
+});

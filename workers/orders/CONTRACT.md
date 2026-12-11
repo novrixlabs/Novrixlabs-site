@@ -3,7 +3,7 @@
 Updated Dec 11, 2026 for main 9cb2645 (site bundle): the sample below is the real payload from the merged `backend-upgrades` checkout, with `referredBy` and `optIn`. The site also has its own 2-minute client-side duplicate guard; the Worker's 10-minute server-side block is separate and unchanged.
 
 Worker: `novrix-orders` at **https://novrix-orders.novrixlabs.workers.dev** (workers.dev only, not on any novrixlabs.shop route).
-Code: `/workspace/novrix-order-worker/src/worker.js` (+ `us.js`, `schema.sql`). Tests: `npm test` (local, 12 tests) and `node test/remote.test.mjs` (deployed, 13 checks).
+Code: `/workspace/novrix-order-worker/src/worker.js` (+ `us.js`, `schema.sql`). Tests: `npm test` (local, 18 tests) and `node test/remote.test.mjs` (deployed, 13 checks).
 It **never sends email**. FormSubmit / the order-mailer stay the source of truth while this runs as a dual-write copy.
 
 ## 1. Site → Worker: `POST /orders`
@@ -119,7 +119,11 @@ Responses
 
 ## 2. Worker → back office webhook (Omar's receiving end)
 
-Sent only when both Worker settings exist: `BOH_WEBHOOK_URL` (plain var or secret) and `BOH_WEBHOOK_SECRET` (secret). **Both are unset today**, so every live order would be stored with `fwd_status = "unset"` and not sent. Orders stored while unset are not replayed automatically later (they already reached the back office by email).
+Sent only when both Worker settings exist: `BOH_WEBHOOK_URL` (plain var) and `BOH_WEBHOOK_SECRET` (secret). **Both set since Dec 11, 2026** (receiver: `https://novrix-boh-svc.novrixlabs.workers.dev/svc/order-webhook`, HMAC v1 as below, verified against the receiver source `cf/src/intake.js`). Orders stored while the settings were unset have `fwd_status = "unset"` and are not replayed (they reached the back office by email).
+
+Before sending, the Worker mirrors the receiver's text parser: if the payload `items` differ from the `- Nx Name @ $price` rows in `text` (e.g. a promo that splits one cart line into several priced rows, including $0 free rows), the forwarded copy's `items` are rebuilt from those rows (the stored copy is untouched; `fwd_last` gets `items_from_text`). A `totals.orderTotal` / `payment.amountDue` that disagrees with the text is sent as is and noted as `mismatch:orderTotal` / `mismatch:amountDue` (the receiver holds it for the owner, no number).
+
+`POST /admin/webhook-ping` (Bearer ADMIN_TOKEN) sends one synthetic signed ping with `source.test:true` and ref `NXW-TE5TP1NG`, stores nothing, and returns the receiver's status and a one-line summary.
 
 `POST <BOH_WEBHOOK_URL>` with `Content-Type: application/json` and body:
 
@@ -166,9 +170,10 @@ def verify(secret: bytes, ts: str, raw: bytes, sig: str) -> bool:
 
 Retry behaviour
 - Attempt 1 is right after the order is stored (in the background; the site's response does not wait for it).
+- One sender at a time: an attempt first claims the row with a 2-minute lease (atomic UPDATE), so the first background attempt and the cron can never both send.
 - 2xx or 409 → `ok`, never sent again.
 - 408, 425, 429, 5xx, timeout (10 s) or network error → retried by the Worker's cron (`*/5 * * * *`) after 1, 5, 15, 60, 180, 360, 720, 1440 minutes (9 attempts over ~1.9 days, 5-min granularity), then `failed`.
-- Any other 4xx → `failed` at once (permanent; fix the receiver, then replay by hand).
+- Any other 4xx → `failed` at once (permanent; fix the receiver, then replay by hand). **422 = the receiver found an excluded item**: `failed`, never retried, `fwd_last` = `http 422 excluded_item` (visible in `/orders/summary`).
 - Each attempt has the same body except `attempt`, a new timestamp/signature and a new `X-Novrix-Delivery`.
 
 ## 3. Client errors: `POST /errors`
@@ -202,5 +207,5 @@ Cloudflare **D1** database `novrix-orders` (`ad31a03a-97c5-4495-b5d4-9f8a1f3c72a
 | `LIVE_ORIGINS` | var | novrixlabs.shop, www (only these are non-test) |
 | `ADMIN_TOKEN` | secret | set |
 | `IP_SALT` | secret | set |
-| `BOH_WEBHOOK_URL` | var/secret | **unset** (Omar) |
-| `BOH_WEBHOOK_SECRET` | secret | **unset** (Omar + owner; ≥ 32 random bytes, shared only with the receiver) |
+| `BOH_WEBHOOK_URL` | var | set (Omar's receiver) |
+| `BOH_WEBHOOK_SECRET` | secret | set (64 hex, shared only with the receiver) |

@@ -10,7 +10,14 @@ vars_ = {"ALLOWED_ORIGINS": "https://novrixlabs.shop,https://www.novrixlabs.shop
          "LIVE_ORIGINS": "https://novrixlabs.shop,https://www.novrixlabs.shop"}
 bindings = [{"type": "d1", "name": "DB", "id": D1}] + [{"type": "plain_text", "name": k, "text": v} for k, v in vars_.items()] + \
            [{"type": "secret_text", "name": k, "text": v} for k, v in sec.items()]
-# BOH_WEBHOOK_URL / BOH_WEBHOOK_SECRET intentionally NOT set (Omar's receiver is not built yet).
+# Back-office forwarding (Omar's receiver). The secret file ends with a newline; the receiver's copy is the bare 64 hex, so strip it.
+BOH_URL = "https://novrix-boh-svc.novrixlabs.workers.dev/svc/order-webhook"
+BOH_SECRET_FILE = "/workspace/novrix-boh/private/order_webhook_secret.txt"
+if os.path.exists(BOH_SECRET_FILE):
+    import re
+    boh = open(BOH_SECRET_FILE).read().strip()
+    assert re.fullmatch(r"[0-9a-f]{64}", boh), "unexpected receiver secret format"
+    bindings += [{"type": "plain_text", "name": "BOH_WEBHOOK_URL", "text": BOH_URL}, {"type": "secret_text", "name": "BOH_WEBHOOK_SECRET", "text": boh}]
 meta = {"main_module": "worker.js", "compatibility_date": "2026-11-01", "bindings": bindings}
 js = """async () => {
   const schema = %s;
