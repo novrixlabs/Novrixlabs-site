@@ -1,0 +1,135 @@
+{
+ "ship": {
+  "kind": "order_notice",
+  "subject": "New Novrix order – Test Buyer – $72.50 – 8NL6",
+  "text": "NOVRIX ORDER\n\nName: Test Buyer\nPhone: 5555550100\nEmail: qa-test@example.invalid\nDelivery: Standard (3–5 days)\nAddress: 1 Test St, Testville, FL 33101\nPayment: Zelle\nPayment code: 8NL6\nResearch use only: confirmed by customer\n\nItems:\n- 2x KPV 10mg @ $25 = $50\n- 1x BPC-157 10mg @ $22.50 = $22.50\n\nSubtotal: $80\n12 Days of Novrix (Day 1): BPC-157 10mg 25% off\nShipping: Free\nOrder total: $72.50\nAmount to send: $72.50\nAcknowledged: Terms + lyophilized powder",
+  "payCode": "8NL6",
+  "vip": false,
+  "kitLine": "",
+  "lang": "en",
+  "customer": {
+   "name": "Test Buyer",
+   "phone": "5555550100",
+   "email": "qa-test@example.invalid",
+   "delivery": "Standard (3–5 days)",
+   "deliveryMode": "std",
+   "pickup": "",
+   "address": "1 Test St, Testville, FL 33101",
+   "notes": "",
+   "standingOrderDays": "",
+   "foundUs": "",
+   "ruoConfirmed": true
+  },
+  "payment": {
+   "method": "Zelle",
+   "methodKey": "zelle",
+   "feePct": 0,
+   "feeAmount": 0,
+   "amountDue": 72.5,
+   "cryptoTx": ""
+  },
+  "items": [
+   {
+    "name": "KPV 10mg",
+    "qty": 2,
+    "unitPrice": 25,
+    "lineTotal": 50
+   },
+   {
+    "name": "BPC-157 10mg",
+    "qty": 1,
+    "unitPrice": 22.5,
+    "lineTotal": 22.5,
+    "dayDealPct": 25,
+    "dayDealUnitPrice": 22.5
+   }
+  ],
+  "totals": {
+   "subtotal": 80,
+   "regularTotal": 80,
+   "vipSavings": 0,
+   "dealSavings": 0,
+   "promoName": "",
+   "promoPct": 0,
+   "promoDiscount": 0,
+   "calendarPromo": "Day 1 deal",
+   "calendarKind": "daily",
+   "calendarDay": 1,
+   "calendarFreeVials": 0,
+   "calendarSavings": 7.5,
+   "referralCode": "",
+   "referralDiscount": 0,
+   "standingOrderPct": 0,
+   "standingOrderCode": "",
+   "standingOrderDiscount": 0,
+   "codeName": "",
+   "codePct": 0,
+   "codeDiscount": 0,
+   "shipping": 0,
+   "firstOrderFreeShip": false,
+   "credsCode": "",
+   "credsDiscount": 0,
+   "orderTotal": 72.5
+  }
+ },
+ "pickup": {
+  "kind": "order_notice",
+  "subject": "New Novrix order – Test Buyer – $25 – NQKR",
+  "text": "NOVRIX ORDER\n\nName: Test Buyer\nPhone: 5555550100\nEmail: qa-test@example.invalid\nDelivery: Local pickup\nPickup: To be arranged by email\nPayment: Zelle\nPayment code: NQKR\nResearch use only: confirmed by customer\n\nItems:\n- 1x KPV 10mg @ $25 = $25\n\nSubtotal: $25\nShipping: Free\nOrder total: $25\nAmount to send: $25\nAcknowledged: Terms + lyophilized powder",
+  "payCode": "NQKR",
+  "vip": false,
+  "kitLine": "",
+  "lang": "en",
+  "customer": {
+   "name": "Test Buyer",
+   "phone": "5555550100",
+   "email": "qa-test@example.invalid",
+   "delivery": "Local pickup",
+   "deliveryMode": "pickup",
+   "pickup": "To be arranged by email",
+   "address": "",
+   "notes": "",
+   "standingOrderDays": "",
+   "foundUs": "",
+   "ruoConfirmed": true
+  },
+  "payment": {
+   "method": "Zelle",
+   "methodKey": "zelle",
+   "feePct": 0,
+   "feeAmount": 0,
+   "amountDue": 25,
+   "cryptoTx": ""
+  },
+  "items": [
+   {
+    "name": "KPV 10mg",
+    "qty": 1,
+    "unitPrice": 25,
+    "lineTotal": 25
+   }
+  ],
+  "totals": {
+   "subtotal": 25,
+   "regularTotal": 25,
+   "vipSavings": 0,
+   "dealSavings": 0,
+   "promoName": "",
+   "promoPct": 0,
+   "promoDiscount": 0,
+   "referralCode": "",
+   "referralDiscount": 0,
+   "standingOrderPct": 0,
+   "standingOrderCode": "",
+   "standingOrderDiscount": 0,
+   "codeName": "",
+   "codePct": 0,
+   "codeDiscount": 0,
+   "shipping": 0,
+   "firstOrderFreeShip": false,
+   "credsCode": "",
+   "credsDiscount": 0,
+   "orderTotal": 25
+  }
+ }
+}

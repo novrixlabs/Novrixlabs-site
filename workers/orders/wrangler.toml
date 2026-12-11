@@ -1,0 +1,18 @@
+# Reference config (the box deploys through the Cloudflare MCP connector: python3 deploy/build-mcp.py, then MCP execute private/deploy.js).
+name = "novrix-orders"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true          # workers.dev only. No routes / custom domains.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "novrix-orders"
+database_id = "ad31a03a-97c5-4495-b5d4-9f8a1f3c72a1"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+ALLOWED_ORIGINS = "https://novrixlabs.shop,https://www.novrixlabs.shop,https://novrix-site-preview.novrixlabs.workers.dev"
+LIVE_ORIGINS = "https://novrixlabs.shop,https://www.novrixlabs.shop"
+# Secrets (never in this file): ADMIN_TOKEN, IP_SALT (set), BOH_WEBHOOK_URL + BOH_WEBHOOK_SECRET (unset until Omar's receiver exists)
