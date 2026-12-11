@@ -760,6 +760,8 @@ a.st-rate span{font-size:.72rem;color:var(--muted)}
 .ps{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(61,220,151,.35)}
 .ps-f{display:flex;flex-direction:column;gap:8px}.ps-f label{display:flex;flex-direction:column;gap:5px;font-size:.8rem;color:var(--muted);font-weight:600}
 .ps-f input{font:inherit;font-size:16px;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:9px 11px}.ps-f input:focus{outline:none;border-color:var(--violet)}
+.co-xship{margin:6px 0 0;padding-left:16px;font-size:.8rem;line-height:1.45;color:#bfe4ff}
+.co-xship[hidden]{display:none}
 .co-eta{margin:10px 0 0;font-size:.82rem;color:var(--ink);display:flex;gap:8px;align-items:flex-start}
 .co-eta::before{content:"";width:8px;height:8px;border-radius:50%;background:#3ddc97;box-shadow:0 0 0 3px rgba(61,220,151,.18);flex:none;margin-top:5px}
 .co-pu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -1303,15 +1305,19 @@ article.nxc.xm-hl{outline:2px solid #bfe4ff;outline-offset:3px;box-shadow:0 0 0 
    daily    = default % off for daily days (25 = the 25% order cap; a day can set its own pct). refx2 = double-referral-credit day (display only; BOH issues the credit).
    finale   = the 3-for-2 allowlist (ONE array, swap freely) and maxFree (most free vials per order).
    show     = ET window the calendar and banner are visible (inclusive). Outside it the whole thing is off and the site behaves exactly as before.
-   shipBy   = THE ONE cutoff constant: the banner/cart line reads "Paid by <this date> ships UPS 2-Day in time for Christmas." (EN + ES built from it) and hides after it (11:59 PM ET). Swap "2026-12-21" for "2026-12-18" if the cutoff moves.
+   shipBy   = comes from the XMAS_SHIP_CUTOFF const (edit the date there): the banner/cart/checkout line reads "Paid by <this date> ships UPS 2-Day in time for Christmas." (EN + ES built from it) and hides after it (11:59 PM ET).
    Pricing follows the BOH holiday12 spec: featured / free+grouped units never stack with bulk tiers, VIP or the typed code; every other line prices as usual.
    Preview flags: ?xmasday=YYYY-MM-DD simulates that ET day (noon ET; URL only, never stored; also drives Date for the rest of the page), ?xmas=1 = Dec 13, ?xmas=0 clears. */
 /* Holiday Stock-Up shipping change (owner, Dec 10 2026 3:30 PM ET; BOH spec config/holiday-stockup-ship-change.md). SALES is protected and BOH-synced, so the change lives here, read alongside the active SALES entry: while that sale is running and the clock is past fromIso, Standard is `standard` and UPS 2-Day is `twoDay`; pickup stays free; orders that already ship free (VIP $150+, referred first order $100+) stay free on both. Before fromIso the sale's old all-free rule applies; after the sale ends nothing changes (Standard $8, 2-Day $15). */
 const SHIPCHG = {sale: "Holiday Stock-Up", fromIso: "2026-12-10T20:30:00Z", standard: 0, twoDay: 7};
 const shipChgTime = () => Date.now() >= Date.parse(SHIPCHG.fromIso);
 const SHIP_COPY = "Free standard shipping \u00b7 UPS 2-Day $" + SHIPCHG.twoDay; // replaces "Free shipping on every order" in the Stock-Up display copy once the change is on
+/* CHRISTMAS SHIPPING CUTOFF: the ONE date to edit ("YYYY-MM-DD", ET). It drives the top-bar slide, the cart note on finale days and the checkout line
+   ("Paid by <date> ships UPS 2-Day in time for Christmas.", EN + ES built from it). All of them hide automatically after 11:59 PM ET on that date.
+   PLACEHOLDER "2026-12-19" until the owner confirms the date. */
+const XMAS_SHIP_CUTOFF = "2026-12-19";
 const XMD = {
-  name: "12 Days of Novrix", show: ["2026-12-09", "2026-12-21"], bar: ["2026-12-01", "2026-12-21"], /* top announcement bar window (ET dates): shows from bar[0] through the end of bar[1] (Dec 21 11:59 PM ET) */ stock: {from: "2026-12-09", to: "2026-12-19"}, /* Holiday Stock-Up strip is folded into the bar on these dates (mirrors SALES, checked by the tests) */ daily: 25, codeOnDealOfMonth: true, shipBy: "2026-12-21",
+  name: "12 Days of Novrix", show: ["2026-12-09", "2026-12-21"], bar: ["2026-12-01", "2026-12-21"], /* top announcement bar window (ET dates): shows from bar[0] through the end of bar[1] (Dec 21 11:59 PM ET) */ stock: {from: "2026-12-09", to: "2026-12-19"}, /* Holiday Stock-Up strip is folded into the bar on these dates (mirrors SALES, checked by the tests) */ daily: 25, codeOnDealOfMonth: true, shipBy: XMAS_SHIP_CUTOFF, /* set by the XMAS_SHIP_CUTOFF const above */
   previewDefault: "2026-12-13",
   finale: {name: "Third One\u2019s On Us", badge: "3-for-2", maxFree: 2,
     list: ["BPC-157 10mg", "Ipamorelin 10mg", "Semax 10mg", "Selank 10mg", "DSIP 10mg", "Kisspeptin-10 10mg", "GHK-Cu 100mg", "CJC-1295 (no DAC) & Ipamorelin 10mg vial", "Cartalax 20mg", "NAD+ (buffered) 1000mg", "Testagen 20mg", "5-Amino-1MQ 50mg", "NVL-R3 10mg", "NVL-R3 20mg", "NVL-R3 30mg", "NVL-R3 40mg"]},
@@ -1652,7 +1658,7 @@ const XMD = {
     <ol class="co-steps">
       <li id="co-step-cart"><span>1</span><div><b>Cart</b><div id="co-sum"></div>
         <div class="co-ship" role="group" aria-label="Delivery"><button type="button" data-ful="ship" aria-pressed="true"><b>2-Day Air</b><span id="co-ship-air">$15 · about 2 days</span></button><button type="button" data-ful="std" aria-pressed="false"><b>Standard</b><span id="co-ship-std">$8 · 3–5 days</span></button><button type="button" data-ful="pickup" aria-pressed="false"><b>Local pickup</b><span>Free · South Florida</span></button></div>
-        <p class="co-eta" id="co-eta"></p>
+        <p class="co-eta" id="co-eta"></p><p class="co-xship" id="co-xship" hidden></p>
         <div class="co-pu" id="co-pu" hidden><p>Once your payment is confirmed, we’ll email you. Reply to that email, or write to <a class="pu-mail" href="mailto:novrixlabs@gmail.com?subject=Local%20pickup">novrixlabs@gmail.com</a>, to set your pickup date and location.</p></div>
         <div id="co-tot"></div></div></li>
       <li id="co-step-details"><span>2</span><div><b>Details</b>
@@ -3260,7 +3266,7 @@ draw(); tray();
     co.querySelectorAll("[data-ful]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ful === ful.v)));
     { const fr = G.free, sa = document.getElementById("co-ship-air"), ss = document.getElementById("co-ship-std"), ta = (fr ? "Free" : saleShip() ? "$" + SHIPCHG.twoDay.toFixed(2) : moneyUI(SHIP)) + " · about 2 days", ts = (fr || saleShip() ? "Free" : moneyUI(STD_SHIP)) + " · 3–5 days"; if (sa && sa.dataset.k !== ta) { sa.dataset.k = ta; sa.textContent = ta; } if (ss && ss.dataset.k !== ts) { ss.dataset.k = ts; ss.textContent = ts; } }
     document.getElementById("cf-addr-w").hidden = ful.v === "pickup"; { const ip = ful.v !== "pickup" && document.getElementById("cf-ctry").value === "INTL"; document.getElementById("cf-ctry-w").hidden = ful.v === "pickup"; document.getElementById("co-intl").hidden = !ip; document.getElementById("co-pay-li").hidden = ip; document.getElementById("co-n4").textContent = ip ? "3" : "4"; const sb = document.getElementById("co-submit"); if (sb.dataset.busy !== "1") sb.textContent = ip ? "Request approval" : "Submit order"; document.getElementById("cf-addr").placeholder = ip ? "Street, city, region, postal code, country" : "Street, city, state, ZIP"; } 
-    const pu = ful.v === "pickup"; { const ei = document.getElementById("cf-email"), eo = document.getElementById("cf-email-opt"); if (ei) ei.required = !pu; if (eo) { const t = pu ? "(optional for local pickup)" : "(for your order updates)"; if (eo.dataset.en !== t) { eo.dataset.en = t; eo.textContent = t; } } if (pu && ei && !ei.value.trim()) ei.removeAttribute("aria-invalid"); } document.getElementById("co-pu").hidden = !pu; document.getElementById("co-eta").textContent = pu ? "Free local pickup in South Florida." : etaTxt();
+    const pu = ful.v === "pickup"; { const xs = document.getElementById("co-xship"); if (xs) { const on = !pu && typeof XMD !== "undefined" && XMD.barShip && XMD.barShip(); xs.hidden = !on; if (on && xs.dataset.en !== XMD.shipMsg) { xs.dataset.en = XMD.shipMsg; xs.textContent = XMD.shipMsg; } } } { const ei = document.getElementById("cf-email"), eo = document.getElementById("cf-email-opt"); if (ei) ei.required = !pu; if (eo) { const t = pu ? "(optional for local pickup)" : "(for your order updates)"; if (eo.dataset.en !== t) { eo.dataset.en = t; eo.textContent = t; } } if (pu && ei && !ei.value.trim()) ei.removeAttribute("aria-invalid"); } document.getElementById("co-pu").hidden = !pu; document.getElementById("co-eta").textContent = pu ? "Free local pickup in South Florida." : etaTxt();
     drawPay(); if (window.__expPaint) window.__expPaint();
     { const bar = document.querySelector(".co-bar"); if (bar) { const ip = ful.v !== "pickup" && document.getElementById("cf-ctry").value === "INTL"; const pay = bar.querySelector('[data-costep="pay"]'); if (pay) pay.classList.toggle("off", ip); } }
   };
