@@ -123,6 +123,8 @@ Sent only when both Worker settings exist: `BOH_WEBHOOK_URL` (plain var) and `BO
 
 Before sending, the Worker mirrors the receiver's text parser: if the payload `items` differ from the `- Nx Name @ $price` rows in `text` (e.g. a promo that splits one cart line into several priced rows, including $0 free rows), the forwarded copy's `items` are rebuilt from those rows (the stored copy is untouched; `fwd_last` gets `items_from_text`). A `totals.orderTotal` / `payment.amountDue` that disagrees with the text is sent as is and noted as `mismatch:orderTotal` / `mismatch:amountDue` (the receiver holds it for the owner, no number).
 
+The Worker runs with the `global_fetch_strictly_public` compatibility flag: without it a Worker-to-Worker `fetch()` to another workers.dev URL in the same account fails with Cloudflare error 1042 (the first ping hit exactly that).
+
 `POST /admin/webhook-ping` (Bearer ADMIN_TOKEN) sends one synthetic signed ping with `source.test:true` and ref `NXW-TE5TP1NG`, stores nothing, and returns the receiver's status and a one-line summary.
 
 `POST <BOH_WEBHOOK_URL>` with `Content-Type: application/json` and body:

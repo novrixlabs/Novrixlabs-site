@@ -18,7 +18,8 @@ if os.path.exists(BOH_SECRET_FILE):
     boh = open(BOH_SECRET_FILE).read().strip()
     assert re.fullmatch(r"[0-9a-f]{64}", boh), "unexpected receiver secret format"
     bindings += [{"type": "plain_text", "name": "BOH_WEBHOOK_URL", "text": BOH_URL}, {"type": "secret_text", "name": "BOH_WEBHOOK_SECRET", "text": boh}]
-meta = {"main_module": "worker.js", "compatibility_date": "2026-11-01", "bindings": bindings}
+# global_fetch_strictly_public: a Worker fetching another Worker on workers.dev in the same account otherwise gets Cloudflare error 1042.
+meta = {"main_module": "worker.js", "compatibility_date": "2026-11-01", "compatibility_flags": ["global_fetch_strictly_public"], "bindings": bindings}
 js = """async () => {
   const schema = %s;
   const q = await cloudflare.request({method:"POST", path:`/accounts/${accountId}/d1/database/%s/query`, body:{sql: schema}});
