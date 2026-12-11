@@ -1,5 +1,7 @@
 # novrix-orders contract (v1)
 
+Updated Dec 11, 2026 for main 9cb2645 (site bundle): the sample below is the real payload from the merged `backend-upgrades` checkout, with `referredBy` and `optIn`. The site also has its own 2-minute client-side duplicate guard; the Worker's 10-minute server-side block is separate and unchanged.
+
 Worker: `novrix-orders` at **https://novrix-orders.novrixlabs.workers.dev** (workers.dev only, not on any novrixlabs.shop route).
 Code: `/workspace/novrix-order-worker/src/worker.js` (+ `us.js`, `schema.sql`). Tests: `npm test` (local, 12 tests) and `node test/remote.test.mjs` (deployed, 13 checks).
 It **never sends email**. FormSubmit / the order-mailer stay the source of truth while this runs as a dual-write copy.
@@ -13,9 +15,9 @@ It **never sends email**. FormSubmit / the order-mailer stay the source of truth
 ```json
 {
   "kind": "order_notice",
-  "subject": "New Novrix order – Test Buyer – $72.50 – 8NL6",
-  "text": "NOVRIX ORDER\n\nName: Test Buyer\nPhone: 5555550100\nEmail: qa-test@example.invalid\nDelivery: Standard (3–5 days)\nAddress: 1 Test St, Testville, FL 33101\nPayment: Zelle\nPayment code: 8NL6\nResearch use only: confirmed by customer\n\nItems:\n- 2x KPV 10mg @ $25 = $50\n- 1x BPC-157 10mg @ $22.50 = $22.50\n\nSubtotal: $80\n12 Days of Novrix (Day 1): BPC-157 10mg 25% off\nShipping: Free\nOrder total: $72.50\nAmount to send: $72.50\nAcknowledged: Terms + lyophilized powder",
-  "payCode": "8NL6",
+  "subject": "New Novrix order – Test Buyer – $50 – KYQL",
+  "text": "NOVRIX ORDER\n\nName: Test Buyer\nPhone: 5555550100\nEmail: qa-test@example.invalid\nDelivery: Standard (3–5 days)\nAddress: 1 Test St, Testville, FL 33101\nPayment: Zelle\nPayment code: KYQL\nResearch use only: confirmed by customer\n\nItems:\n- 2x KPV 10mg @ $25 = $50\n\nSubtotal: $50\nShipping: Free\nOrder total: $50\nAmount to send: $50\nFound us: Friend/referral\nReferred by: Maria Lopez\nMarketing opt-in: yes\nAcknowledged: Terms + lyophilized powder",
+  "payCode": "KYQL",
   "vip": false,
   "kitLine": "",
   "lang": "en",
@@ -29,17 +31,17 @@ It **never sends email**. FormSubmit / the order-mailer stay the source of truth
     "address": "1 Test St, Testville, FL 33101",
     "notes": "",
     "standingOrderDays": "",
-    "foundUs": "",
-    "ruoConfirmed": true,
+    "foundUs": "Friend/referral",
     "referredBy": "Maria Lopez",
-    "optIn": true
+    "optIn": true,
+    "ruoConfirmed": true
   },
   "payment": {
     "method": "Zelle",
     "methodKey": "zelle",
     "feePct": 0,
     "feeAmount": 0,
-    "amountDue": 72.5,
+    "amountDue": 50,
     "cryptoTx": ""
   },
   "items": [
@@ -48,29 +50,16 @@ It **never sends email**. FormSubmit / the order-mailer stay the source of truth
       "qty": 2,
       "unitPrice": 25,
       "lineTotal": 50
-    },
-    {
-      "name": "BPC-157 10mg",
-      "qty": 1,
-      "unitPrice": 22.5,
-      "lineTotal": 22.5,
-      "dayDealPct": 25,
-      "dayDealUnitPrice": 22.5
     }
   ],
   "totals": {
-    "subtotal": 80,
-    "regularTotal": 80,
+    "subtotal": 50,
+    "regularTotal": 50,
     "vipSavings": 0,
     "dealSavings": 0,
     "promoName": "",
     "promoPct": 0,
     "promoDiscount": 0,
-    "calendarPromo": "Day 1 deal",
-    "calendarKind": "daily",
-    "calendarDay": 1,
-    "calendarFreeVials": 0,
-    "calendarSavings": 7.5,
     "referralCode": "",
     "referralDiscount": 0,
     "standingOrderPct": 0,
@@ -83,7 +72,7 @@ It **never sends email**. FormSubmit / the order-mailer stay the source of truth
     "firstOrderFreeShip": false,
     "credsCode": "",
     "credsDiscount": 0,
-    "orderTotal": 72.5
+    "orderTotal": 50
   }
 }
 ```
@@ -103,8 +92,8 @@ Field notes
 | `customer.email` | **required and valid for shipped orders** (`ship`, `std`); optional for `pickup` (phone-only pickup is accepted) |
 | `customer.address` | shipped orders only; must pass the same US check as the checkout (`usAddr`, copied byte-for-byte from index.html), US only |
 | `customer.ruoConfirmed` | must be `true` |
-| `customer.referredBy` | optional string ≤ 200 (site-bundle-dec adds it when "Friend/referral" is picked) |
-| `customer.optIn` | optional boolean (reserved for the opt-in box; not sent by main yet) |
+| `customer.referredBy` | optional string ≤ 200. The site (bundle, live since 9cb2645) adds it only when "Friend/referral" is picked and a name was typed; the same name also appears in `text` as `Referred by: <name>` |
+| `customer.optIn` | optional boolean. The site adds `optIn: true` only when the "Send me restock and sale notes" box is ticked (unchecked by default); otherwise the key is absent. `text` then has the line `Marketing opt-in: yes`. A non-boolean value is rejected (`customer.optIn`) |
 | `items[]` | 1–60 lines; `name` ≤ 80, `qty` integer 1–500, `unitPrice`/`lineTotal` numbers ≥ 0. Optional extras pass through (`freeQty`, `freeValue`, `groupedQty`, `dayDealPct`, `dayDealUnitPrice`). Excluded products are rejected (`items.N.excluded`), incl. any IU dose except HCG |
 | `totals` | object with numbers `subtotal`, `shipping`, `orderTotal` (others pass through: `regularTotal`, `vipSavings`, `dealSavings`, `promo*`, `calendar*`, `referralCode`, `referralDiscount`, `standingOrder*`, `code*`, `firstOrderFreeShip`, `credsCode`, `credsDiscount`) |
 | `payment` | `method` string, `amountDue` number (also `methodKey`, `feePct`, `feeAmount`, `cryptoTx`) |

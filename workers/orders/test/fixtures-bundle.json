@@ -1,0 +1,125 @@
+{
+ "ship": {
+  "kind": "order_notice",
+  "subject": "New Novrix order – Test Buyer – $50 – KYQL",
+  "text": "NOVRIX ORDER\n\nName: Test Buyer\nPhone: 5555550100\nEmail: qa-test@example.invalid\nDelivery: Standard (3–5 days)\nAddress: 1 Test St, Testville, FL 33101\nPayment: Zelle\nPayment code: KYQL\nResearch use only: confirmed by customer\n\nItems:\n- 2x KPV 10mg @ $25 = $50\n\nSubtotal: $50\nShipping: Free\nOrder total: $50\nAmount to send: $50\nFound us: Friend/referral\nReferred by: Maria Lopez\nMarketing opt-in: yes\nAcknowledged: Terms + lyophilized powder",
+  "payCode": "KYQL",
+  "vip": false,
+  "kitLine": "",
+  "lang": "en",
+  "customer": {
+   "name": "Test Buyer",
+   "phone": "5555550100",
+   "email": "qa-test@example.invalid",
+   "delivery": "Standard (3–5 days)",
+   "deliveryMode": "std",
+   "pickup": "",
+   "address": "1 Test St, Testville, FL 33101",
+   "notes": "",
+   "standingOrderDays": "",
+   "foundUs": "Friend/referral",
+   "referredBy": "Maria Lopez",
+   "optIn": true,
+   "ruoConfirmed": true
+  },
+  "payment": {
+   "method": "Zelle",
+   "methodKey": "zelle",
+   "feePct": 0,
+   "feeAmount": 0,
+   "amountDue": 50,
+   "cryptoTx": ""
+  },
+  "items": [
+   {
+    "name": "KPV 10mg",
+    "qty": 2,
+    "unitPrice": 25,
+    "lineTotal": 50
+   }
+  ],
+  "totals": {
+   "subtotal": 50,
+   "regularTotal": 50,
+   "vipSavings": 0,
+   "dealSavings": 0,
+   "promoName": "",
+   "promoPct": 0,
+   "promoDiscount": 0,
+   "referralCode": "",
+   "referralDiscount": 0,
+   "standingOrderPct": 0,
+   "standingOrderCode": "",
+   "standingOrderDiscount": 0,
+   "codeName": "",
+   "codePct": 0,
+   "codeDiscount": 0,
+   "shipping": 0,
+   "firstOrderFreeShip": false,
+   "credsCode": "",
+   "credsDiscount": 0,
+   "orderTotal": 50
+  }
+ },
+ "pickup": {
+  "kind": "order_notice",
+  "subject": "New Novrix order – Test Buyer – $50 – 6ZHU",
+  "text": "NOVRIX ORDER\n\nName: Test Buyer\nPhone: 5555550100\nEmail: -\nDelivery: Local pickup\nPickup: To be arranged by email\nPayment: Zelle\nPayment code: 6ZHU\nResearch use only: confirmed by customer\n\nItems:\n- 2x KPV 10mg @ $25 = $50\n\nSubtotal: $50\nShipping: Free\nOrder total: $50\nAmount to send: $50\nMarketing opt-in: yes\nAcknowledged: Terms + lyophilized powder",
+  "payCode": "6ZHU",
+  "vip": false,
+  "kitLine": "",
+  "lang": "en",
+  "customer": {
+   "name": "Test Buyer",
+   "phone": "5555550100",
+   "email": "",
+   "delivery": "Local pickup",
+   "deliveryMode": "pickup",
+   "pickup": "To be arranged by email",
+   "address": "",
+   "notes": "",
+   "standingOrderDays": "",
+   "foundUs": "",
+   "optIn": true,
+   "ruoConfirmed": true
+  },
+  "payment": {
+   "method": "Zelle",
+   "methodKey": "zelle",
+   "feePct": 0,
+   "feeAmount": 0,
+   "amountDue": 50,
+   "cryptoTx": ""
+  },
+  "items": [
+   {
+    "name": "KPV 10mg",
+    "qty": 2,
+    "unitPrice": 25,
+    "lineTotal": 50
+   }
+  ],
+  "totals": {
+   "subtotal": 50,
+   "regularTotal": 50,
+   "vipSavings": 0,
+   "dealSavings": 0,
+   "promoName": "",
+   "promoPct": 0,
+   "promoDiscount": 0,
+   "referralCode": "",
+   "referralDiscount": 0,
+   "standingOrderPct": 0,
+   "standingOrderCode": "",
+   "standingOrderDiscount": 0,
+   "codeName": "",
+   "codePct": 0,
+   "codeDiscount": 0,
+   "shipping": 0,
+   "firstOrderFreeShip": false,
+   "credsCode": "",
+   "credsDiscount": 0,
+   "orderTotal": 50
+  }
+ }
+}

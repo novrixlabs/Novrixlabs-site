@@ -154,3 +154,10 @@ test("cron cleans rate-limit and old rows", async () => {
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM rl").first()).n, 0); assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM dedupe").first()).n, 0);
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM orders").first()).n, 1);
 });
+test("bundle payload: referredBy + optIn stored byte-for-byte; pickup with empty email accepted", async () => {
+  const B = JSON.parse(fs.readFileSync(new URL("./fixtures-bundle.json", import.meta.url))); const env = mkEnv();
+  assert.equal(B.ship.customer.referredBy, "Maria Lopez"); assert.equal(B.ship.customer.optIn, true);
+  for (const o of [B.ship, B.pickup]) { const r = await call(env, "/orders", { body: o }); assert.equal(r.status, 201, JSON.stringify(r.j));
+    const row = await env.DB.prepare("SELECT payload FROM orders WHERE ref = ?1").bind(r.j.ref).first(); assert.deepEqual(JSON.parse(row.payload), o); }
+  const bad = clone(B.ship); bad.customer.optIn = "yes"; const r = await call(env, "/orders", { body: bad }); assert.equal(r.status, 400); assert.ok(r.j.fields.includes("customer.optIn"));
+});
