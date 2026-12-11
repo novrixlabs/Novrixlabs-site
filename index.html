@@ -8858,6 +8858,24 @@ html.nx-slim #nxh .nxh-em{width:22px;height:28px}
 #nxgrid .nxc-pw-tip strong{color:#efeaff;font-weight:700}
 #nxgrid .nxc-pw:hover+.nxc-pw-tip,#nxgrid .nxc-pw:focus-visible+.nxc-pw-tip,#nxgrid .nxc-pw[aria-expanded="true"]+.nxc-pw-tip{opacity:1;visibility:visible;transform:none;transition:opacity .16s ease,transform .16s ease}
 @media (prefers-reduced-motion:reduce){#nxgrid .nxc-pw-tip,#nxgrid .nxc-pw{transition:none}}
+/* 3. Card buttons: outlined purple at rest, filling with the brand gradient on hover, tap (:active) or keyboard focus. 44px minimum tap target. Product sheet / checkout buttons are unchanged. */
+#nxgrid article.nxc button.nxc-go{
+  min-height:44px!important;color:#ddd2ff;-webkit-text-fill-color:#ddd2ff;
+  background:linear-gradient(180deg,rgba(155,77,255,.10),rgba(90,37,201,.06));
+  border:1.5px solid rgba(166,120,255,.85);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 rgba(123,63,228,0);
+  transition:background .18s ease,color .18s ease,box-shadow .2s ease,border-color .18s ease,transform .14s ease
+}
+#nxgrid article.nxc button.nxc-go:hover:not(:disabled),#nxgrid article.nxc button.nxc-go:focus-visible:not(:disabled),#nxgrid article.nxc button.nxc-go:active:not(:disabled){
+  color:#fff;-webkit-text-fill-color:#fff;filter:none;border-color:rgba(230,210,255,.55);
+  background:linear-gradient(180deg,#b56bff 0%,#7b3fe4 48%,#5a25c9 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.25),0 8px 22px -8px rgba(123,63,228,.8)
+}
+#nxgrid article.nxc button.nxc-go.on:not(:disabled){box-shadow:0 0 0 1px rgba(61,220,151,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+#nxgrid article.nxc button.nxc-go.on:hover:not(:disabled),#nxgrid article.nxc button.nxc-go.on:focus-visible:not(:disabled){box-shadow:0 0 0 1px rgba(61,220,151,.45),inset 0 1px 0 rgba(255,255,255,.32),0 8px 22px -8px rgba(123,63,228,.8)}
+#nxgrid article.nxc button.nxc-go:disabled{color:#a9a3bd;-webkit-text-fill-color:#a9a3bd;background:transparent;border-color:rgba(166,160,190,.35);filter:none;opacity:1;box-shadow:none}
+#nxgrid article.nxc.nxc2 button.nxc-go.nxc-cta{min-height:44px!important}
+@media (prefers-reduced-motion:reduce){#nxgrid article.nxc button.nxc-go{transition:none}}
 </style>
 <script id="aesthetics-dec-js">
 /* aesthetics-dec: close an open card powder note on Escape or a tap outside the shop grid */
