@@ -6997,12 +6997,13 @@ function openPick(rec, from) { PK.rec = rec; PK.from = from; drawPick(); PK.pk.h
   const phone = matchMedia("(max-width: 599.98px)").matches; PK.pk.classList.toggle("sheet", phone); PK.sc.classList.toggle("dim", phone); PK.pk.style.left = PK.pk.style.top = "";
   if (!phone && from) placePick();
   requestAnimationFrame(() => PK.pk.classList.add("on"));
-  setTimeout(() => { const f = PK.l.querySelector(".nxq-pk-r.on") || PK.l.querySelector(".nxq-pk-r:not([disabled])") || PK.x; f.focus({preventScroll: true}); }, 30); }
+  const pf = () => { if (PK.pk.hidden || PK.pk.contains(document.activeElement)) return; const f = PK.l.querySelector(".nxq-pk-r.on") || PK.l.querySelector(".nxq-pk-r:not([disabled])") || PK.x; f.focus({preventScroll: true}); };
+  pf(); setTimeout(pf, 30); }
 PK.x.addEventListener("click", () => closePick(true)); PK.sc.addEventListener("click", () => closePick(true));
 document.addEventListener("keydown", (e) => { if (PK.pk.hidden) return;
   if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); closePick(true); return; }
   if (e.key === "Tab") { const f = [...PK.pk.querySelectorAll("button:not([disabled])")]; if (!f.length) return; const a0 = f[0], z = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === a0) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a0.focus(); } } }, true);
+    if (!PK.pk.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? z : a0).focus(); } else if (e.shiftKey && document.activeElement === a0) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a0.focus(); } } }, true);
 /* desktop popover follows its + while the page scrolls; it closes once the + leaves the screen */
 function placePick() { const from = PK.from; if (!from || !from.isConnected) return false; const r = from.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return false;
   const w = PK.pk.offsetWidth, h = PK.pk.offsetHeight, left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)); let top = r.bottom + 8; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 8);
