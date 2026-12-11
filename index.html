@@ -3070,7 +3070,7 @@ function totalsBase() { let n = 0, sub = 0, reg = 0; for (const k of picks.keys(
     if (after > afterNC + 0.004) after = afterNC;
     after = Math.round(after * 100) / 100;
   }
-  const thr = freeThr(), refFree = refOk, rg = thr && after < thr ? vipRoundGapAfter(after) : 0, ship = (thr && after + rg >= thr) || refFree ? 0 : shipRate(); return {rg, n, mn: multiN(), nt: ntSub(PRICE), capped, sub, reg, vip, crew, deal, pct, pname, disc, lift, ref, refOk, so, wl, wlSt, after, ship, free: ship === 0, refFree, refZ}; }
+  const thr = freeThr(), refFree = refOk, rg = thr && after < thr ? vipRoundGapAfter(after) : 0, rp = VIPON && ref > 0 ? ref : 0 /* VIP-SHIP-PREREF (owner 2026-12-11): the VIP $150 free-shipping check is measured BEFORE the $10 referral comes off, as the back office does */, ship = (thr && after + rp + rg >= thr) || refFree ? 0 : shipRate(); return {rg, n, mn: multiN(), nt: ntSub(PRICE), capped, sub, reg, vip, crew, deal, pct, pname, disc, lift, ref, refOk, so, wl, wlSt, after, ship, free: ship === 0, refFree, refZ}; }
 function xmasTotals(T0) {
   const E = xmE(), fin = E.kind === "finale", pct = xmPct(E), keys = [...picks.keys()].filter(xmasKey), r2 = (x) => Math.round(x * 100) / 100;
   const base = {on: true, kind: E.kind, n: E.n, pct, label: E.label || "", elig: 0, nf: 0, free: {}, grp: {}, need: 0, applied: false, unit: {}};
@@ -3095,7 +3095,7 @@ function xmasTotals(T0) {
   const snapP = [...picks.entries()], snapQ = {...QTY}; let Tn;
   try { for (const k of keys) { const left = qty(k) - (free[k] || 0) - (grp[k] || 0); if (left > 0) QTY[k] = left; else { picks.delete(k); delete QTY[k]; } } XN = 3 * nf; XADD = dealPaid; Tn = totalsBase(); }
   finally { XN = 0; XADD = 0; picks.clear(); for (const [k, v] of snapP) picks.set(k, v); for (const k of Object.keys(QTY)) delete QTY[k]; Object.assign(QTY, snapQ); }
-  const after = r2(Tn.after + dealPaid), thr = freeThr(), ship = (thr && after + (Tn.rg || 0) >= thr) || Tn.refFree ? 0 : shipRate();
+  const after = r2(Tn.after + dealPaid), thr = freeThr(), ship = (thr && after + (VIPON && Tn.ref > 0 ? Tn.ref : 0) + (Tn.rg || 0) >= thr) || Tn.refFree ? 0 : shipRate();
   return {...Tn, n: T0.n, sub: r2(Tn.sub + dealPaid + freeVal), reg: r2(Tn.reg + dealPaid + freeVal), after, ship, free: ship === 0, xm: freeVal, xmcap: 0, xmas: {...info, applied: true}};
 }
 function totals() { const T0 = totalsBase(); return xmasOn() ? xmasTotals(T0) : T0; }
