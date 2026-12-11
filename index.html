@@ -8813,4 +8813,22 @@ html.nx-slim #nxh .nxh-em{width:22px;height:28px}
 })();
 </script>
 
+<style id="aesthetics-dec">
+/* aesthetics-dec (Dec 2026 visual refresh). Presentation only: no data lines, prices or copy claims touched. */
+/* 1. Header sale pill + its popup: chrome outline with purple text (matches the chrome N emblem), no gold. Size, padding, font and the phone short label are unchanged. */
+#nxh .nxh-sale{
+  border:1px solid transparent;
+  background:linear-gradient(180deg,#17131f,#0e0c14) padding-box,linear-gradient(135deg,#ffffff 0%,#c9ccd8 22%,#7f8496 46%,#eef0f5 62%,#8d90a0 82%,#d9dbe3 100%) border-box;
+  color:#c9b6ff;-webkit-text-fill-color:#c9b6ff;
+  box-shadow:0 0 12px rgba(155,77,255,.18),inset 0 1px 0 rgba(255,255,255,.06);
+  transition:box-shadow .2s ease,color .2s ease
+}
+#nxh .nxh-sale:hover,#nxh .nxh-sale:focus-visible{color:#e2d8ff;-webkit-text-fill-color:#e2d8ff;box-shadow:0 0 16px rgba(155,77,255,.38),inset 0 1px 0 rgba(255,255,255,.08)}
+#nxh-salepop{
+  border:1px solid transparent;
+  background:linear-gradient(180deg,#1a1624,#14111c) padding-box,linear-gradient(135deg,rgba(255,255,255,.85) 0%,rgba(141,144,160,.55) 40%,rgba(238,240,245,.8) 60%,rgba(141,144,160,.5) 100%) border-box;
+  color:#e6e4f2;box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 22px rgba(155,77,255,.16)
+}
+@media (prefers-reduced-motion:reduce){#nxh .nxh-sale{transition:none}}
+</style>
 </body></html>
