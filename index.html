@@ -17,7 +17,30 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Novrix Labs","url":"https://novrixlabs.shop/","logo":"https://novrixlabs.shop/logo.png","description":"Lab-tested research peptides, select batches third-party verified, with live availability. Sold strictly for laboratory research use only.","email":"support@novrixlabs.shop","sameAs":["https://discord.gg/QkCptDTRGc"],"areaServed":"US"}</script>
 <meta name="twitter:image" content="https://novrixlabs.shop/og.png">
 <meta name="theme-color" content="#06060a">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://novrixlabs.shop; connect-src 'self' https://formsubmit.co https://novrix-order-mailer.novrixlabs.workers.dev; form-action https://formsubmit.co mailto:; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://novrixlabs.shop; connect-src 'self' https://formsubmit.co https://novrix-order-mailer.novrixlabs.workers.dev https://novrix-orders.novrixlabs.workers.dev; form-action https://formsubmit.co mailto:; base-uri 'self'; object-src 'none'">
+<script>
+// Backend switch: false turns off BOTH the order copy to the novrix-orders Worker and the error reports. Checkout is the same either way.
+const BACKEND_ON = true;
+const BACKEND_URL = "https://novrix-orders.novrixlabs.workers.dev";
+// Tiny error reporter: sampled, no customer data (emails and long numbers are masked, URLs lose their query), max 5 per page, never throws.
+(function () {
+  if (!BACKEND_ON || !BACKEND_URL || !window.fetch) return;
+  var SAMPLE = 0.25, MAX = 5, n = 0, seen = {};
+  var scrub = function (v, max) { return String(v == null ? "" : v).replace(/[^\s@"'<>]+@[^\s@"'<>]+/g, "[email]").replace(/\+?\d[\d\s().-]{6,}\d/g, "[num]").replace(/\?[^\s:)]*/g, "").slice(0, max); };
+  var send = function (ev, always) {
+    try {
+      var sr = always ? 1 : SAMPLE; if (n >= MAX || Math.random() >= sr) return;
+      var msg = scrub(ev.msg, 300); if (!msg || /^Script error\.?$|ResizeObserver loop/i.test(msg)) return;
+      var k = ev.type + "|" + msg; if (seen[k]) return; seen[k] = 1; n++;
+      fetch(BACKEND_URL + "/errors", { method: "POST", mode: "cors", credentials: "omit", keepalive: true, headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify({ v: 1, type: ev.type, msg: msg, src: scrub(ev.src, 200), line: ev.line | 0, col: ev.col | 0, stack: scrub(ev.stack, 800), page: location.pathname, lang: (document.documentElement.lang || "en").slice(0, 2), vw: window.innerWidth | 0, sr: sr }) }).catch(function () {});
+    } catch (e) {}
+  };
+  window.addEventListener("error", function (e) { if (!e || (e.target && e.target !== window)) return; send({ type: "error", msg: e.message, src: e.filename, line: e.lineno, col: e.colno, stack: e.error && e.error.stack }); });
+  window.addEventListener("unhandledrejection", function (e) { var r = e && e.reason; send({ type: "unhandledrejection", msg: r && (r.message || String(r)), stack: r && r.stack }); });
+  window.__nxReport = function (type, msg) { send({ type: type, msg: msg }, true); };
+})();
+</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="https://novrixlabs.shop/logo.png">
 <link rel="apple-touch-icon" href="https://novrixlabs.shop/logo.png">
@@ -2196,7 +2219,7 @@ function openCoa(title, list, idx) {
     ver.textContent = "Verify on " + L.name.replace(/ \(.*\)$/, "") + " ↗"; ver.href = d.url || (d.code || d.coa ? L.url : ""); ver.hidden = !ver.href;
     cp.hidden = !d.code; cp.textContent = "Copy " + L.code; cp.dataset.code = d.code || "";
     fig.href = d.coa || "#"; fig.hidden = !d.coa; fig.classList.remove("ok"); img.alt = (d.kind === "sterility" ? "Sterility test" : d.kind === "endotoxin" ? "Endotoxin test" : "Certificate of analysis") + " for " + title + (d.dz ? " " + d.dz : "");
-    img.onload = () => fig.classList.add("ok"); if (d.coa) { img.src = d.coa; if (img.complete && img.naturalWidth) fig.classList.add("ok"); } else { img.removeAttribute("src"); }
+    img.onload = () => fig.classList.add("ok"); if (d.coa) { const wsrc = coaWebp(d.coa); img.onerror = wsrc === d.coa ? null : () => { img.onerror = null; img.src = d.coa; }; img.src = wsrc; if (img.complete && img.naturalWidth) fig.classList.add("ok"); } else { img.removeAttribute("src"); }
     note.textContent = [d.note && d.note.replace(/^Tested for Novrix Labs · |^Group test · /i, ""), d.code ? L.code + ": " + d.code : ""].filter(Boolean).join(" · ");
     sh.scrollTop = 0; };
   if (sizes.length > 1) { for (const z of sizes) { const b = el("button", null, z); b.type = "button"; b.dataset.z = z; b.addEventListener("click", () => show(list.findIndex((r) => (r.dz || "") === z))); szRow.append(b); } } else szRow.hidden = true;
@@ -2285,6 +2308,8 @@ function matches(it, toks, hits) {
   if (viaAlias) hits.push([viaAlias, it.name]);
   return true;
 }
+// Lab-report previews load a same-size WebP copy (coa/*.webp) when one exists; the link and download stay the original JPG. Reports not in this list load the JPG as before.
+function coaWebp(u) { const m = /^https:\/\/novrixlabs\.shop\/coa\/([a-z0-9-]+)\.jpg$/.exec(u || ""); coaWebp.set = coaWebp.set || new Set("5-amino-1mq-50mg-accumark 5-amino-1mq-50mg-accumark-endotoxin adalank-10mg-chromate adamax-10mg-chromate ara-290-30mg-chromate bpc-157-10mg-ils cartalax-20mg-freedom cartalax-20mg-peptidetest-endotoxin eloralintide-10mg-vanguard ipamorelin-10mg-janoshik klow-80mg-janoshik mots-c-40mg-janoshik mots-c-40mg-sonic nad-1000mg-kovera neurosync-21mg-freedom nvl-r3-100mg-janoshik-endotoxin nvl-r3-100mg-janoshik-purity nvl-r3-10mg-janoshik-purity nvl-r3-20mg-accumark nvl-r3-20mg-accumark-endotoxin nvl-r3-20mg-janoshik-sterility nvl-r3-20mg-kovera nvl-r3-40mg-accumark nvl-r3-40mg-accumark-endotoxin nvl-r3-60mg-janoshik-purity nvl-t2-120mg-janoshik-endotoxin nvl-t2-120mg-janoshik-purity nvl-t2-20mg-janoshik-endotoxin nvl-t2-20mg-janoshik-purity nvl-t2-20mg-janoshik-sterility nvl-t2-20mg-janoshik-sterility-2 nvl-t2-40mg-accumark nvl-t2-40mg-accumark-endotoxin nvl-t2-60mg-kovera selank-10mg-janoshik semax-10mg-janoshik-sterility ss-31-50mg-freedom tesamorelin-20mg-kovera tri-heal-30mg-freedom tri-heal-60mg-chromate".split(" ")); return m && coaWebp.set.has(m[1]) ? "/coa/" + m[1] + ".webp" : u; }
 const MENU_URL = "https://novrixlabs.shop/";
 let WAITED = new Set(); try { WAITED = new Set(JSON.parse(localStorage.getItem("novrix-waited") || "[]")); } catch (e) {}
 // Sends a form straight to Tyler's inbox (no email app). Falls back to the email app if it can't.
@@ -2312,6 +2337,17 @@ async function sendOrderNotice(payload, subject, text, email) {
   }
   const ok = await sendDirect(subject, text, email);
   return { ok, via: ok ? "formsubmit" : "none" };
+}
+// Backend dual-write (BACKEND_ON): a copy of each order also goes to the novrix-orders Worker, in parallel and fire-and-forget.
+// It never blocks, delays or changes checkout; the order-mailer/FormSubmit send above stays the source of truth.
+function nxbOrder(payload) {
+  try {
+    if (typeof BACKEND_ON === "undefined" || !BACKEND_ON || !BACKEND_URL) return;
+    const body = JSON.stringify(payload), ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000), rep = (ty, m) => { try { if (window.__nxReport) window.__nxReport(ty, m); } catch (e) {} };
+    fetch(BACKEND_URL + "/orders", {method: "POST", mode: "cors", credentials: "omit", keepalive: body.length < 60000, headers: {"Content-Type": "text/plain;charset=UTF-8"}, body, signal: ctl.signal})
+      .then((r) => r.json().catch(() => ({})).then((j) => { clearTimeout(t); if (j && j.ok) { try { if (j.ref) sessionStorage.setItem("novrix-oref", j.ref); } catch (e) {} } else rep(r.status === 400 ? "orders_worker_reject" : "orders_worker_fail", "status " + r.status + (j && j.fields ? " " + j.fields.slice(0, 6).join(",") : "")); }))
+      .catch((e) => { clearTimeout(t); rep("orders_worker_fail", (e && e.name) || "fetch"); });
+  } catch (e) {}
 }
 // Site form notices (not orders) go to the same Worker from notices@novrixlabs.shop; FormSubmit stays the fallback.
 const NOTICE_URL = ORDER_MAILER_URL ? ORDER_MAILER_URL.replace(/\/order-notice$/, "/notice") : "";
@@ -3409,10 +3445,11 @@ draw(); tray();
     };
     if (CREWON) orderPayload.crew = true;
     sb.dataset.busy = "1"; sb.disabled = true; const st0 = sb.textContent; sb.textContent = "Placing your order\u2026";
+    nxbOrder(orderPayload); // copy to the novrix-orders Worker, fire-and-forget (never blocks); client duplicate guard above means a repeat tap within 2 min sends nothing
     guardSet({fp: FP, code: PCODE, at: Date.now(), st: "pending"});
     const { ok } = await sendOrderNotice(orderPayload, subj, body, em); delete sb.dataset.busy; syncRuo(); sb.textContent = st0;
     guardSet({fp: FP, code: PCODE, at: Date.now(), st: ok ? "ok" : "fail"});
-    if (!ok) mailtoOpen(subj, body);
+    if (!ok) { mailtoOpen(subj, body); try { if (window.__nxReport) window.__nxReport("checkout_send_fail", "order notice not sent (mailer + formsubmit); mailto shown"); } catch (e) {} }
     showDone(ok, false); return true;
   };
   document.getElementById("co-pc-cp").addEventListener("click", (e) => { const b = e.currentTarget, done = () => { b.textContent = "Copied"; b.classList.add("is-on"); setTimeout(() => { b.textContent = "Copy code"; b.classList.remove("is-on"); }, 1800); }; try { navigator.clipboard.writeText(PCODE).then(done, done); } catch (x) { done(); } });
