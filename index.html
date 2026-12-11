@@ -1340,8 +1340,8 @@ const shipChgTime = () => Date.now() >= Date.parse(SHIPCHG.fromIso);
 const SHIP_COPY = "Free standard shipping \u00b7 UPS 2-Day $" + SHIPCHG.twoDay; // replaces "Free shipping on every order" in the Stock-Up display copy once the change is on
 /* CHRISTMAS SHIPPING CUTOFF: the ONE date to edit ("YYYY-MM-DD", ET). It drives the top-bar slide, the cart note on finale days and the checkout line
    ("Paid by <date> ships UPS 2-Day in time for Christmas.", EN + ES built from it). All of them hide automatically after 11:59 PM ET on that date.
-   PLACEHOLDER "2026-12-19" until the owner confirms the date. */
-const XMAS_SHIP_CUTOFF = "2026-12-19";
+   Set to "2026-12-21", the date the live site already shows; swap it (e.g. "2026-12-19") once the owner picks a date. */
+const XMAS_SHIP_CUTOFF = "2026-12-21";
 const XMD = {
   name: "12 Days of Novrix", show: ["2026-12-09", "2026-12-21"], bar: ["2026-12-01", "2026-12-21"], /* top announcement bar window (ET dates): shows from bar[0] through the end of bar[1] (Dec 21 11:59 PM ET) */ stock: {from: "2026-12-09", to: "2026-12-19"}, /* Holiday Stock-Up strip is folded into the bar on these dates (mirrors SALES, checked by the tests) */ daily: 25, codeOnDealOfMonth: true, shipBy: XMAS_SHIP_CUTOFF, /* set by the XMAS_SHIP_CUTOFF const above */
   previewDefault: "2026-12-13",
