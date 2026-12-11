@@ -253,6 +253,7 @@ button.tray-sum:focus-visible{outline:2px solid var(--violet);outline-offset:3px
 .ct{text-align:right;font-family:var(--f-num);font-size:.86rem}
 .csum{display:flex;flex-direction:column;gap:4px;padding:6px 4px 0}
 .cr{display:flex;justify-content:space-between;font-size:.84rem;color:var(--muted)}
+.csum .cr{gap:12px}.csum .cr>span:first-child{flex:none}.csum .cr>span:last-child{min-width:0;text-align:right;text-wrap:balance} /* long shipping values (ES) wrap right-aligned instead of running into the label */
 .cr.save{color:var(--in)}
 .cr.tot{color:var(--ink);font-weight:600;font-size:.95rem}
 .cnote{margin:4px 0 0;font-size:.74rem;color:var(--muted)}.rftrim{margin:0 0 2px!important;line-height:1.35;overflow-wrap:anywhere;text-align:left}
@@ -1221,12 +1222,20 @@ html.xm-top #sale,html.xm-top #sale.sale,html.xm-top #sale.sale.nov{display:none
 .xm-bar .xm-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:grid;place-items:center;border:0;background:transparent;color:#aeb7c9;cursor:pointer;border-radius:8px;padding:0;font:inherit}
 .xm-bar .xm-x:hover{color:#fff;background:rgba(255,255,255,.08)}
 .xm-bar .xm-x svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+/* Stock-Up phone spacing (Dec 10 2026): the 4-phrase Stock-Up slide is split into phrase spans. Desktop keeps the plain " \u00b7 " look; phones get two balanced, centered lines broken after the 2nd phrase. */
+.xm-bar .xm-sd::before,.xm-bar .xm-sd::after{content:" ";white-space:pre}
+.xm-bar .xm-sbr{display:none}
 @media (max-width:560px){
- .xm-bar{min-height:52px;padding:0 34px 0 10px;font-size:.72rem}
+ .xm-bar{min-height:52px;padding:0 34px;font-size:.72rem} /* symmetric side padding so the text centers on the screen, clear of the close x */
  .xm-bar .xm-in{position:relative;height:46px;display:block;overflow:hidden}
  .xm-bar .xm-a,.xm-bar .xm-s{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;align-items:center;text-align:center;white-space:normal;gap:1px 8px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
  .xm-bar .xm-on{opacity:1;visibility:visible;transition:opacity .45s ease}
  .xm-bar .xm-s::before{display:none}
+ .xm-bar .xm-s4{column-gap:0;row-gap:2px;line-height:1.35}
+ .xm-bar .xm-s4 .xm-sp{white-space:nowrap}
+ .xm-bar .xm-s4 .xm-sd{padding:0 .3em}
+ .xm-bar .xm-s4 .xm-sbr{display:block;flex:0 0 100%;width:100%;height:0;margin:0}
+ .xm-bar .xm-s4 .xm-sd-lb{display:none} /* the separator at the line break is dropped, so no line ends or starts with a "\u00b7" */
  .xm-bar .xm-x{right:2px}
 }
 @media (max-width:560px) and (prefers-reduced-motion:reduce){
@@ -1391,7 +1400,10 @@ const XMD = {
       a.append(b, " ", t, " ", go); }
     inn.append(a);
     const d = now(), segs = [];
-    if (sk && d >= sk.from && d <= sk.to) segs.push(mk("span", "xm-s", es() ? (shipChgTime() ? "Abasto de temporada \u00b7 Env\u00edo est\u00e1ndar gratis \u00b7 UPS 2-Day $" + SHIPCHG.twoDay : "Abasto de temporada \u00b7 Env\u00edo gratis") + " \u00b7 Termina el " + XMD.date(sk.to) : "Holiday Stock-Up \u00b7 " + (shipChgTime() ? SHIP_COPY : "Free shipping") + " \u00b7 Ends " + XMD.date(sk.to)));
+    if (sk && d >= sk.from && d <= sk.to) { const sg = mk("span", "xm-s", es() ? (shipChgTime() ? "Abasto de temporada \u00b7 Env\u00edo est\u00e1ndar gratis \u00b7 UPS 2-Day $" + SHIPCHG.twoDay : "Abasto de temporada \u00b7 Env\u00edo gratis") + " \u00b7 Termina el " + XMD.date(sk.to) : "Holiday Stock-Up \u00b7 " + (shipChgTime() ? SHIP_COPY : "Free shipping") + " \u00b7 Ends " + XMD.date(sk.to)); segs.push(sg);
+      /* phone: balanced two-line Stock-Up slide (line break only between phrases, never inside "2-Day $7" / "Dec 19"). Same text; desktop unchanged. */
+      if (shipChgTime()) { const ps = sg.textContent.split(" \u00b7 "); if (ps.length === 4) { sg.classList.add("xm-s4"); sg.replaceChildren();
+        ps.forEach((x, i) => { if (i) sg.append(mk("span", i === 2 ? "xm-sd xm-sd-lb" : "xm-sd", "\u00b7")); if (i === 2) sg.append(mk("i", "xm-sbr")); const q = mk("span", "xm-sp"); q.textContent = x.replace(/ (\$\d|\d+$)/, "\u00a0$1"); sg.append(q); }); } } }
     if (XMD.barShip()) segs.push(mk("span", "xm-s", XMD.t(XMD.shipMsg)));
     segs.forEach((e) => inn.append(" ", e));
     /* phone: one message at a time, rotating (static stack under reduced motion) */
@@ -8526,6 +8538,7 @@ html.nx-filters-on .nxh-filters{border-color:rgba(185,166,255,.7);background:rgb
   box-shadow:0 16px 40px rgba(0,0,0,.45)
 }
 #nxh-salepop.on{display:block}
+.nxh-sp-nw{white-space:nowrap}
 </style>
 <script id="bestseller-liveboard-js">
 (() => {
@@ -8571,11 +8584,16 @@ html.nx-filters-on .nxh-filters{border-color:rgba(185,166,255,.7);background:rgb
     if (pcts.length) compact = Math.max(...pcts) + (es() ? "% dto." : "% off");
     else if (raw.length > 18) compact = raw.slice(0, 16).trim() + "…";
     saleBtn.textContent = compact || (es() ? "Oferta" : "Sale");
+    /* phone header pill: the truncated "Holiday Stock-Up\u2026" / "Abasto de tempor\u2026" label is wider than the pill and gets clipped on both ends, so phones (and the Spanish pill at any width, where the long label also clips next to the nav) show a short label that fits whole: "Stock-Up" / "Temporada" (the popup and aria-label keep the full sale text). */
+    if ((matchMedia("(max-width:560px)").matches || es()) && /…$/.test(saleBtn.textContent)) { const nm = ((nEl && nEl.textContent) || "").replace(/\s+/g, " ").trim(); if (/^holiday stock-up$/i.test(nm)) saleBtn.textContent = "Stock-Up"; else if (/^abasto de temporada$/i.test(nm)) saleBtn.textContent = "Temporada"; }
     saleBtn.setAttribute("aria-label", t || (es() ? "Ver la oferta" : "View the sale"));
     saleBtn.title = t;
     filt.setAttribute("aria-label", es() ? "Filtros" : "Filters");
     filt.setAttribute("aria-expanded", root.classList.contains("nx-filters-on") ? "true" : "false");
     pop.textContent = t;
+    /* phone: keep each " \u00b7 "-separated phrase of the sale popup together (separator glued to the phrase before it), so lines break only after separators and "UPS 2-Day" never splits */
+    if (matchMedia("(max-width:560px)").matches && /stock-up|abasto de temporada/i.test(t) && t.includes(" \u00b7 ")) { const ps = t.split(" \u00b7 "); pop.replaceChildren();
+      ps.forEach((x, i) => { const q = document.createElement("span"); q.className = "nxh-sp-nw"; q.textContent = x + (i < ps.length - 1 ? "\u00a0\u00b7" : ""); pop.append(q); if (i < ps.length - 1) pop.append(" "); }); }
   };
 
   const setVars = () => {
