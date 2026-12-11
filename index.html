@@ -1207,6 +1207,8 @@ html.xm-top #sale,html.xm-top #sale.sale,html.xm-top #sale.sale.nov{display:none
  .xm-bar .xm-on{opacity:1;visibility:visible;transition:opacity .45s ease}
  .xm-bar .xm-s::before{display:none}
  .xm-bar .xm-x{right:2px}
+ .xm-bar .xm-fit1 .xm-fn{display:none} /* measured overflow: drop the offer name, keep the offer */
+ .xm-bar .xm-fit2{font-size:.66rem;gap:0 6px;line-height:1.22}.xm-bar .xm-fit2 b{font-size:.58rem}
 }
 @media (max-width:560px) and (prefers-reduced-motion:reduce){
  .xm-bar{min-height:0;padding-top:5px;padding-bottom:5px}.xm-bar .xm-in{height:auto;display:flex;flex-direction:column;gap:3px;overflow:visible}
@@ -1370,7 +1372,7 @@ const XMD = {
     const b = mk("b"), t = mk("span", "xm-t"), go = mk("span", "xm-go", (es() ? "Ver la oferta" : "Shop the deal") + " \u2192");
     if (!E) { b.textContent = XMD.t("12 Days of Novrix"); t.textContent = es() ? "empiezan el " + XMD.date(first.d) + " \u00b7 una oferta nueva cada d\u00eda a medianoche (ET)" : "starts " + XMD.date(first.d) + " \u00b7 a new deal every day at midnight ET"; a.append(b, " ", t); if (live) a.append(" ", mk("span", "xm-go", (es() ? "Ver el calendario" : "See the calendar") + " \u2192")); }
     else { b.textContent = es() ? "D\u00eda " + E.n + " de 12:" : "Day " + E.n + " of 12 Days:";
-      t.textContent = E.kind === "finale" ? XMD.t("Third One\u2019s On Us") + " \u00b7 " + XMD.t("Buy 2, get the 3rd free") : E.label + (es() ? " " + (E.pct || XMD.daily) + "% de descuento hoy" : " " + (E.pct || XMD.daily) + "% off today") + (E.refx2 ? (es() ? " + cr\u00e9dito de referido doble" : " + double referral credit") : "");
+      if (E.kind === "finale") t.append(mk("span", "xm-fn", XMD.t("Third One\u2019s On Us") + " \u00b7 "), mk("span", "xm-fo", XMD.t("Buy 2, get the 3rd free"))); else t.textContent = E.label + (es() ? " " + (E.pct || XMD.daily) + "% de descuento hoy" : " " + (E.pct || XMD.daily) + "% off today") + (E.refx2 ? (es() ? " + cr\u00e9dito de referido doble" : " + double referral credit") : "");
       a.append(b, " ", t, " ", go); }
     inn.append(a);
     const d = now(), segs = [];
@@ -1384,8 +1386,14 @@ const XMD = {
     x.addEventListener("click", () => { try { localStorage.setItem(BK, now()); } catch (e) {} bar.hidden = true; root.classList.remove("xm-top"); root.style.setProperty("--sale-h", "0px"); window.dispatchEvent(new Event("resize")); });
     bar.append(inn, x); bar.hidden = false; root.classList.add("xm-top"); root.style.setProperty("--sale-h", bar.offsetHeight + "px");
     /* desktop: one line; drop the least important segments (ship line first) instead of overflowing */
-    XMD.fitBar = () => { const segs = [...bar.querySelectorAll(".xm-s")]; segs.forEach((e) => { e.hidden = false; }); if (matchMedia("(max-width:560px)").matches) return; for (let i = segs.length - 1; i >= 0 && inn.scrollWidth > inn.clientWidth + 1; i--) segs[i].hidden = true; };
+    XMD.fitBar = () => { const segs = [...bar.querySelectorAll(".xm-s")]; segs.forEach((e) => { e.hidden = false; }); if (matchMedia("(max-width:560px)").matches) { XMD.fitPhone(); return; } for (let i = segs.length - 1; i >= 0 && inn.scrollWidth > inn.clientWidth + 1; i--) segs[i].hidden = true; };
     XMD.fitBar(); };
+  /* phone: each rotating slide must fit its 46px box. A slide whose text would overflow (e.g. the Spanish finale "Día 11 de 12" at 360-375px) first drops the
+     offer name ("Third One's On Us ·", the offer itself stays), then steps the font down a notch. Measured, so it adapts to any width and language. */
+  XMD.fitPhone = () => { const bar = document.getElementById("xm-bar"); if (!bar || bar.hidden || document.documentElement.classList.contains("nx-slim")) return; { const inn = bar.querySelector(".xm-in"); if (!inn || inn.clientHeight < 30) return; } const phone = matchMedia("(max-width:560px)").matches;
+    for (const sl of bar.querySelectorAll(".xm-a, .xm-s")) { sl.classList.remove("xm-fit1", "xm-fit2"); if (!phone) continue;
+      const over = () => { const r = sl.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(sl); const c = g.getBoundingClientRect(); return c.height > 0 && (c.top < r.top - 0.5 || c.bottom > r.bottom + 0.5); };
+      if (over() && sl.querySelector(".xm-fn")) sl.classList.add("xm-fit1"); if (over()) sl.classList.add("xm-fit2"); } };
   addEventListener("resize", () => { const bar = document.getElementById("xm-bar"); if (bar && !bar.hidden && XMD.fitBar) XMD.fitBar(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) XMD.paintBar(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const bar = document.getElementById("xm-bar"); if (bar && !bar.hidden && XMD.fitBar) XMD.fitBar(); });
