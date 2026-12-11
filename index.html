@@ -8893,6 +8893,15 @@ html.nx-slim #nxh .nxh-em{width:22px;height:28px}
   #nxgrid::before{inset:-14px -24px -24px;border-radius:22px;-webkit-mask:none;mask:none;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 0 1px rgba(214,220,235,.06),0 30px 60px -30px rgba(0,0,0,.6)}
 }
+/* 5. Section headers: one rhythm everywhere (eyebrow, 8px gap, display H2, DNA underline, 24px to content).
+   Fixes the three that had drifted: Latest lab reports (6px eyebrow gap), Community Lab Fund (lede pulled up to 18px), and the desktop Bulk orders panel (thin Michroma title, 6px gap, no underline) which now matches its own phone header and every other section. The 12 Days of Novrix showcase and the Forge hero keep their own display styles. */
+#nxlatest .nxsh-row>div{gap:8px}
+#labfund .lf-lede{margin-top:0}
+.bk-t h2{margin:8px 0 18px;font-family:var(--f-display,"Barlow Condensed","Arial Narrow",Impact,sans-serif)!important;font-weight:800!important;font-size:clamp(32px,6vw,48px)!important;
+  letter-spacing:var(--track-head,.04em)!important;line-height:var(--lh-head,1.05)!important;text-transform:uppercase;
+  background:var(--nx-chrome,var(--chrome));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bk-t h2::after{content:"";display:block;width:120px;height:14px;margin-top:12px;background:linear-gradient(90deg,var(--vp-neon2,#c77dff),var(--vp-neon,#9b4dff) 45%,var(--vp-blue,#2f8cff));
+  -webkit-mask:var(--vp-helix) 0 50%/60px 14px repeat-x;mask:var(--vp-helix) 0 50%/60px 14px repeat-x;opacity:.9}
 </style>
 <script id="aesthetics-dec-js">
 /* aesthetics-dec: close an open card powder note on Escape or a tap outside the shop grid */
