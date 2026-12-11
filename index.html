@@ -230,6 +230,7 @@ button.tray-sum:focus-visible{outline:2px solid var(--violet);outline-offset:3px
 .ct{text-align:right;font-family:var(--f-num);font-size:.86rem}
 .csum{display:flex;flex-direction:column;gap:4px;padding:6px 4px 0}
 .cr{display:flex;justify-content:space-between;font-size:.84rem;color:var(--muted)}
+.csum .cr{gap:12px}.csum .cr>span:first-child{flex:none}.csum .cr>span:last-child{min-width:0;text-align:right;text-wrap:balance} /* long shipping values (ES) wrap right-aligned instead of running into the label */
 .cr.save{color:var(--in)}
 .cr.tot{color:var(--ink);font-weight:600;font-size:.95rem}
 .cnote{margin:4px 0 0;font-size:.74rem;color:var(--muted)}.rftrim{margin:0 0 2px!important;line-height:1.35;overflow-wrap:anywhere;text-align:left}
@@ -8546,8 +8547,8 @@ html.nx-filters-on .nxh-filters{border-color:rgba(185,166,255,.7);background:rgb
     if (pcts.length) compact = Math.max(...pcts) + (es() ? "% dto." : "% off");
     else if (raw.length > 18) compact = raw.slice(0, 16).trim() + "…";
     saleBtn.textContent = compact || (es() ? "Oferta" : "Sale");
-    /* phone header pill: the truncated "Holiday Stock-Up\u2026" / "Abasto de tempor\u2026" label is wider than the pill and gets clipped on both ends, so phones show a short label that fits whole: "Stock-Up" / "Temporada" (the popup and aria-label keep the full sale text). */
-    if (matchMedia("(max-width:560px)").matches && /…$/.test(saleBtn.textContent)) { const nm = ((nEl && nEl.textContent) || "").replace(/\s+/g, " ").trim(); if (/^holiday stock-up$/i.test(nm)) saleBtn.textContent = "Stock-Up"; else if (/^abasto de temporada$/i.test(nm)) saleBtn.textContent = "Temporada"; }
+    /* phone header pill: the truncated "Holiday Stock-Up\u2026" / "Abasto de tempor\u2026" label is wider than the pill and gets clipped on both ends, so phones (and the Spanish pill at any width, where the long label also clips next to the nav) show a short label that fits whole: "Stock-Up" / "Temporada" (the popup and aria-label keep the full sale text). */
+    if ((matchMedia("(max-width:560px)").matches || es()) && /…$/.test(saleBtn.textContent)) { const nm = ((nEl && nEl.textContent) || "").replace(/\s+/g, " ").trim(); if (/^holiday stock-up$/i.test(nm)) saleBtn.textContent = "Stock-Up"; else if (/^abasto de temporada$/i.test(nm)) saleBtn.textContent = "Temporada"; }
     saleBtn.setAttribute("aria-label", t || (es() ? "Ver la oferta" : "View the sale"));
     saleBtn.title = t;
     filt.setAttribute("aria-label", es() ? "Filtros" : "Filters");
