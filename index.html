@@ -18,6 +18,18 @@
 <meta name="twitter:image" content="https://novrixlabs.shop/og.png">
 <meta name="theme-color" content="#06060a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://novrixlabs.shop; connect-src 'self' https://formsubmit.co https://novrix-order-mailer.novrixlabs.workers.dev https://novrix-orders.novrixlabs.workers.dev; form-action https://formsubmit.co mailto:; base-uri 'self'; object-src 'none'">
+<script id="nx-clock">
+/* stale-guard clock: when the checkout's server-time check found this device's clock off by 2+ minutes (stored as novrix-skew),
+   every "now" on the page (Date.now() and new Date()) reads server time. No stored offset or a right clock = Date is untouched. */
+(function () { var RD = Date; window.__NX_RAWNOW = function () { return RD.now(); }; window.__NX_SKEW = 0; try {
+  var K = "novrix-skew", s = JSON.parse(localStorage.getItem(K) || "null"), dn = RD.now();
+  if (!s || typeof s.o !== "number" || !isFinite(s.o) || Math.abs(s.o) < 12e4) return;
+  if (!(dn >= s.d && dn - s.d < 432e5)) { localStorage.removeItem(K); return; } // device clock moved back, or 12h passed: measure again at checkout
+  var o = s.o, now = function () { return RD.now() + o; }, P;
+  P = new Proxy(RD, { construct: function (t, a, nt) { return Reflect.construct(t, a.length ? a : [now()], nt === P ? t : nt); }, apply: function () { return new RD(now()).toString(); }, get: function (t, k) { return k === "now" ? now : Reflect.get(t, k); } });
+  window.Date = P; window.__NX_SKEW = o;
+} catch (e) {} })();
+</script>
 <script>
 // Backend switch: false turns off BOTH the order copy to the novrix-orders Worker and the error reports. Checkout is the same either way.
 const BACKEND_ON = true;
@@ -488,7 +500,7 @@ body.co-open{overflow:hidden}
 .cof [hidden]{display:none}
 @media (max-width:420px){.cof{grid-template-columns:1fr}}
 .co-sub{border:0;font:inherit;font-weight:700;cursor:pointer;width:100%;justify-content:center}
-.co-err{color:var(--low)!important;font-weight:600}
+.co-err{color:var(--low)!important;font-weight:600}.co-sg{margin:10px 0 4px;padding:10px 12px;border:1px solid rgba(168,85,247,.55);border-radius:10px;background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(20,20,28,.6));box-shadow:0 0 14px rgba(168,85,247,.22);color:#ece6ff;font-size:.86rem;line-height:1.4}.co-sg b{display:block;color:#fff;font-weight:700;margin-bottom:2px}
 .co-err:empty{display:none}
 .co-done{margin-top:10px;padding:12px;border-radius:12px;border:1px solid rgba(61,220,151,.5);background:rgba(61,220,151,.08)}
 .co-done b{color:var(--in)}
@@ -1719,7 +1731,7 @@ const XMD = {
         <div class="co-ship" role="group" aria-label="Delivery"><button type="button" data-ful="ship" aria-pressed="true"><b>2-Day Air</b><span id="co-ship-air">$15 · about 2 days</span></button><button type="button" data-ful="std" aria-pressed="false"><b>Standard</b><span id="co-ship-std">$8 · 3–5 days</span></button><button type="button" data-ful="pickup" aria-pressed="false"><b>Local pickup</b><span>Free · South Florida</span></button></div>
         <p class="co-eta" id="co-eta"></p><p class="co-xship" id="co-xship" hidden></p>
         <div class="co-pu" id="co-pu" hidden><p>Once your payment is confirmed, we’ll email you. Reply to that email, or write to <a class="pu-mail" href="mailto:novrixlabs@gmail.com?subject=Local%20pickup">novrixlabs@gmail.com</a>, to set your pickup date and location.</p></div>
-        <div id="co-tot"></div></div></li>
+        <p class="co-sg" id="co-sg" role="status" hidden></p><div id="co-tot"></div></div></li>
       <li id="co-step-details"><span>2</span><div><b>Details</b>
         <div class="cf-saved" id="cf-saved" hidden><div><b id="cf-sv-n"></b><span id="cf-sv-a"></span></div><button type="button" class="tbtn" id="cf-sv-e">Edit</button></div>
         <div class="cof" id="cof">
@@ -3447,6 +3459,7 @@ draw(); tray();
     if (selfRef(fv("name"), em)) { REFCODE = ""; try { localStorage.removeItem("novrix-ref"); } catch (e) {} tray(); if (window.__coRefresh) window.__coRefresh(); err.textContent = "That referral code is yours. Codes are for friends, so we removed it. Check your total, then place your order."; return; }
     if (famRef(fv("name"))) { REFCODE = ""; try { localStorage.removeItem("novrix-ref"); } catch (e) {} tray(); if (window.__coRefresh) window.__coRefresh(); err.textContent = "Referral codes can\u2019t be used by someone with the same last name as the code\u2019s owner, so we removed it. Check your total, then place your order."; return; }
     const FP = orderFp(); { const g = guardGet(FP); if (g) { PCODE = g.code; showDone(g.st !== "fail", true); return true; } }
+    if (await staleGuard(sb)) return true; // stale tab or wrong clock: cart + form saved, page reloads to the current prices, rules and server time
     try { if (document.getElementById("cf-save")?.checked) localStorage.setItem("novrix-cust", JSON.stringify(Object.fromEntries(F.map((k) => [k, fv(k)])))); else localStorage.removeItem("novrix-cust"); localStorage.setItem("novrix-last", PCODE); localStorage.setItem("novrix-lastorder", JSON.stringify({at: new Date().toISOString().slice(0, 10), code: PCODE, items: [...picks.keys()].map((k) => [k, qty(k)])})); } catch (e) {}
     const body = fullOrder(), G = total(), f = pm === "crypto" ? (PAY.cryptoFee || 0) : ((PAY[pm] || {}).fee || 0), due = Math.round(G.grand * (100 + f)) / 100;
     try { navigator.clipboard.writeText(body).catch(() => {}); } catch (e) {}
@@ -3489,6 +3502,60 @@ draw(); tray();
   const open = () => { if (!picks.size) return; if (FGK.block()) return; document.body.classList.remove("nx-tray-on"); { const tr = document.getElementById("tray"); if (tr) tr.hidden = true; const sc = document.getElementById("nx-tray-scrim"); if (sc) sc.hidden = true; const ca = document.getElementById("cart"); if (ca) ca.hidden = true; const tg = document.getElementById("tray-toggle"); if (tg) tg.setAttribute("aria-expanded", "false"); const to = document.getElementById("nx-toast"); if (to) to.classList.remove("on"); } if (!document.getElementById("co-ireq").hidden) { document.getElementById("co-ireq").hidden = true; document.getElementById("co-submit").hidden = false; } if (sent) { PCODE = mkCode(); sent = false; const _dn = document.getElementById("co-done"); _dn.hidden = true; _dn.classList.remove("is-ok"); document.getElementById("co-submit").hidden = false; document.getElementById("co-submit").disabled = false; document.getElementById("ps-open").hidden = false; document.getElementById("ps-f").hidden = true; document.getElementById("ps-ok").hidden = true; document.getElementById("ps-from").value = ""; } draw2(); co.hidden = false; document.body.classList.add("co-open", "nx-co-on"); document.getElementById("co-x").focus(); };
   const close = () => { co.hidden = true; document.body.classList.remove("co-open", "nx-co-on"); };
   document.getElementById("tray-order").addEventListener("click", open);
+
+  /* stale-guard: right before an order goes out, fetch the live page once (same origin, cache-busted, 4 s max) and
+     1) compare its pricing/shipping code with this tab's: every inline script, with the hourly BOH-sync data lines left out
+        (stock, reviews, creds, tracking...) and DATA reduced to name + size + price, so a stock-only sync never forces a reload;
+     2) take server time from its Date header: a device clock off by 2+ minutes is stored (novrix-skew) and the reloaded page reads server time;
+     3) catch a tab left open across a date rule (ET day, sale window, shipping switch).
+     Any change: save the form (sessionStorage; the cart is already in localStorage), show a short notice, reload, reopen checkout so the
+     customer reviews the new total. A network error, timeout or missing Date header never blocks the order: it goes out as before. */
+  const SG_VOL = /^\s*const (REVIEWS|REFS|CREDS|TRACK|SHIPMAP|KNOWN|LABFUND|POPULAR|BESTSELLERS|INFO|GUIDE) = /, SG_DATA = /^\s*const DATA = (.*);\s*$/, SG_R = "novrix-sg-restore", SG_L = "novrix-sg-last";
+  const sgSig = (doc) => { const out = []; for (const sc of doc.querySelectorAll("script")) { const t = (sc.getAttribute("type") || "").toLowerCase(); if (t && !/javascript|module/.test(t)) continue; const src = sc.getAttribute("src"); if (src) { if (!/^(https?:)?\/\//i.test(src)) out.push("src " + src); continue; } if (sc.id === "nx-clock") continue;
+    for (const ln of sc.textContent.split("\n")) { if (SG_VOL.test(ln)) continue; const m = SG_DATA.exec(ln); if (m) { try { const P = []; for (const g of JSON.parse(m[1])) for (const it of g.items) for (const d of it.doses) P.push([it.name, d.dose, d.p]); out.push("DATA " + JSON.stringify(P)); continue; } catch (e) {} } out.push(ln); } }
+    return out.join("\n"); };
+  let SG_MINE = null; const sgMine = () => SG_MINE || (SG_MINE = sgSig(document));
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { setTimeout(sgMine, 0); }); else setTimeout(sgMine, 0);
+  const sgTime = () => JSON.stringify([etYmd(), (SALES.find((x) => saleOpenAt(x, Date.now(), true)) || {}).name || "", typeof shipChgTime === "function" ? shipChgTime() : 0]);
+  const SG_T0 = sgTime();
+  const sgES = () => (document.documentElement.lang || "").toLowerCase().startsWith("es");
+  const sgShow = (kind) => { const n = document.getElementById("co-sg"); if (!n) return; const es = sgES(); n.replaceChildren();
+    const h = kind === "pre" ? (es ? "Precios y envío actualizados" : "Prices and shipping just updated") : (es ? "Página actualizada" : "Page refreshed");
+    const t = kind === "pre" ? (es ? "Recargando para mostrar tu total actual. Tu carrito y tus datos se guardan." : "Reloading to show your current total. Your cart and details are saved.") : (es ? "Revisa tu total con los precios y el envío actuales y luego envía tu pedido." : "Please review your total with the current prices and shipping, then place your order.");
+    const b = document.createElement("b"); b.textContent = h; n.append(b, t); n.hidden = false; n.dataset.k = kind; try { n.scrollIntoView({block: "center"}); } catch (e) {} };
+  const staleGuard = async (sb) => {
+    if (!window.fetch || !window.DOMParser) return false;
+    const raw = window.__NX_RAWNOW || (() => Date.now()), st0 = sb.textContent; let res, txt, t0, t1;
+    sb.textContent = sgES() ? "Comprobando precios\u2026" : "Checking current prices\u2026";
+    try { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 4000); t0 = raw();
+      res = await fetch(location.pathname + "?nxsg=" + t0, {cache: "no-store", credentials: "same-origin", signal: ac.signal}); t1 = raw();
+      txt = res.ok ? await res.text() : ""; clearTimeout(to); } catch (e) { sb.textContent = st0; return false; }
+    sb.textContent = st0;
+    if (!txt || !/<script/i.test(txt)) return false;
+    const why = [];
+    try { const dh = Date.parse(res.headers.get("date") || ""); if (isFinite(dh)) { const sk = Math.round(dh + 500 - (t0 + t1) / 2), eff = Math.abs(sk) >= 12e4 ? sk : 0;
+        try { if (eff) localStorage.setItem("novrix-skew", JSON.stringify({o: eff, d: t1})); else localStorage.removeItem("novrix-skew"); } catch (e) {}
+        if (Math.abs(eff - (window.__NX_SKEW || 0)) >= 12e4) why.push("clock"); } } catch (e) {}
+    let fresh = ""; try { fresh = sgSig(new DOMParser().parseFromString(txt, "text/html")); } catch (e) {}
+    if (fresh && fresh !== sgMine()) why.push("rules");
+    if (sgTime() !== SG_T0) why.push("time");
+    if (!why.length) { try { sessionStorage.removeItem(SG_L); } catch (e) {} return false; }
+    const key = why.join(",") + ":" + gHash(fresh);
+    try { const L = JSON.parse(sessionStorage.getItem(SG_L) || "null"); if (L && L.k === key && raw() - L.at < 6e5) return false; } catch (e) {} // already reloaded once for this exact change: never loop, send as normal
+    try { const f = {}; co.querySelectorAll("input[id], select[id], textarea[id]").forEach((x) => { f[x.id] = (x.type === "checkbox" || x.type === "radio") ? !!x.checked : x.value; });
+      savePicks(); sessionStorage.setItem(SG_R, JSON.stringify({at: raw(), ful: ful.v, touched: ful.touched, pm, f}));
+      sessionStorage.setItem(SG_L, JSON.stringify({k: key, at: raw()})); } catch (e) { return false; }
+    try { if (window.__nxReport) window.__nxReport("checkout_stale_reload", why.join(",")); } catch (e) {}
+    sb.dataset.busy = "1"; sgShow("pre"); window.__NX_SG = {why}; setTimeout(() => location.reload(), 1600); return true;
+  };
+  const sgRestore = () => { let R = null; try { R = JSON.parse(sessionStorage.getItem(SG_R) || "null"); sessionStorage.removeItem(SG_R); } catch (e) {} if (!R) return;
+    const raw = window.__NX_RAWNOW || (() => Date.now()); if (!(raw() - R.at >= 0 && raw() - R.at < 6e5) || !picks.size) return;
+    open(); if (co.hidden) return;
+    for (const [id, v] of Object.entries(R.f || {})) { const x = document.getElementById(id); if (!x || !co.contains(x)) continue; if (typeof v === "boolean") x.checked = v; else x.value = v; x.dispatchEvent(new Event("input", {bubbles: true})); x.dispatchEvent(new Event("change", {bubbles: true})); }
+    if (R.touched && ["ship", "std", "pickup"].includes(R.ful)) { ful.v = R.ful; ful.touched = true; } if (R.pm && methods.some((m) => m[0] === R.pm)) pm = R.pm;
+    draw2(); syncRuo(); sgShow("post"); window.__NX_SG = {restored: true}; };
+  try { window.__NX_SGT = {sig: () => sgMine(), time: sgTime}; } catch (e) {}
+  if (document.readyState === "complete") setTimeout(sgRestore, 300); else window.addEventListener("load", () => setTimeout(sgRestore, 300));
   document.getElementById("co-x").addEventListener("click", close);
   co.addEventListener("click", (e) => { if (e.target === co) close(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !co.hidden) close(); });
