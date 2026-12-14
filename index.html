@@ -3177,7 +3177,14 @@ function xmasTotals(T0) {
   const after = r2(Tn.after + dealPaid), thr = freeThr(), ship = (thr && after + (Tn.rg || 0) >= thr) || Tn.refFree ? 0 : shipRate();
   return {...Tn, n: T0.n, sub: r2(Tn.sub + dealPaid + freeVal), reg: r2(Tn.reg + dealPaid + freeVal), after, ship, free: ship === 0, xm: freeVal, xmcap: 0, xmas: {...info, applied: true}};
 }
-function totals() { const T0 = totalsBase(); return xmasOn() ? xmasTotals(T0) : T0; }
+/* PICK-THE-CHEAPER GUARD (12 Days). The calendar deal (featured daily price, or the Third One's On Us free/grouped units) replaces bulk, VIP and code discounts on its units. On some carts that replacement costs the customer more than plain pricing would (finale: the grouped units are paid at list with no tier %, so a big cart with expensive grouped vials can lose more tier discount than the free vials are worth). The customer is charged the LOWER of the two paths (deal path vs normal path = bulk tiers, VIP, codes); never both, and no rule's numbers change. Compared on what is payable (after discounts + shipping); a tie keeps the deal. */
+function xmCheaper(T0, T) {
+  if (!T || !T.xmas || !T.xmas.applied) return T;
+  const pay = (x) => Math.round(((x.after || 0) + (x.ship || 0)) * 100) / 100;
+  if (!(pay(T0) < pay(T) - 0.004)) return T;
+  return {...T0, xm: 0, xmas: {...T.xmas, applied: false, unit: {}, free: {}, grp: {}, nf: 0, need: 0, cheaper: true}};
+}
+function totals() { const T0 = totalsBase(); return xmasOn() ? xmCheaper(T0, xmasTotals(T0)) : T0; }
 const trayEl = document.getElementById("tray");
 function freeShipBar(T) { if (T != null && typeof T === "number") T = {after: T, sub: 0, disc: 0, free: false, ship: T === 0 ? 0 : 15}; if (!T || T.after <= 0 || T.free || T.ship === 0) return null; if (REFCODE && firstOrderOrPending()) { const pre = Math.round(T.sub * 100) / 100, rthr = REF_MIN; if (pre >= rthr) return null; const need = Math.round((rthr - pre) * 100) / 100, w = el("div", "fsb"), t = el("span", null, "Add " + moneyUI(need) + " more for free " + (saleShip() ? "2-Day Air" : "shipping") + " (referral)"), b = el("i"), f = el("b"); f.style.width = Math.min(100, Math.round(pre / rthr * 100)) + "%"; b.append(f); w.append(t, b); return w; } const thr = freeThr(); if (!thr || T.after >= thr) return null; const need = Math.round((thr - T.after) * 100) / 100, w = el("div", "fsb"), t = el("span", null, "Add " + moneyUI(need) + " more for free " + (saleShip() ? "2-Day Air" : "shipping") + (VIPON ? " (VIP)" : "")), b = el("i"), f = el("b"); f.style.width = Math.min(100, Math.round(T.after / thr * 100)) + "%"; b.append(f); w.append(t, b); return w; }
 const xmLbl = (T) => T.xmas.kind === "finale" ? XMAS.name + " (" + T.xmas.nf + " free)" : "Day " + T.xmas.n + " deal (" + T.xmas.pct + "% off)";
@@ -3273,8 +3280,10 @@ setTimeout(() => { let q = ""; try { q = new URLSearchParams(location.search).ge
   tray(); const t = el("div", "refpop"); t.setAttribute("role", "status"); t.append(el("b", null, "$" + REF_OFF + " off from a friend"), el("span", null, "Code " + rc + " is applied to your first order of $" + REF_MIN + "+.")); document.body.append(t); setTimeout(() => t.classList.add("go"), 7000); setTimeout(() => t.remove(), 7600); }, 0);
 const nxItems = (n) => ((document.documentElement.lang || "").toLowerCase().startsWith("es") ? n + (n === 1 ? " artículo" : " artículos") : n + " item" + (n === 1 ? "" : "s"));
 function xmFreeRow(k, f) { const r = el("div", "cl-xm"), a = el("span", "xm-l"), nm = el("span", "xm-n", f + "\u00d7 " + k), pr = el("span", "xm-p"); nm.setAttribute("data-noes", ""); a.append(el("span", "xm-tag", XMAS.name), nm); pr.append(el("s", null, moneyUI(f * NPRICE[k])), " ", el("b", null, "FREE")); r.append(a, pr); return r; }
+(() => { const X = window.NX_ES; if (X && X.t) X.t["Third One\u2019s On Us isn\u2019t added to this cart: your bulk price is already lower."] = "El tercero va por nuestra cuenta no se suma a este carrito: tu precio por volumen ya es menor."; })();
 function xmasNote(T, host) { const X = T.xmas; if (!X || !X.on) return; const fin = X.kind === "finale";
   if (X.applied) host.append(el("p", "cnote xmnote", fin ? "Third One\u2019s On Us applied. It replaces bulk, VIP and deal pricing on the eligible vials." : "Day " + X.n + " deal applied. It replaces bulk, VIP and other discounts on the featured items."));
+  else if (fin && X.cheaper) host.append(el("p", "cnote xmnote", "Third One\u2019s On Us isn\u2019t added to this cart: your bulk price is already lower."));
   else if (!fin && X.elig > 0) host.append(el("p", "cnote xmnote", "Today\u2019s deal isn\u2019t added to these items: your current price is already lower.")); }
 function xmasShipNote(T, host) { const X = T.xmas; if (X && X.on && X.kind === "finale" && X.elig > 0 && xmasShip()) host.append(el("p", "cnote xmship", XMAS.shipMsg)); }
 function xmasNudge(T, host) { const X = T.xmas; if (X && X.on && X.need) host.append(el("p", "bigb xmb", X.need === 1 ? "Add 1 more eligible vial to get one free" : "Add 2 more eligible vials to get one free")); }
