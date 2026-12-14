@@ -1402,7 +1402,10 @@ const XMD = {
 { const MEN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"], p = XMD.shipBy.split("-").map(Number);
   XMD.shipMsg = "Paid by " + MEN[p[1] - 1] + " " + p[2] + " ships UPS 2-Day in time for Christmas."; XMD.shipEs = "Pagado antes del " + p[2] + " de " + MES[p[1] - 1] + ", sale por UPS 2-Day y llega a tiempo para Navidad."; }
 (() => {
-  const K = "novrix-xmasday", D0 = Date, ymd = (ms) => new D0(ms).toLocaleDateString("en-CA", {timeZone: "America/New_York"});
+  const K = "novrix-xmasday", D0 = Date;
+  /* perf: one cached Intl formatter (built on first use) instead of a new one on every call, plus the last second's answer (same second = same ET day). Same output as toLocaleDateString("en-CA", {timeZone}). */
+  let ymdF = null, ymdK = NaN, ymdV = "";
+  const ymd = (ms) => { const k = typeof ms === "number" ? Math.floor(ms / 1000) : NaN; if (k === ymdK) return ymdV; const d = new D0(ms); if (isNaN(d)) return "Invalid Date"; const v = (ymdF || (ymdF = new Intl.DateTimeFormat("en-CA", {timeZone: "America/New_York"}))).format(d); ymdK = k; ymdV = v; return v; };
   let sim = ""; try { const q = new URLSearchParams(location.search), xd = q.get("xmasday"), x1 = q.get("xmas");
     sessionStorage.removeItem(K); /* the preview day lives ONLY in the URL (?xmasday= / ?xmas=1): nothing is remembered, so a normal visit never shows the preview row or a fake date */
     sim = (x1 === "0" || xd === "off") ? "" : /^\d{4}-\d{2}-\d{2}$/.test(xd || "") ? xd : x1 === "1" ? XMD.previewDefault : ""; } catch (e) {}
@@ -1515,7 +1518,8 @@ const XMAS_CUTOFF = {std: "2026-12-18", twoDay: "2026-12-21"};
   const el = document.getElementById("xc-bar"); if (!el) return;
   const MEN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   const es = () => (document.documentElement.lang || "").toLowerCase().startsWith("es") || (() => { try { return localStorage.getItem("novrix-lang") === "es"; } catch (e) { return false; } })();
-  const etDay = () => { try { return new Date(Date.now()).toLocaleDateString("en-CA", {timeZone: "America/New_York"}); } catch (e) { return ""; } };
+  let etF = null; /* perf: cached formatter, same output as toLocaleDateString("en-CA", {timeZone}) */
+  const etDay = () => { try { const d = new Date(Date.now()); if (isNaN(d)) return "Invalid Date"; return (etF || (etF = new Intl.DateTimeFormat("en-CA", {timeZone: "America/New_York"}))).format(d); } catch (e) { return ""; } };
   const dt = (d, L) => { const [, m, dd] = d.split("-").map(Number); return L ? dd + " de " + MES[m - 1] + "." : MEN[m - 1] + " " + dd; };
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   let last = "";
@@ -2158,7 +2162,8 @@ const SALES = [
   {name: "Black Friday Week", start: "2026-11-23", vipStart: "2026-11-20", ends: "2026-11-30", tiers: [[10, 25], [5, 20], [1, 15]], freeShip: 150},
   {name: "Holiday Stock-Up", start: "2026-12-09", ends: "2026-12-19", tiers: [], freeShip: 1, back: 150, blurb: "Free shipping on every order · $10 back in Nov Creds on $150+"}
 ];
-function etYmd(d) { try { return new Date(d == null ? Date.now() : d).toLocaleDateString("en-CA", {timeZone: "America/New_York"}); } catch (e) { const n = new Date(d == null ? Date.now() : d); return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0"); } }
+let etYmdF = null; /* perf: cached formatter, same output as toLocaleDateString("en-CA", {timeZone}) */
+function etYmd(d) { try { const t = new Date(d == null ? Date.now() : d); if (isNaN(t)) return "Invalid Date"; return (etYmdF || (etYmdF = new Intl.DateTimeFormat("en-CA", {timeZone: "America/New_York"}))).format(t); } catch (e) { const n = new Date(d == null ? Date.now() : d); return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0"); } }
 function saleOpenAt(x, t, vipEarly) {
   if (!x) return false;
   t = (t == null) ? Date.now() : t;
@@ -2905,10 +2910,12 @@ function capCrewCreds(creds, after, ship, reg) {
 
 const money = (n) => "$" + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, "");
 /* Display only. Same cents rule as money(), plus thousands separators so $1,044 matches THE FORGE. Never use in FormSubmit or order text. */
+const moneyFmt = {}; /* perf: two cached number formatters, same output as v.toLocaleString("en-US", {min/max fraction digits}) */
 const moneyUI = (n) => {
   const v = Math.round(Number(n) * 100) / 100;
   const whole = Math.abs(v % 1) < 1e-9;
-  return "$" + v.toLocaleString("en-US", { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 });
+  const k = whole ? 0 : 2;
+  return "$" + (moneyFmt[k] || (moneyFmt[k] = new Intl.NumberFormat("en-US", { minimumFractionDigits: k, maximumFractionDigits: 2 }))).format(v);
 };
 const saleDay = (x) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x || ""); return m ? Date.UTC(+m[1], m[2] - 1, +m[3]) : NaN; };
 const saleEarly = () => !!(SALE && (SALE.vipStart || SALE.vipStartIso) && !saleOpenAt(SALE, Date.now(), false) && saleOpenAt(SALE, Date.now(), true));
@@ -3427,7 +3434,8 @@ draw(); tray();
   if (PAY.crypto && PAY.crypto.length) methods.push(["crypto", "Crypto (USDC)"]);
   let pm = methods.length ? methods[0][0] : ""; const mkCode = () => { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let c = ""; const r = crypto.getRandomValues(new Uint8Array(4)); for (const x of r) c += A[x % A.length]; return c; }; let PCODE = mkCode(), sent = false, TXV = ""; const NOTE = () => PCODE;
   const SHIFT0 = Date.UTC(2026, 9, 28), CUT = 16, WIN = [[10, 12], [12, 14], [14, 17]];
-  const etNow = () => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {timeZone: "America/New_York", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23"}).formatToParts(new Date()).map((x) => [x.type, x.value])); return {d: Date.UTC(+p.year, +p.month - 1, +p.day), h: +p.hour + (+p.minute) / 60}; };
+  let etNowF = null; /* perf: cached formatter */
+  const etNow = () => { const p = Object.fromEntries((etNowF || (etNowF = new Intl.DateTimeFormat("en-US", {timeZone: "America/New_York", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23"}))).formatToParts(new Date()).map((x) => [x.type, x.value])); return {d: Date.UTC(+p.year, +p.month - 1, +p.day), h: +p.hour + (+p.minute) / 60}; };
   const DAY = 864e5, onShift = (d) => ((Math.round((d - SHIFT0) / DAY) % 3) + 3) % 3 === 0, wd = (d) => new Date(d).getUTCDay(), HOLI = (d) => (d >= Date.UTC(2026, 10, 26) && d <= Date.UTC(2026, 10, 29)) || d === Date.UTC(2026, 11, 24) || d === Date.UTC(2026, 11, 25) || d === Date.UTC(2027, 0, 1), XTRA = (d) => d === Date.UTC(2026, 10, 30), shipDay = (d) => !HOLI(d) && (XTRA(d) || (wd(d) > 0 && wd(d) < 6 && !onShift(d))), holiNote = (n) => (n.d === Date.UTC(2026, 10, 25) && n.h >= CUT) || (n.d > Date.UTC(2026, 10, 25) && n.d <= Date.UTC(2026, 10, 29)); // Thanksgiving break: no shipping Nov 26–29, resumes Mon Nov 30
   const dName = (d, t) => d === t ? "today" : d === t + DAY ? "tomorrow" : new Date(d).toLocaleDateString("en-US", {timeZone: "UTC", weekday: "long"});
   const dLong = (d) => new Date(d).toLocaleDateString("en-US", {timeZone: "UTC", weekday: "short", month: "short", day: "numeric"});
@@ -7425,7 +7433,8 @@ if (!SH.dataset.szHook) { SH.dataset.szHook = "1"; N.hookTray(() => { if (cur &&
 
   /* same ship-day rule as checkout: weekdays, not on a shift day (every 3rd day from Oct 28, 2026), cutoff 4 PM ET */
   const SHIFT0 = Date.UTC(2026, 9, 28), DAY = 864e5, CUT = 16;
-  const etNow = () => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {timeZone: "America/New_York", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23"}).formatToParts(new Date()).map((x) => [x.type, x.value])); return {d: Date.UTC(+p.year, +p.month - 1, +p.day), h: +p.hour + (+p.minute) / 60}; };
+  let etNowF = null; /* perf: cached formatter */
+  const etNow = () => { const p = Object.fromEntries((etNowF || (etNowF = new Intl.DateTimeFormat("en-US", {timeZone: "America/New_York", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23"}))).formatToParts(new Date()).map((x) => [x.type, x.value])); return {d: Date.UTC(+p.year, +p.month - 1, +p.day), h: +p.hour + (+p.minute) / 60}; };
   const onShift = (d) => ((Math.round((d - SHIFT0) / DAY) % 3) + 3) % 3 === 0, wd = (d) => new Date(d).getUTCDay(), HOLI = (d) => (d >= Date.UTC(2026, 10, 26) && d <= Date.UTC(2026, 10, 29)) || d === Date.UTC(2026, 11, 24) || d === Date.UTC(2026, 11, 25) || d === Date.UTC(2027, 0, 1), XTRA = (d) => d === Date.UTC(2026, 10, 30), shipDay = (d) => !HOLI(d) && (XTRA(d) || (wd(d) > 0 && wd(d) < 6 && !onShift(d))), holiNote = (n) => (n.d === Date.UTC(2026, 10, 25) && n.h >= CUT) || (n.d > Date.UTC(2026, 10, 25) && n.d <= Date.UTC(2026, 10, 29));
   const T = $("#nx-cut-t"); let last = "";
   const tick = () => { const n = etNow(); let parts;
