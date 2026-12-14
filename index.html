@@ -5236,6 +5236,103 @@ html.is-vip article.nxc,html.is-vip article.nxc.nxc2{
 /* cart / checkout VIP savings line */
 #cart .cr.nxvip-save,#co-tot .nxvip-save{color:#f1d58a}
 </style>
+<style id="align-fixes">
+/* ===== align-fixes: alignment / spacing pass (audit P1-P16). CSS only; every rule is scoped so desktop is untouched unless stated. ===== */
+
+/* P1: phone product cards: the day-deal pill (bottom-left) ran under the purity pill (bottom-right). Lift the deal pill above it. */
+@media (max-width:430px){.nxc2 .nxc-plate:has(.nxcoa) .nxxm{bottom:34px!important}}
+
+/* P2: cart drawer rows: name + price on the left, stepper and remove in fixed columns, so steppers line up in every row and names never split mid-word. */
+#cart .cl{grid-template-columns:minmax(0,1fr) 114px 44px;column-gap:6px;row-gap:0}
+#cart .cl .cn{grid-column:1;grid-row:1;align-self:end}
+#cart .cl .ct{grid-column:1;grid-row:2;text-align:left;align-self:start;font-size:.82rem}
+#cart .cl .qs{grid-column:2;grid-row:1/3}
+#cart .cl .cl-x{grid-column:3;grid-row:1/3}
+
+/* P3: 12 Days tiles on phones: date always under the number, one-line pills, no mid-word breaks. */
+@media (max-width:430px){
+  .xmt-top{flex-direction:column;align-items:flex-start;gap:0}
+  .xmt-go{white-space:nowrap;padding:5px 5px;font-size:.56rem!important;letter-spacing:.02em!important;max-width:100%;box-sizing:border-box}
+  .xmt-l{overflow-wrap:break-word;font-size:10.5px!important}
+  .xmt-f{max-width:100%;box-sizing:border-box;white-space:normal;text-align:center;line-height:1.15;padding:3px 4px;letter-spacing:.04em;font-size:.44rem}
+}
+
+/* P4: Christmas delivery banner on phones: label on its own line so the date line is not split after "order". */
+@media (max-width:480px){#xc-bar .xc-k{display:block;flex-basis:100%;text-align:center}}
+
+/* P5: request form: the checkout rule that set margin-top:2px on .co-sub also hit the request button. */
+@media (max-width:560px){#rq .co-sub{margin-top:12px!important}}
+
+/* P6: reviews: equal-height rows. Long reviews fold to 6 lines (tap to open, same as phones already do). */
+.rvs{align-items:stretch}
+.rvc p{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.rvc p.open{display:block;-webkit-line-clamp:unset}
+
+/* P7: trust strip at 360 or narrower: all four cells are text-only (the star was the only icon that was hidden there), so the cells read the same and no label touches a divider. */
+@media (max-width:360px){
+  .nxrail .nxtr svg,.nxrail .nxtr:has(#nx-rv-b) svg{display:none!important}
+  .nxrail .nxtr{padding-left:10px;padding-right:10px;justify-content:center;text-align:center}
+  .nxrail .nxtr b{white-space:normal!important;overflow:visible}
+}
+
+/* P8: Forge chips: space between the struck price and the deal price; price drops under the name when the two do not fit on one line. */
+.fg-chip-t{flex-wrap:wrap;row-gap:2px}
+.fg-chip-n{flex:1 1 auto;min-width:0}
+.fg-chip-t .fg-chip-n b{overflow-wrap:break-word}
+.fg-chip-t .fg-price{margin-left:auto}
+.fg-price s{margin-right:4px}
+
+/* P9: Forge quick-start cards: show three lines of vials instead of cutting the list mid-name. */
+.fg-qs-v{-webkit-line-clamp:3}
+
+/* P10: product sheet: kicker and status line do not break inside a word on 360. */
+.nxsh-top .nxey{overflow-wrap:normal;word-break:normal;hyphens:none}
+@media (max-width:400px){.nxsh-top{gap:12px}.nxsh-top .nxey{letter-spacing:.04em!important}}
+/* P10: at 360 the status line wraps in the narrow text column and left a lone '·' at the end of a line: drop the dot there and let the items wrap with a gap. */
+@media (max-width:380px){.nxsh-st{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:2px}.nxsh-st .nxsep-d{display:none}}
+
+/* P12: track-order inputs: the long Spanish placeholders fit at 360 (ES only, phones only; EN keeps its size). */
+@media (max-width:400px){html[lang^="es"] #track-order input::placeholder{font-size:14px}}
+
+/* P13: community lab fund: both cards the same height; vote names wrap instead of cutting. */
+@media (min-width:761px){.lf{align-items:stretch}.lf>.lf-c:first-child{display:flex;flex-direction:column;justify-content:center}}
+.lf-r span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+
+/* P14: hero kicker on phones stays on one line. */
+@media (max-width:430px){.nxhero-copy > .nxey{white-space:nowrap;font-size:clamp(.5rem,2.6vw,.6rem)!important;letter-spacing:.06em!important}}
+
+/* P15: footer links: 2-column grid on phones (44px tap targets kept), and every link, incl. "Where's my order?", the same size. */
+footer .ft-l a,footer .ft-l .flink{font:400 .62rem/1 Michroma,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;min-height:44px}
+footer .ft-l{row-gap:0}
+@media (max-width:560px){footer .ft-l{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}}
+
+/* P16: age gate on phones: tighter spacing and action buttons pinned to the bottom of the card so "I agree" is always in view. Wording and logic unchanged. */
+@media (max-width:480px){
+  .gate{padding:10px}
+  #gate .gate-in{padding:16px 14px 0;max-height:calc(100dvh - 20px)}
+  #gate h2{margin:8px 0 6px}
+  #gate p{font-size:13px!important;line-height:1.4!important;margin-bottom:8px}
+  #gate .gate-q{margin-bottom:6px}
+  .gate-c{gap:6px;margin:2px 0 8px}
+  .gate-c label{padding:6px 9px;font-size:.76rem;line-height:1.3;gap:8px}
+  .gate-t{margin:-2px 0 8px;font-size:.72rem}
+  .gate-a{position:sticky;bottom:0;margin:0 -14px;padding:10px 14px 14px;background:linear-gradient(180deg,rgba(14,14,21,0),#0e0e15 22%);z-index:2}
+}
+
+/* P11: home page section rhythm: 24px between the shop blocks (board to trust strip was 7-8px). */
+body .tpk{margin-top:24px}
+body .xmc{margin-top:24px;margin-bottom:0}
+body .nxshelf{margin-top:24px}
+body .nxboard{margin-top:24px!important}
+body .nxrail{margin-top:24px}
+
+/* P14: hero buttons on phones in Spanish: the long second label no longer wraps inside a half-width button; the two buttons stack full width at the same height. English unchanged. */
+@media (max-width:430px){html[lang^="es"] .nx-ctas{display:grid;grid-template-columns:1fr;gap:10px}}
+
+/* Lab reports .pp2c-lab: lab name is no longer cut with an ellipsis (ES 768 'Freedom Diagnostics'); it wraps instead. */
+.pp2c-top{flex-wrap:wrap;row-gap:2px}
+.pp2c-lab{overflow:visible;text-overflow:clip;white-space:normal;text-align:right;margin-left:auto}
+</style>
 
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-h">
   <div class="gate-in">
