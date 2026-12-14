@@ -30,6 +30,11 @@
   window.Date = P; window.__NX_SKEW = o;
 } catch (e) {} })();
 </script>
+<script id="nx-gate-early">
+/* perf: a visitor who already passed the 21+ gate in the last 30 days never sees it flash while the page loads. Same test as the gate script lower down; that script still decides (it removes this class if its own check fails). A first-time visitor sees the gate exactly as before. */
+(function () { try { var t = Number(localStorage.getItem("novrix-gate2") || 0); if (t && Date.now() - t < 30 * 864e5) document.documentElement.classList.add("nx-gok"); } catch (e) {} })();
+</script>
+<style id="nx-gate-early-css">html.nx-gok #gate{display:none!important}</style>
 <script>
 // Backend switch: false turns off BOTH the order copy to the novrix-orders Worker and the error reports. Checkout is the same either way.
 const BACKEND_ON = true;
@@ -3657,6 +3662,7 @@ draw(); tray();
   const g = document.getElementById("gate"); if (!g) return;
   let ok = false; try { const t = Number(localStorage.getItem("novrix-gate2") || 0); ok = t && Date.now() - t < 30 * 864e5; } catch (e) {}
   if (ok) { g.hidden = true; return; }
+  document.documentElement.classList.remove("nx-gok"); /* the early check (head) was wrong: show the gate as normal */
   document.body.classList.add("gated"); const yes = document.getElementById("gate-yes"); const cks = [...g.querySelectorAll(".gate-ck")]; const upd = () => { yes.disabled = !cks.every((c) => c.checked); }; cks.forEach((c) => c.addEventListener("change", upd)); upd(); setTimeout(() => (cks[0] || yes).focus(), 50);
   yes.addEventListener("click", () => { if (yes.disabled) return; try { localStorage.setItem("novrix-gate2", String(Date.now())); } catch (e) {} g.hidden = true; document.body.classList.remove("gated"); });
   document.getElementById("gate-no").addEventListener("click", () => { document.getElementById("gate-x").hidden = false; });
