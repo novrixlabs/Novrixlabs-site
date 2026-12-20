@@ -1272,9 +1272,9 @@ html.nx-slim .xm-bar{height:0!important;min-height:0!important;padding:0!importa
 /* calendar */
 .xmc{max-width:1120px;margin:34px auto 6px;padding:0 14px;scroll-margin-top:70px}
 .xmc[hidden]{display:none}
-.xmc-pre{min-height:1420px}
-@media (min-width:640px){.xmc-pre{min-height:1060px}}
-@media (min-width:960px){.xmc-pre{min-height:920px}}
+.xmc-pre{min-height:1680px}
+@media (min-width:640px){.xmc-pre{min-height:1280px}}
+@media (min-width:960px){.xmc-pre{min-height:1120px}}
 .xmc-in{position:relative;overflow:hidden;isolation:isolate;border-radius:24px;padding:30px 18px 22px;text-align:center;border:1px solid rgba(214,220,235,.2);background:radial-gradient(520px 260px at 50% -40px,rgba(123,63,228,.30),transparent 70%),radial-gradient(420px 260px at 10% 110%,rgba(140,90,255,.16),transparent 70%),radial-gradient(420px 260px at 92% 110%,rgba(150,200,255,.10),transparent 70%),linear-gradient(180deg,#14141e,#0a0a12);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 60px rgba(123,63,228,.14),inset 0 1px 0 rgba(255,255,255,.12)}
 .xmc-in::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background:repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 4px),linear-gradient(115deg,transparent 30%,rgba(255,255,255,.05) 48%,transparent 62%);pointer-events:none}
 .xmc-sky{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -1329,6 +1329,11 @@ html.nx-slim .xm-bar{height:0!important;min-height:0!important;padding:0!importa
 @keyframes xmdoor{0%{transform:rotateY(0);opacity:1}70%{opacity:1}100%{transform:rotateY(-112deg);opacity:0;visibility:hidden}}
 .xmt-new{animation:xmglow 2.6s ease-in-out 1.6s 2}
 @keyframes xmglow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 28px rgba(190,225,255,.16),0 0 0 1px rgba(190,225,255,.25),0 0 34px rgba(160,200,255,.32),0 0 60px rgba(123,63,228,.35)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 34px rgba(190,225,255,.3),0 0 0 1px rgba(190,225,255,.5),0 0 52px rgba(170,210,255,.55),0 0 90px rgba(140,80,255,.55)}}
+.xmc-elig{margin:16px auto 0;max-width:72ch;text-align:left}
+.xmc-elig h3{margin:0 0 6px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#bfe4ff;font-weight:600}
+.xmc-elig-p{margin:0 0 10px;font-size:.78rem;line-height:1.45;color:#cfc8ea}
+.xmc-elig ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.xmc-elig li{font-size:.7rem;line-height:1.3;padding:4px 8px;border-radius:999px;border:1px solid rgba(190,225,255,.22);color:#e6e4f2;background:rgba(20,20,32,.55)}
 .xmc-note{margin:16px auto 0;max-width:72ch;font-size:.72rem;line-height:1.55;color:#8f8da3;text-align:center}
 .xmc-pv{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:14px;padding-top:12px;border-top:1px dashed rgba(190,225,255,.2);font-size:.68rem;color:#a9a7bb}
 .xmc-pv a{padding:4px 9px;border-radius:999px;border:1px solid rgba(190,225,255,.25);color:#d9e8f8;text-decoration:none;font-variant-numeric:tabular-nums}
@@ -5258,7 +5263,7 @@ html.is-vip article.nxc,html.is-vip article.nxc.nxc2{
    days[]   = the 12 tiles, ET dates ("YYYY-MM-DD"). kind "daily" = pct off the listed items that day; kind "finale" = XMD.finale (buy 2, get the 3rd free).
    codeOnDealOfMonth = does the hidden typed code (the PROMOC const) also take its % off the Deal-of-the-Month items (KLOW 80mg / Tri-Heal 30mg at their deal price)? true = yes (today's behavior, unchanged), false = no. Pending Tyler. That code is NEVER applied to 12 Days daily-deal lines or finale free/grouped units.
    daily    = default % off for daily days (25 = the 25% order cap; a day can set its own pct). refx2 = double-referral-credit day (display only; BOH issues the credit).
-   finale   = the 3-for-2 allowlist (ONE array, swap freely) and maxFree (most free vials per order).
+   finale   = the 3-for-2 allowlist (ONE array, filled from the catalog after DATA loads) and buy-2-get-1 with no cap on free vials.
    show     = ET window the calendar and banner are visible (inclusive). Outside it the whole thing is off and the site behaves exactly as before.
    shipBy   = comes from the XMAS_SHIP_CUTOFF const (edit the date there): the banner/cart/checkout line reads "Paid by <this date> ships UPS 2-Day in time for Christmas." (EN + ES built from it) and hides after it (11:59 PM ET).
    Pricing follows the BOH holiday12 spec: featured / free+grouped units never stack with bulk tiers, VIP or the typed code; every other line prices as usual.
@@ -5276,8 +5281,8 @@ const XMAS_SHIP_CUTOFF = "2026-12-21";
 const XMD = {
   name: "12 Days of Novrix", show: ["2026-12-09", "2026-12-21"], bar: ["2026-12-01", "2026-12-21"], /* top announcement bar window (ET dates): shows from bar[0] through the end of bar[1] (Dec 21 11:59 PM ET) */ stock: {from: "2026-12-09", to: "2026-12-19"}, /* Holiday Stock-Up strip is folded into the bar on these dates (mirrors SALES, checked by the tests) */ daily: 25, codeOnDealOfMonth: true, shipBy: XMAS_SHIP_CUTOFF, /* set by the XMAS_SHIP_CUTOFF const above */
   previewDefault: "2026-12-13",
-  finale: {name: "Third One\u2019s On Us", badge: "3-for-2", maxFree: 2,
-    list: ["BPC-157 10mg", "Ipamorelin 10mg", "Semax 10mg", "Selank 10mg", "DSIP 10mg", "Kisspeptin-10 10mg", "GHK-Cu 100mg", "CJC-1295 (no DAC) & Ipamorelin 10mg vial", "Cartalax 20mg", "NAD+ (buffered) 1000mg", "Testagen 20mg", "5-Amino-1MQ 50mg", "NVL-R3 10mg", "NVL-R3 20mg", "NVL-R3 30mg", "NVL-R3 40mg"]},
+  finale: {name: "Third One\u2019s On Us", badge: "3-for-2",
+    list: []}, /* filled from DATA after the catalog loads: almost every vial, minus the deal exclusions */
   days: [
     {n: 1, d: "2026-12-10", kind: "daily", label: "BPC-157", items: ["BPC-157 10mg"]},
     {n: 2, d: "2026-12-11", kind: "daily", label: "Semax + Selank", items: ["Semax 10mg", "Selank 10mg"]},
@@ -6892,11 +6897,17 @@ if (DEC1ON) MULTI.tiers.splice(0, MULTI.tiers.length, ...DEC1.tiers.map((t) => [
 let XN = 0, XEX = null; // internal: calendar-deal vial count (counts toward bulk tiers) and the set of deal lines kept off the typed code
 let XADD = 0; // internal: eligible-vial subtotal while totals() prices the rest of a calendar-deal cart (only used for the referral minimum)
 /* 12 Days of Novrix pricing hooks (config + dates live in the XMD const near the top of the page). */
-const XMAS = {name: XMD.finale.name, maxFree: XMD.finale.maxFree, shipMsg: XMD.shipMsg};
+const XMAS = {name: XMD.finale.name, shipMsg: XMD.shipMsg};
 const xmE = () => XMD.entry();
 const xmasOn = () => !!xmE();
 const xmasShip = () => XMD.ship();
 const xmPct = (E) => E.pct || XMD.daily;
+/* Finale allowlist from DATA (BOH-synced catalog). Not stored in DEALS/SALES. Deal exclusions: SS-31 50mg, Eros 12mg, reconstitution solution, HCG. Site-wide BLOCK names and any IU dose stay off. xmasKey still requires STATUS === "in". */
+(() => { const BLOCK = /testosterone|nvleq|anavar|havoc|trenbolone|nandrolone|boldenone|oxandrolone|masteron|primobolan|semaglutide|cockbomb|\bhgh\b|somatropin|191aa|nvl-h|j2941|hulk|nightfall/i, out = [];
+  for (const g of DATA) for (const it of g.items) for (const d of it.doses) { const k = it.name + " " + d.dose, hay = it.name + " " + d.dose + " " + (d.ids || []).join(" ");
+    if (BLOCK.test(hay) || /\biu\b/i.test(d.dose) || /^hcg\b/i.test(it.name) || /reconstitution/i.test(it.name) || /^eros\b/i.test(it.name) || k === "SS-31 50mg") continue;
+    out.push(k); }
+  XMD.finale.list = out; })();
 const xmasKey = (k) => { const E = xmE(); if (!E || STATUS[k] !== "in" || !(NPRICE[k] > 0)) return false; return E.kind === "finale" ? XMD.finale.list.includes(k) : E.items.includes(k); };
 const xmUnit = (k) => { const E = xmE(); return !E || !xmasKey(k) ? 0 : E.kind === "finale" ? NPRICE[k] : Math.round(NPRICE[k] * (100 - xmPct(E))) / 100; };
 const xmDaily = (k) => { const E = xmE(); return E && E.kind === "daily" && xmasKey(k) ? xmUnit(k) : 0; };
@@ -6923,8 +6934,8 @@ const xmDaily = (k) => { const E = xmE(); return E && E.kind === "daily" && xmas
   const find = (k) => { for (const g of DATA) for (const it of g.items) for (const d of it.doses) if (it.name + " " + d.dose === k) return {it, d}; return null; };
   const inn = mk("div", "tpk-in"), body = mk("div", "tpk-b");
   if (E.kind === "finale") {
-    body.append(mk("span", "tpk-ey", "12 Days of Novrix \u00b7 Finale"), mk("p", "tpk-fin", "Third one\u2019s on us. Buy any two from the holiday list and the cheapest third is free."));
-    const go = mk("a", "tbtn tpk-go", "See the holiday list"); go.href = "#xm-cal"; inn.append(body, go);
+    body.append(mk("span", "tpk-ey", "12 Days of Novrix \u00b7 Finale"), mk("p", "tpk-fin", "Third one\u2019s on us. Buy any two eligible vials, mix and match, and the third is on us."));
+    const go = mk("a", "tbtn tpk-go", "See eligible vials"); go.href = "#xm-cal"; inn.append(body, go);
   } else {
     const rows = E.items.filter((k) => xmasKey(k)).map((k) => ({k, f: find(k)})).filter((x) => x.f); if (!rows.length) return;
     body.append(mk("span", "tpk-ey", "12 Days of Novrix \u00b7 Day " + E.n));
@@ -6937,8 +6948,8 @@ const xmDaily = (k) => { const E = xmE(); return E && E.kind === "daily" && xmas
   }
   host.replaceChildren(inn); host.hidden = false; })();
 (() => { const X = window.NX_ES; if (!X) return; const T = {"12 Days of Novrix \u00b7 Finale": "Los 12 d\u00edas de Novrix \u00b7 Gran final",
-  "Third one\u2019s on us. Buy any two from the holiday list and the cheapest third is free.": "El tercero va por nuestra cuenta. Compra dos de la lista navide\u00f1a y el tercero m\u00e1s barato es gratis.",
-  "See the holiday list": "Ver la lista navide\u00f1a", "Shop it": "Ver producto", "Today\u2019s 12 Days pick": "La oferta de hoy de los 12 d\u00edas"};
+  "Third one\u2019s on us. Buy any two eligible vials, mix and match, and the third is on us.": "El tercero va por nuestra cuenta. Compra dos viales elegibles, combina como quieras, y el tercero va por nuestra cuenta.",
+  "See eligible vials": "Ver viales elegibles", "Shop it": "Ver producto", "Today\u2019s 12 Days pick": "La oferta de hoy de los 12 d\u00edas"};
   for (const k in T) if (!(k in X.t)) X.t[k] = T[k]; X.a = X.a || {}; X.a["Today\u2019s 12 Days pick"] = "La oferta de hoy de los 12 d\u00edas";
   X.rxF = X.rxF || []; X.rxF.push(["^12 Days of Novrix \u00b7 Day (\\d+)$", "Los 12 d\u00edas de Novrix \u00b7 D\u00eda $1"], ["^(\\d+)% off today$", "$1% de descuento hoy"]); })();
 /* REF-SHIP-STD: ES for the referral Standard-only free shipping strings */
@@ -7052,12 +7063,12 @@ function xmasTotals(T0) {
     const T = {...Tn, sub: r2(Tn.sub + xm), xm, xmcap: xm, xmas: {...info, applied: true}}; /* sub = list price, so Subtotal - Day deal - tier = total */
     if (VIPON) T.vip = r2(Math.max(0, Tn.vip - xm)); else if (CREWON) T.crew = r2(Math.max(0, Tn.crew - xm)); else T.deal = r2(Math.max(0, Tn.deal - xm));
     return T; }
-  /* Days 10-12 (Dec 19-21), Third One's On Us: count the holiday-list units; free = min(maxFree, floor(units / 3)); the free units are the CHEAPEST holiday units overall, each grouped with the next 2 cheapest (paid at regular price). Free + grouped units: no tier %, no VIP 5%, no code, outside the 25% cap, but they count toward the bulk vial count. Other holiday units and every other line price normally. */
+  /* Days 10-12 (Dec 19-21), Third One's On Us: count the eligible units; free = floor(units / 3) with no cap; the free units are the lowest-priced eligible units overall, each grouped with the next 2 lowest-priced (paid at regular price). Free + grouped units: no tier %, no VIP 5%, no code, outside the 25% cap, but they count toward the bulk vial count. Other eligible units and every other line price normally. */
   const u = []; for (const k of keys) for (let i = 0; i < qty(k); i++) u.push({k, p: NPRICE[k], li: XMD.finale.list.indexOf(k)});
   u.sort((a, b) => a.p - b.p || a.li - b.li); /* stable: ties keep line order */
-  const nf = Math.min(XMD.finale.maxFree, Math.floor(u.length / 3)), free = {}, grp = {}; let freeVal = 0, dealPaid = 0;
+  const nf = Math.floor(u.length / 3), free = {}, grp = {}; let freeVal = 0, dealPaid = 0;
   for (let i = 0; i < 3 * nf; i++) { const o = u[i]; if (i < nf) { free[o.k] = (free[o.k] || 0) + 1; freeVal += o.p; } else { grp[o.k] = (grp[o.k] || 0) + 1; dealPaid += o.p; } }
-  const rm = u.length % 3, need = u.length && rm && nf < XMD.finale.maxFree ? 3 - rm : 0, info = {...base, elig: u.length, nf, free, grp, need};
+  const rm = u.length % 3, need = u.length && rm ? 3 - rm : 0, info = {...base, elig: u.length, nf, free, grp, need};
   freeVal = r2(freeVal); dealPaid = r2(dealPaid);
   if (!(nf > 0)) return {...T0, xm: 0, xmas: info};
   const snapP = [...picks.entries()], snapQ = {...QTY}; let Tn;
@@ -9394,6 +9405,8 @@ const shelfOk = (rec, d) => rec && d && !rec.nop && !BLOCK.test(rec.it.name + " 
     eyebrow: ["Advent calendar", "Calendario de adviento"], title: ["12 Days of Novrix", "Los 12 d\u00edas de Novrix"],
     sub: [() => "A new deal unlocks every day at 12:00 AM ET, " + XMD.range() + ".", () => "Cada d\u00eda a las 12:00 AM (hora del Este) se abre una oferta nueva, del " + XMD.range() + "."],
     note: ["Daily deals take 25% off the featured vials and don\u2019t combine with bulk, VIP or other discounts. Research use only \u00b7 21+ \u00b7 US only.", "Las ofertas diarias dan 25% de descuento en los viales destacados y no se combinan con descuentos por volumen, VIP u otros. Solo para investigaci\u00f3n \u00b7 21+ \u00b7 solo EE. UU."],
+    finNote: ["Third One\u2019s On Us: buy 2, get 1. Mix and match eligible vials. Research use only \u00b7 21+ \u00b7 US only.", "El tercero va por nuestra cuenta: compra 2 y el 3.\u00ba va gratis. Combina viales elegibles. Solo para investigaci\u00f3n \u00b7 21+ \u00b7 solo EE. UU."],
+    eligH: ["Eligible vials", "Viales elegibles"], eligP: ["Buy any two eligible vials, mix and match, and the third is on us.", "Compra dos viales elegibles, combina como quieras, y el tercero va por nuestra cuenta."],
     opened: ["Opened", "Abierto"], today: ["Today", "Hoy"], tomorrow: ["Tomorrow", "Ma\u00f1ana"], unlocks: ["Unlocks", "Se abre"], shop: ["Shop deal", "Ver oferta"], finale: ["Finale", "Gran final"], day: ["Day", "D\u00eda"],
     ref: ["2\u00d7 referral credit", "Cr\u00e9dito de referido \u00d72"], buy2: ["Buy 2, get the 3rd free", "Compra 2 y el 3.\u00ba va gratis"], third: ["Third One\u2019s On Us", "El tercero va por nuestra cuenta"], pv: ["Preview day", "D\u00eda de vista previa"], pvn: ["Preview only", "Solo vista previa"]
   };
@@ -9426,7 +9439,9 @@ const shelfOk = (rec, d) => rec && d && !rec.nop && !BLOCK.test(rec.it.name + " 
     const head = mk("div", "xmc-head"); head.append(mk("span", "ey", tx("eyebrow")), mk("h2", null, tx("title")), mk("p", "xmc-sub", tx("sub")));
     const w = Math.max(280, Math.round((root.clientWidth || 360) - 8)); lastW = w; const gar = svg(garland(w));
     const grid = mk("div", "xmc-grid"); grid.setAttribute("role", "list"); XMD.days.forEach((E, i) => grid.append(tile(E, today, i)));
-    inner.append(sky, star, head, gar, grid, mk("p", "xmc-note", tx("note")));
+    inner.append(sky, star, head, gar, grid);
+    if (E0 && E0.kind === "finale") { const n = N(), keys = (n ? XMD.finale.list.filter((k) => n.xmasKey(k)) : XMD.finale.list); if (keys.length) { const box = mk("div", "xmc-elig"); box.append(mk("h3", null, tx("eligH")), mk("p", "xmc-elig-p", tx("eligP"))); const ul = mk("ul"); keys.forEach((k) => { const li = mk("li", null, k); li.setAttribute("data-noes", ""); ul.append(li); }); box.append(ul); inner.append(box); } }
+    inner.append(mk("p", "xmc-note", E0 && E0.kind === "finale" ? tx("finNote") : tx("note")));
     if (XMD.sim) { const pv = mk("nav", "xmc-pv"); pv.setAttribute("aria-label", tx("pv")); pv.append(mk("span", null, tx("pvn") + ":")); const ds = ["2026-12-09", ...XMD.days.map((x) => x.d), "2026-12-22"]; for (const d of ds) { const a = mk("a", d === today ? "on" : null, XMD.date(d)); a.href = "?xmasday=" + d + "#xm-cal"; a.setAttribute("data-noes", ""); pv.append(a); } inner.append(pv); }
     root.replaceChildren(inner); root.classList.remove("xmc-pre"); root.classList.add("xmc-ready"); built = 1;
     if (E0 && E0.refx2) refNote(); }
