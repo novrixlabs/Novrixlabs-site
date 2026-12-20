@@ -1272,9 +1272,9 @@ html.nx-slim .xm-bar{height:0!important;min-height:0!important;padding:0!importa
 /* calendar */
 .xmc{max-width:1120px;margin:34px auto 6px;padding:0 14px;scroll-margin-top:70px}
 .xmc[hidden]{display:none}
-.xmc-pre{min-height:1680px}
-@media (min-width:640px){.xmc-pre{min-height:1280px}}
-@media (min-width:960px){.xmc-pre{min-height:1120px}}
+.xmc-pre{min-height:1861px}
+@media (min-width:640px){.xmc-pre{min-height:1284px}}
+@media (min-width:960px){.xmc-pre{min-height:1062px}}
 .xmc-in{position:relative;overflow:hidden;isolation:isolate;border-radius:24px;padding:30px 18px 22px;text-align:center;border:1px solid rgba(214,220,235,.2);background:radial-gradient(520px 260px at 50% -40px,rgba(123,63,228,.30),transparent 70%),radial-gradient(420px 260px at 10% 110%,rgba(140,90,255,.16),transparent 70%),radial-gradient(420px 260px at 92% 110%,rgba(150,200,255,.10),transparent 70%),linear-gradient(180deg,#14141e,#0a0a12);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 60px rgba(123,63,228,.14),inset 0 1px 0 rgba(255,255,255,.12)}
 .xmc-in::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background:repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 4px),linear-gradient(115deg,transparent 30%,rgba(255,255,255,.05) 48%,transparent 62%);pointer-events:none}
 .xmc-sky{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -1334,7 +1334,7 @@ html.nx-slim .xm-bar{height:0!important;min-height:0!important;padding:0!importa
 .xmc-elig-p{margin:0 0 10px;font-size:.78rem;line-height:1.45;color:#cfc8ea}
 .xmc-elig ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .xmc-elig li{font-size:.7rem;line-height:1.3;padding:4px 8px;border-radius:999px;border:1px solid rgba(190,225,255,.22);color:#e6e4f2;background:rgba(20,20,32,.55)}
-.xmc-note{margin:16px auto 0;max-width:72ch;font-size:.72rem;line-height:1.55;color:#8f8da3;text-align:center}
+.xmc-note{margin:16px auto 0;max-width:72ch;font-size:.72rem;line-height:1.55;color:#8f8da3;text-align:center;text-wrap:balance}
 .xmc-pv{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:14px;padding-top:12px;border-top:1px dashed rgba(190,225,255,.2);font-size:.68rem;color:#a9a7bb}
 .xmc-pv a{padding:4px 9px;border-radius:999px;border:1px solid rgba(190,225,255,.25);color:#d9e8f8;text-decoration:none;font-variant-numeric:tabular-nums}
 .xmc-pv a.on{background:linear-gradient(135deg,#f4fbff,#bfe4ff);color:#0b0b14;font-weight:700}
@@ -5446,7 +5446,29 @@ const XMAS_CUTOFF = {std: "2026-12-18", twoDay: "2026-12-21"};
 </section>
 <section class="tpk" id="todays-pick" data-nxs="shop" aria-label="Today’s 12 Days pick" hidden></section>
 <section class="xmc" id="xm-cal" data-nxs="shop" aria-label="12 Days of Novrix" hidden></section>
-<script>if(XMD.on()){var c=document.getElementById("xm-cal");c.hidden=false;c.classList.add("xmc-pre")}</script>
+<script>
+if (XMD.on()) {
+  var c = document.getElementById("xm-cal");
+  c.hidden = false;
+  c.classList.add("xmc-pre");
+  /* Reserved height matches the built calendar so the page does not jump. Tables are finale EN/ES heights measured every 4px, plus 393. */
+  var ENF = [[320,2235],[322,2220],[328,2204],[331,2190],[335,2175],[342,2161],[344,2146],[350,2131],[355,2099],[359,2068],[361,2038],[364,2015],[374,2016],[380,2017],[381,1986],[383,1987],[387,1957],[389,1945],[391,1903],[392,1873],[393,1861],[396,1845],[398,1846],[404,1847],[410,1848],[415,1801],[416,1802],[421,1772],[425,1773],[431,1774],[437,1775],[443,1776],[449,1777],[450,1746],[452,1747],[456,1717],[458,1703],[461,1704],[462,1684],[468,1685],[474,1667],[475,1668],[481,1669],[485,1639],[490,1640],[496,1641],[502,1642],[508,1643],[513,1613],[517,1614],[523,1584],[527,1585],[531,1562],[532,1563],[538,1564],[544,1565],[550,1566],[556,1567],[562,1568],[563,1537],[565,1538],[571,1539],[577,1540],[583,1541],[587,1525],[589,1495],[594,1496],[600,1497],[606,1498],[612,1499],[613,1481],[617,1482],[628,1452],[640,1398],[648,1367],[683,1315],[692,1284],[705,1262],[777,1231],[779,1215],[807,1184],[960,1101],[1024,1078],[1280,1062]];
+  var ESF = [[320,2360],[322,2346],[331,2313],[335,2299],[342,2284],[343,2268],[344,2254],[349,2233],[350,2219],[355,2204],[358,2186],[359,2156],[361,2125],[362,2109],[371,2110],[373,2087],[376,2088],[379,2076],[381,2034],[383,2023],[387,1993],[391,1963],[392,1932],[393,1933],[399,1934],[405,1935],[411,1936],[415,1906],[418,1890],[421,1860],[426,1861],[432,1862],[433,1846],[439,1847],[445,1848],[448,1834],[450,1804],[455,1805],[456,1774],[458,1775],[464,1776],[469,1768],[470,1746],[472,1728],[474,1729],[480,1730],[485,1700],[489,1701],[495,1702],[501,1703],[507,1704],[513,1674],[517,1675],[523,1645],[526,1646],[532,1647],[538,1648],[544,1649],[550,1650],[556,1651],[557,1628],[561,1629],[563,1598],[565,1599],[570,1600],[576,1601],[582,1602],[588,1603],[589,1572],[592,1573],[598,1574],[604,1575],[610,1576],[615,1558],[616,1559],[622,1560],[628,1529],[640,1458],[648,1428],[692,1397],[739,1374],[777,1344],[785,1292],[807,1261],[877,1245],[893,1222],[960,1162],[1100,1139]];
+  var END = [[320,1231],[393,1121],[700,877],[1280,755]];
+  var ESD = [[320,1307],[393,1161],[700,963],[1280,775]];
+  var pickH = function () {
+    var es = false; try { es = localStorage.getItem("novrix-lang") === "es"; } catch (e) {}
+    if ((document.documentElement.lang || "").toLowerCase().indexOf("es") === 0) es = true;
+    var fin = XMD.entry() && XMD.entry().kind === "finale";
+    var T = fin ? (es ? ESF : ENF) : (es ? ESD : END), w = window.innerWidth, h = T[0][1];
+    for (var i = 0; i < T.length; i++) { if (T[i][0] <= w) h = T[i][1]; else break; }
+    return h;
+  };
+  var applyH = function () { if (c.classList.contains("xmc-pre")) c.style.minHeight = pickH() + "px"; };
+  applyH();
+  addEventListener("resize", applyH);
+}
+</script>
 <section class="nxshelf" id="nxshelf" data-nxs="shop" aria-labelledby="nxshelf-h"><div class="nxshelf-in">
   <div class="nxshelf-h"><span class="nxey" id="nxshelf-h">Best sellers</span><span class="nxshelf-hint">Tap a vial to see sizes</span></div>
   <div class="nxshelf-stage"><i class="nxshelf-glow" aria-hidden="true"></i><div class="nxshelf-row" id="nxshelf-row" role="list" aria-label="Best-selling vials"></div><i class="nxshelf-floor" aria-hidden="true"></i></div>
@@ -6902,13 +6924,13 @@ const xmE = () => XMD.entry();
 const xmasOn = () => !!xmE();
 const xmasShip = () => XMD.ship();
 const xmPct = (E) => E.pct || XMD.daily;
-/* Finale allowlist from DATA (BOH-synced catalog). Not stored in DEALS/SALES. Deal exclusions: SS-31 50mg, Eros 12mg, reconstitution solution, HCG. Site-wide BLOCK names and any IU dose stay off. xmasKey still requires STATUS === "in". */
+/* Finale allowlist from DATA (BOH-synced catalog). Not stored in DEALS/SALES. Deal exclusions: SS-31 50mg, Eros 12mg, reconstitution solution, HCG. Site-wide BLOCK names and any IU dose stay off. Finale treats low stock as in stock; daily deals still require STATUS === "in". soon/out stay off. */
 (() => { const BLOCK = /testosterone|nvleq|anavar|havoc|trenbolone|nandrolone|boldenone|oxandrolone|masteron|primobolan|semaglutide|cockbomb|\bhgh\b|somatropin|191aa|nvl-h|j2941|hulk|nightfall/i, out = [];
   for (const g of DATA) for (const it of g.items) for (const d of it.doses) { const k = it.name + " " + d.dose, hay = it.name + " " + d.dose + " " + (d.ids || []).join(" ");
     if (BLOCK.test(hay) || /\biu\b/i.test(d.dose) || /^hcg\b/i.test(it.name) || /reconstitution/i.test(it.name) || /^eros\b/i.test(it.name) || k === "SS-31 50mg") continue;
     out.push(k); }
   XMD.finale.list = out; })();
-const xmasKey = (k) => { const E = xmE(); if (!E || STATUS[k] !== "in" || !(NPRICE[k] > 0)) return false; return E.kind === "finale" ? XMD.finale.list.includes(k) : E.items.includes(k); };
+const xmasKey = (k) => { const E = xmE(); if (!E || !(NPRICE[k] > 0)) return false; if (E.kind === "finale") return (STATUS[k] === "in" || STATUS[k] === "low") && XMD.finale.list.includes(k); return STATUS[k] === "in" && E.items.includes(k); };
 const xmUnit = (k) => { const E = xmE(); return !E || !xmasKey(k) ? 0 : E.kind === "finale" ? NPRICE[k] : Math.round(NPRICE[k] * (100 - xmPct(E))) / 100; };
 const xmDaily = (k) => { const E = xmE(); return E && E.kind === "daily" && xmasKey(k) ? xmUnit(k) : 0; };
 (() => { const X = window.NX_ES; if (!X) return; const T = {
@@ -9405,7 +9427,7 @@ const shelfOk = (rec, d) => rec && d && !rec.nop && !BLOCK.test(rec.it.name + " 
     eyebrow: ["Advent calendar", "Calendario de adviento"], title: ["12 Days of Novrix", "Los 12 d\u00edas de Novrix"],
     sub: [() => "A new deal unlocks every day at 12:00 AM ET, " + XMD.range() + ".", () => "Cada d\u00eda a las 12:00 AM (hora del Este) se abre una oferta nueva, del " + XMD.range() + "."],
     note: ["Daily deals take 25% off the featured vials and don\u2019t combine with bulk, VIP or other discounts. Research use only \u00b7 21+ \u00b7 US only.", "Las ofertas diarias dan 25% de descuento en los viales destacados y no se combinan con descuentos por volumen, VIP u otros. Solo para investigaci\u00f3n \u00b7 21+ \u00b7 solo EE. UU."],
-    finNote: ["Third One\u2019s On Us: buy 2, get 1. Mix and match eligible vials. Research use only \u00b7 21+ \u00b7 US only.", "El tercero va por nuestra cuenta: compra 2 y el 3.\u00ba va gratis. Combina viales elegibles. Solo para investigaci\u00f3n \u00b7 21+ \u00b7 solo EE. UU."],
+    finNote: ["Third One\u2019s On Us: buy 2, get 1. Mix and match eligible vials. Research use only \u00b7 21+ \u00b7 US\u00a0only.", "El tercero va por nuestra cuenta: compra 2 y el 3.\u00ba va gratis. Combina viales elegibles. Solo para investigaci\u00f3n \u00b7 21+ \u00b7 solo\u00a0EE.\u00a0UU."],
     eligH: ["Eligible vials", "Viales elegibles"], eligP: ["Buy any two eligible vials, mix and match, and the third is on us.", "Compra dos viales elegibles, combina como quieras, y el tercero va por nuestra cuenta."],
     opened: ["Opened", "Abierto"], today: ["Today", "Hoy"], tomorrow: ["Tomorrow", "Ma\u00f1ana"], unlocks: ["Unlocks", "Se abre"], shop: ["Shop deal", "Ver oferta"], finale: ["Finale", "Gran final"], day: ["Day", "D\u00eda"],
     ref: ["2\u00d7 referral credit", "Cr\u00e9dito de referido \u00d72"], buy2: ["Buy 2, get the 3rd free", "Compra 2 y el 3.\u00ba va gratis"], third: ["Third One\u2019s On Us", "El tercero va por nuestra cuenta"], pv: ["Preview day", "D\u00eda de vista previa"], pvn: ["Preview only", "Solo vista previa"]
@@ -9443,7 +9465,7 @@ const shelfOk = (rec, d) => rec && d && !rec.nop && !BLOCK.test(rec.it.name + " 
     if (E0 && E0.kind === "finale") { const n = N(), keys = (n ? XMD.finale.list.filter((k) => n.xmasKey(k)) : XMD.finale.list); if (keys.length) { const box = mk("div", "xmc-elig"); box.append(mk("h3", null, tx("eligH")), mk("p", "xmc-elig-p", tx("eligP"))); const ul = mk("ul"); keys.forEach((k) => { const li = mk("li", null, k); li.setAttribute("data-noes", ""); ul.append(li); }); box.append(ul); inner.append(box); } }
     inner.append(mk("p", "xmc-note", E0 && E0.kind === "finale" ? tx("finNote") : tx("note")));
     if (XMD.sim) { const pv = mk("nav", "xmc-pv"); pv.setAttribute("aria-label", tx("pv")); pv.append(mk("span", null, tx("pvn") + ":")); const ds = ["2026-12-09", ...XMD.days.map((x) => x.d), "2026-12-22"]; for (const d of ds) { const a = mk("a", d === today ? "on" : null, XMD.date(d)); a.href = "?xmasday=" + d + "#xm-cal"; a.setAttribute("data-noes", ""); pv.append(a); } inner.append(pv); }
-    root.replaceChildren(inner); root.classList.remove("xmc-pre"); root.classList.add("xmc-ready"); built = 1;
+    root.replaceChildren(inner); root.classList.remove("xmc-pre"); root.style.minHeight = ""; root.classList.add("xmc-ready"); built = 1;
     if (E0 && E0.refx2) refNote(); }
   function refNote() { const c = document.querySelector("#creds .crc-ref"); if (c && !c.querySelector(".xm-ref")) c.append(mk("p", "xm-ref", "Double referral credit today: referral credit on referred first orders paid today is doubled.")); }
   const go = () => { if (!built) build(); };
