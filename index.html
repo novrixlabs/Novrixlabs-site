@@ -492,7 +492,10 @@ body.co-open{overflow:hidden}
 @media (max-width:360px){.codeb input::placeholder,.search input::placeholder{font-size:clamp(12.5px,3.95vw,16px)}}
 .codeb input:focus{outline:none;border-color:var(--violet)}
 .codem{flex-basis:100%;font-size:.76rem;color:var(--low)}
-.mildeal-box{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.mildeal-box{flex:1 1 100%;width:100%;max-width:100%;box-sizing:border-box;margin-top:6px;padding:2px 0 4px;border-top:1px solid var(--line)}
+#co-sum .mildeal-box,#cart .mildeal-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px;width:100%}
+#co-sum .mildeal-box input,#cart .mildeal-box input{flex:1 1 9rem;min-width:0}
+#co-sum .mildeal-box .tbtn,#cart .mildeal-box .tbtn{flex:none}
 .codem:empty{display:none}
 .vipt{flex:1;font-size:.84rem;font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .dose .pr s{color:var(--muted);font-size:.76rem;font-weight:400}
@@ -6806,16 +6809,22 @@ async function vipUnlock(code) {
       for (const k in NPRICE) if (PRICE[k] > 0 && PRICE[k] < NPRICE[k]) { const w = Math.floor(Math.round(PRICE[k] * 100) / 100); if (w >= 1 && w < PRICE[k]) PRICE[k] = w; }
       VIPRND = {}; for (const k in VIPPRE) if (PRICE[k] < VIPPRE[k]) VIPRND[k] = [VIPPRE[k], PRICE[k]]; }
     /* VIP-ROUND END */
+    /* Un-DEALP VIP unit prices for MILDEAL (BOH no_deal_price): VIPB / 5% / whole-dollar rounding, without Math.min(..., DEALP). */
+    VIPNODEAL = {...NPRICE};
+    for (const g of DATA) for (const it of g.items) for (const d of it.doses) { const k = it.name + " " + d.dose, v = d.ids.map((x) => map[x]).find((x) => x > 0); if (v && v < NPRICE[k]) VIPNODEAL[k] = v; }
+    if (DEC1ON) for (const k in NPRICE) { const v5 = Math.round(NPRICE[k] * (100 - DEC1.vipPct)) / 100; if (v5 > 0 && v5 < VIPNODEAL[k]) VIPNODEAL[k] = v5; }
+    { const VIPFLAT = {"hcg-10kiu": 40}; for (const g of DATA) for (const it of g.items) for (const d of it.doses) { const k = it.name + " " + d.dose, f = (d.ids || []).map((x) => VIPFLAT[x]).find((x) => x > 0); if (f && VIPNODEAL[k] > 0 && f < VIPNODEAL[k]) VIPNODEAL[k] = f; }
+      for (const k in NPRICE) if (VIPNODEAL[k] > 0 && VIPNODEAL[k] < NPRICE[k]) { const w = Math.floor(Math.round(VIPNODEAL[k] * 100) / 100); if (w >= 1 && w < VIPNODEAL[k]) VIPNODEAL[k] = w; } }
     if (CREWON) crewOff(); VIPON = true; document.documentElement.classList.add("is-vip"); try { saleRefresh(); } catch (e) {} return true;
   } catch (e) { return false; }
 }
 /* VIP-ROUND helpers BEGIN: whole-dollar VIP prices must never make a cart pay MORE than before. VIPRND[k] = [unrounded VIP price, whole-dollar price]. Thresholds that depend on the subtotal (free shipping, referral $100 minimum, sale minimum) are still decided on the unrounded, pre-rounding amounts, so rounding can only lower what a customer pays. Prices, discounts, cap and totals use the whole-dollar prices. */
-let VIPRND = {}, VIPRND_BUSY = false;
+let VIPRND = {}, VIPRND_BUSY = false, VIPNODEAL = {};
 const vipRu = (k) => { const r = VIPRND[k]; return r && PRICE[k] === r[1] ? r[0] : PRICE[k]; };
 function vipRoundGapSub() { if (!VIPON || VIPRND_BUSY) return 0; let g = 0; for (const k of picks.keys()) g += qty(k) * ((vipRu(k) || 0) - (PRICE[k] || 0)); return Math.max(0, Math.round(g * 100) / 100); }
 function vipRoundGapAfter(afterR) { if (!VIPON || VIPRND_BUSY) return 0; const ks = Object.keys(VIPRND).filter((k) => PRICE[k] === VIPRND[k][1]); if (!ks.length) return 0; VIPRND_BUSY = true; try { for (const k of ks) PRICE[k] = VIPRND[k][0]; return Math.max(0, Math.round((totalsBase().after - afterR) * 100) / 100); } finally { for (const k of ks) PRICE[k] = VIPRND[k][1]; VIPRND_BUSY = false; } }
 /* VIP-ROUND helpers END */
-function vipOff() { Object.assign(PRICE, NPRICE); applyDeals(); VIPON = false; document.documentElement.classList.remove("is-vip"); try { localStorage.removeItem("novrix-vip"); } catch (e) {} }
+function vipOff() { Object.assign(PRICE, NPRICE); applyDeals(); VIPON = false; VIPNODEAL = {}; document.documentElement.classList.remove("is-vip"); try { localStorage.removeItem("novrix-vip"); } catch (e) {} }
 async function crewUnlock(code) {
   try {
     const raw = String(code).trim().toUpperCase();
@@ -6944,7 +6953,10 @@ const MULTI = {tiers: [[20, 20], [10, 15], [5, 10]], skip: /reconstitution/i};
 const PROMOC = {h: "a7f1b54ece3f358c784ce07fd474feda4233d34896ea6221dbf7305f450f73d2", pct: 5, min: 75, stack: true};
 let PROMOK = "";
 async function promoHash(v) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(v).trim().toUpperCase())); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
-async function promoApply(v) { try { if ((await promoHash(v)) !== PROMOC.h) return false; PROMOK = String(v).trim().toUpperCase(); try { localStorage.setItem("novrix-pc", PROMOK); } catch (e) {} mildealOff(); return true; } catch (e) { return false; } }
+let MILNOTE = "";
+const codePay = (T) => Math.round(((T.after || 0) + (T.ship || 0)) * 100) / 100;
+function promoBeatsMildeal() { const snapM = MILDEALK, snapP = PROMOK; let milT, promoT; try { MILDEALK = MILDEAL.code; PROMOK = ""; milT = totals(); MILDEALK = ""; PROMOK = snapP || "PROMOC"; promoT = totals(); } finally { MILDEALK = snapM; PROMOK = snapP; } return codePay(promoT) < codePay(milT) - 0.004; }
+async function promoApply(v) { try { if ((await promoHash(v)) !== PROMOC.h) return false; MILNOTE = ""; if (MILDEALK && !promoBeatsMildeal()) { MILNOTE = "Code MILDEAL already gives a larger discount. Remove MILDEAL first to use another promo code."; return false; } PROMOK = String(v).trim().toUpperCase(); try { localStorage.setItem("novrix-pc", PROMOK); } catch (e) {} mildealOff(); return true; } catch (e) { return false; } }
 function promoOff() { PROMOK = ""; try { localStorage.removeItem("novrix-pc"); } catch (e) {} }
 let MILDEALK = "";
 const mildealNorm = (v) => String(v || "").trim().toUpperCase();
@@ -6953,9 +6965,9 @@ const mildealOn = () => { try { const d = etYmd(); return !!d && d >= MILDEAL.fr
 const mildealOk = (k) => { if (!k || /reconstitution/i.test(k) || /^hcg\b/i.test(k)) return false; if (/\biu\b/i.test(k) && !/\bhcg\b/i.test(k)) return false; return (NPRICE[k] || PRICE[k] || 0) > 0; };
 const mildealEligQty = () => [...picks.keys()].filter(mildealOk).reduce((a, k) => a + qty(k), 0);
 function mildealOff() { MILDEALK = ""; try { localStorage.removeItem("novrix-mil"); } catch (e) {} }
-function mildealSave() { MILDEALK = MILDEAL.code; try { localStorage.setItem("novrix-mil", MILDEALK); } catch (e) {} promoOff(); }
-function mildealDiscRaw() { const u = []; for (const k of picks.keys()) { if (!mildealOk(k)) continue; const p = VIPON ? (PRICE[k] || 0) : (NPRICE[k] || PRICE[k] || 0); for (let i = 0; i < qty(k); i++) u.push(p); } u.sort((a, b) => a - b); const n = Math.floor(u.length / 2); let d = 0; for (let i = 0; i < n; i++) d += Math.round(u[i] * MILDEAL.pct) / 100; return Math.round(d * 100) / 100; }
-const mildealUnit = (T, k) => (T && T.mil > 0 && !VIPON ? (NPRICE[k] || PRICE[k] || 0) : (PRICE[k] || 0));
+function mildealSave() { MILNOTE = ""; if (PROMOK && promoBeatsMildeal()) { MILNOTE = "Your current promo code already gives a larger discount. Remove it first to use MILDEAL."; return false; } MILDEALK = MILDEAL.code; try { localStorage.setItem("novrix-mil", MILDEALK); } catch (e) {} promoOff(); return true; }
+function mildealDiscRaw() { const u = []; for (const k of picks.keys()) { if (!mildealOk(k)) continue; const p = VIPON ? (VIPNODEAL[k] || PRICE[k] || 0) : (NPRICE[k] || PRICE[k] || 0); for (let i = 0; i < qty(k); i++) u.push(p); } u.sort((a, b) => a - b); const n = Math.floor(u.length / 2); let d = 0; for (let i = 0; i < n; i++) d += Math.round(u[i] * MILDEAL.pct) / 100; return Math.round(d * 100) / 100; }
+const mildealUnit = (T, k) => (T && T.mil > 0 ? (VIPON ? (VIPNODEAL[k] || PRICE[k] || 0) : (NPRICE[k] || PRICE[k] || 0)) : (PRICE[k] || 0));
 const mildealLbl = () => "Code " + MILDEAL.code + " (BOGO 50% off)";
 if (DEC1ON) MULTI.tiers.splice(0, MULTI.tiers.length, ...DEC1.tiers.map((t) => [...t]));
 let XN = 0, XEX = null; // internal: calendar-deal vial count (counts toward bulk tiers) and the set of deal lines kept off the typed code
@@ -7053,7 +7065,9 @@ const xmDaily = (k) => { const E = xmE(); return E && E.kind === "daily" && xmas
 "Code MILDEAL is not added: your current discount is already better. The two don\u2019t combine.": "El c\u00f3digo MILDEAL no se suma: tu descuento actual ya es mejor. Las dos ofertas no se combinan.",
 "Code MILDEAL saved.": "C\u00f3digo MILDEAL guardado.",
 "Promo code": "C\u00f3digo promocional",
-"Code MILDEAL is not added: your Crew pricing is already better.": "El c\u00f3digo MILDEAL no se suma: tu precio Crew ya es mejor."
+"Code MILDEAL is not added: your Crew pricing is already better.": "El c\u00f3digo MILDEAL no se suma: tu precio Crew ya es mejor.",
+"Code MILDEAL already gives a larger discount. Remove MILDEAL first to use another promo code.": "El c\u00f3digo MILDEAL ya da un descuento mayor. Quita MILDEAL primero para usar otro c\u00f3digo promocional.",
+"Your current promo code already gives a larger discount. Remove it first to use MILDEAL.": "Tu c\u00f3digo promocional actual ya da un descuento mayor. Qu\u00edtalo primero para usar MILDEAL."
 }; for (const k in T) if (!(k in X.t)) X.t[k] = T[k];
   X.a = X.a || {}; X.a["Promo code"] = "C\u00f3digo promocional";
   X.rx = X.rx || []; X.rxF = X.rxF || [];
@@ -7182,7 +7196,7 @@ function mildealTotals(T0) {
   if (CREWON) return {...T0, mil: 0, milSt: "vip", mildeal: info};
   if (elig < 2) return {...T0, mil: 0, milSt: "need", mildeal: info};
   const snapP = {...PRICE}, snapM = MULTI.tiers.map((t) => [...t]), snapPromo = PROMOK, snapSo = SOCODE; let Tn;
-  try { if (!VIPON) Object.assign(PRICE, NPRICE); MULTI.tiers.splice(0, MULTI.tiers.length); PROMOK = ""; SOCODE = ""; Tn = totalsBase(); }
+  try { if (VIPON) { for (const k in VIPNODEAL) if (VIPNODEAL[k] > 0) PRICE[k] = VIPNODEAL[k]; } else Object.assign(PRICE, NPRICE); MULTI.tiers.splice(0, MULTI.tiers.length); PROMOK = ""; SOCODE = ""; Tn = totalsBase(); }
   finally { for (const k of Object.keys(PRICE)) if (!(k in snapP)) delete PRICE[k]; Object.assign(PRICE, snapP); MULTI.tiers.splice(0, MULTI.tiers.length, ...snapM); PROMOK = snapPromo; SOCODE = snapSo; }
   let mil = mildealDiscRaw(); const cap = CREWON ? FCAP : DCAP, room = Math.max(0, r2((Tn.reg || Tn.sub) * cap - (Tn.vip || 0) - (Tn.deal || 0) - (Tn.crew || 0) - (Tn.disc || 0) - (Tn.so || 0) - (Tn.wl || 0) - (Tn.ref || 0)));
   let capped = !!Tn.capped; if (!VIPON && mil > room + 0.004) { capped = true; mil = room; } mil = r2(Math.max(0, mil)); /* VIP + MILDEAL sits outside DCAP, like finale 3-for-2 */
@@ -7274,8 +7288,8 @@ function promoCodeBox() {
   const inp = el("input"); inp.placeholder = "Promo code"; inp.setAttribute("aria-label", "Promo code"); inp.autocapitalize = "characters"; inp.autocomplete = "off"; inp.spellcheck = false;
   const b = el("button", "tbtn", "Apply"); b.type = "button"; const msg = el("span", "codem"); msg.setAttribute("role", "status"); msg.setAttribute("aria-live", "polite");
   const go = async () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } inp.removeAttribute("aria-invalid"); msg.textContent = "";
-    b.disabled = true; b.textContent = "Checking\u2026"; const kind = mildealIs(v) ? (mildealSave(), "mildeal") : (await promoApply(v)) ? "promo" : ""; b.disabled = false; b.textContent = "Apply";
-    if (kind) { draw(); tray(); if (window.__coRefresh) window.__coRefresh(); } else { msg.textContent = "Code not recognized"; inp.setAttribute("aria-invalid", "true"); } };
+    b.disabled = true; b.textContent = "Checking\u2026"; const kind = mildealIs(v) ? (mildealSave() ? "mildeal" : "") : (await promoApply(v)) ? "promo" : ""; b.disabled = false; b.textContent = "Apply";
+    if (kind) { draw(); tray(); if (window.__coRefresh) window.__coRefresh(); } else { msg.textContent = MILNOTE || "Code not recognized"; inp.setAttribute("aria-invalid", "true"); } };
   b.addEventListener("click", go); inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
   w.append(inp, b, msg); return w;
 }
@@ -7290,14 +7304,14 @@ function codeBox0(checkout) {
     const b = el("button", "tbtn", "Apply"); b.type = "button"; const msg = el("span", "codem"); msg.setAttribute("role", "status"); msg.setAttribute("aria-live", "polite");
     const go = async () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } inp.removeAttribute("aria-invalid"); msg.textContent = "";
       if (refValid(v) || REF_RX.exec(v)) { msg.textContent = "Not a VIP code"; inp.setAttribute("aria-invalid", "true"); return; }
-      b.disabled = true; b.textContent = "Checking\u2026"; const kind = mildealIs(v) ? (mildealSave(), "mildeal") : (await promoApply(v)) ? "promo" : await trySecretCode(v); b.disabled = false; b.textContent = "Apply";
-      if (kind) { draw(); tray(); if (window.__coRefresh) window.__coRefresh(); if (kind === "vip") vipCelebrate(); } else { msg.textContent = "Code not recognized"; inp.setAttribute("aria-invalid", "true"); } };
+      b.disabled = true; b.textContent = "Checking\u2026"; const kind = mildealIs(v) ? (mildealSave() ? "mildeal" : "") : (await promoApply(v)) ? "promo" : await trySecretCode(v); b.disabled = false; b.textContent = "Apply";
+      if (kind) { draw(); tray(); if (window.__coRefresh) window.__coRefresh(); if (kind === "vip") vipCelebrate(); } else { msg.textContent = MILNOTE || "Code not recognized"; inp.setAttribute("aria-invalid", "true"); } };
     b.addEventListener("click", go); inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
     const fields = el("div", "codeb-vip-in"); fields.append(inp, b); row.append(lab, fields, msg); w.append(row); return w; }
   const inp = el("input"); inp.placeholder = "VIP or referral code here"; inp.setAttribute("aria-label", "VIP or referral code here"); inp.autocapitalize = "characters"; inp.autocomplete = "off"; inp.spellcheck = false;
   const b = el("button", "tbtn", "Apply"); b.type = "button"; const msg = el("span", "codem"); msg.setAttribute("role", "status"); msg.setAttribute("aria-live", "polite");
-  const go = async () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } inp.removeAttribute("aria-invalid"); msg.textContent = ""; { const rc = refValid(v); if (rc) { REFCODE = rc; try { localStorage.setItem("novrix-ref", REFCODE); } catch (e) {} tray(); if (window.__coRefresh) window.__coRefresh(); return; } } { const m = REF_RX.exec(v); if (m) { REFCODE = (/^\d/.test(m[1]) ? "NVL" : "NVL-") + m[1].toUpperCase(); try { localStorage.setItem("novrix-ref", REFCODE); } catch (e) {} tray(); if (window.__coRefresh) window.__coRefresh(); return; } } b.disabled = true; b.textContent = "Checking\u2026"; const kind = mildealIs(v) ? (mildealSave(), "mildeal") : (await promoApply(v)) ? "promo" : await trySecretCode(v); b.disabled = false; b.textContent = "Apply";
-    if (kind) { draw(); tray(); if (window.__coRefresh) window.__coRefresh(); if (kind === "vip") vipCelebrate(); } else { msg.textContent = "Code not recognized"; inp.setAttribute("aria-invalid", "true"); } };
+  const go = async () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } inp.removeAttribute("aria-invalid"); msg.textContent = ""; { const rc = refValid(v); if (rc) { REFCODE = rc; try { localStorage.setItem("novrix-ref", REFCODE); } catch (e) {} tray(); if (window.__coRefresh) window.__coRefresh(); return; } } { const m = REF_RX.exec(v); if (m) { REFCODE = (/^\d/.test(m[1]) ? "NVL" : "NVL-") + m[1].toUpperCase(); try { localStorage.setItem("novrix-ref", REFCODE); } catch (e) {} tray(); if (window.__coRefresh) window.__coRefresh(); return; } } b.disabled = true; b.textContent = "Checking\u2026"; const kind = mildealIs(v) ? (mildealSave() ? "mildeal" : "") : (await promoApply(v)) ? "promo" : await trySecretCode(v); b.disabled = false; b.textContent = "Apply";
+    if (kind) { draw(); tray(); if (window.__coRefresh) window.__coRefresh(); if (kind === "vip") vipCelebrate(); } else { msg.textContent = MILNOTE || "Code not recognized"; inp.setAttribute("aria-invalid", "true"); } };
   b.addEventListener("click", go); inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
   w.append(inp, b, msg); return w;
 }
@@ -7595,7 +7609,7 @@ draw(); tray();
       customer: { name: fv("name"), phone: fv("phone"), email: em, delivery: delLbl(), deliveryMode: ful.v === "deliv" ? "std" : ful.v, ...(ful.v === "deliv" ? { localDelivery: { zone: ldInfo().k === "out" ? "out-of-county" : "palm-beach-county", zip: ldInfo().z, fee: G.ship || 0 } } : {}), pickup: ful.v === "pickup" ? PU_TXT : "", address: ful.v === "pickup" ? "" : fv("addr").replace(/\n+/g, ", "), notes: fv("notes") || "", standingOrderDays: fv("repeat") || "", foundUs: (document.getElementById("cf-found") || {}).value || "", ...(refByName() ? { referredBy: refByName() } : {}), ...(optIn() ? { optIn: true } : {}), ruoConfirmed: true },
       payment: { method: pm ? (methods.find((m) => m[0] === pm) || [, ""])[1] : "-", methodKey: pm || "", feePct: f, feeAmount: Math.round((due - G.grand) * 100) / 100, amountDue: due, cryptoTx: pm === "crypto" && TXV ? TXV : "" },
       items: [...picks.keys()].map((k) => ({ name: k, qty: qty(k), unitPrice: G.mil > 0 ? mildealUnit(G, k) : xmGrp(G, k) ? NPRICE[k] : xmP(G, k), lineTotal: G.mil > 0 ? Math.round(qty(k) * mildealUnit(G, k) * 100) / 100 : xmLineTot(G, k), ...(xmFree(G, k) ? { freeQty: xmFree(G, k), freeValue: Math.round(xmFree(G, k) * NPRICE[k] * 100) / 100, groupedQty: xmGrp(G, k) } : {}), ...(xmDay(G, k) ? { dayDealPct: G.xmas.pct, dayDealUnitPrice: G.xmas.unit[k] } : {}) })),
-      totals: { subtotal: G.sub, regularTotal: G.reg, vipSavings: G.vip || 0, dealSavings: G.deal || 0, promoName: G.pct ? G.pname : "", promoPct: G.pct || 0, promoDiscount: G.disc || 0, ...(G.xm > 0 ? { calendarPromo: G.xmas.kind === "finale" ? XMAS.name : "Day " + G.xmas.n + " deal", calendarKind: G.xmas.kind, calendarDay: G.xmas.n, calendarFreeVials: G.xmas.nf, calendarSavings: G.xm } : {}), ...(xmE() && xmE().refx2 ? { doubleReferralDay: true } : {}), referralCode: (G.ref || G.refZ) ? REFCODE : "", referralDiscount: G.ref || 0, standingOrderPct: G.so ? SO_PCT : 0, standingOrderCode: G.so ? SOCODE : "", standingOrderDiscount: G.so || 0, codeName: G.mil > 0 ? MILDEAL.code : G.wl ? PROMOK : "", codePct: G.mil > 0 ? 0 : G.wl ? PROMOC.pct : 0, codeDiscount: G.mil > 0 ? G.mil : G.wl || 0, ...(G.mil > 0 ? { mildealCode: MILDEAL.code, mildealDiscount: G.mil } : {}), shipping: G.ship || 0, firstOrderFreeShip: !!G.first, credsCode: G.credsCode || "", credsDiscount: G.creds || 0, orderTotal: G.grand }
+      totals: { subtotal: G.sub, regularTotal: G.reg, vipSavings: G.vip || 0, dealSavings: G.deal || 0, promoName: G.pct ? G.pname : "", promoPct: G.pct || 0, promoDiscount: G.disc || 0, ...(G.xm > 0 ? { calendarPromo: G.xmas.kind === "finale" ? XMAS.name : "Day " + G.xmas.n + " deal", calendarKind: G.xmas.kind, calendarDay: G.xmas.n, calendarFreeVials: G.xmas.nf, calendarSavings: G.xm } : {}), ...(xmE() && xmE().refx2 ? { doubleReferralDay: true } : {}), referralCode: (G.ref || G.refZ) ? REFCODE : "", referralDiscount: G.ref || 0, standingOrderPct: G.so ? SO_PCT : 0, standingOrderCode: G.so ? SOCODE : "", standingOrderDiscount: G.so || 0, codeName: G.mil > 0 ? MILDEAL.code : G.wl ? PROMOK : "", codePct: G.mil > 0 ? MILDEAL.pct : G.wl ? PROMOC.pct : 0, codeDiscount: G.mil > 0 ? G.mil : G.wl || 0, ...(G.mil > 0 ? { mildealCode: MILDEAL.code, mildealDiscount: G.mil } : {}), shipping: G.ship || 0, firstOrderFreeShip: !!G.first, credsCode: G.credsCode || "", credsDiscount: G.creds || 0, orderTotal: G.grand }
     };
     if (CREWON) orderPayload.crew = true;
     sb.dataset.busy = "1"; sb.disabled = true; const st0 = sb.textContent; sb.textContent = "Placing your order\u2026";
