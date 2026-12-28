@@ -50,7 +50,7 @@
       for (const it of (g.items || [])) {
         if (EXCL.test(it.name)) continue;
         if (/\bIU\b/i.test(it.name) && !/^HCG\b/i.test(it.name)) continue;
-        if (/reconstitution/i.test(it.name)) continue; /* Owner, Nov 30: Reconstitution Solution is not offered in the Forge (still sold in the shop). */
+        if ((N.isLrsItem && N.isLrsItem(it)) || /reconstitution|laboratory reagent/i.test(it.name) || (it.doses || []).some((d) => (d.ids || []).includes("reconstitution-solution-10ml"))) continue; /* Owner, Nov 30: Laboratory Reagent Solution (water based) is not offered in the Forge (still sold in the shop). */
         const row = { it, group: g.group };
         if (/^HCG\b/i.test(it.name)) other.push(row); else main.push(row);
         for (const d of it.doses || []) {
@@ -91,11 +91,13 @@
   const dq = (k) => draft.get(k) || 0;
 
   /* Items that count toward the kit size. Mirrors the counter live totals() uses:
-     sale tiers count every item (including Reconstitution Solution); MULTI skips reconstitution.
+     sale tiers count every item (including Laboratory Reagent Solution (water based)); MULTI skips that reagent.
      SS-31 always counts toward the kit size (BOH Dec 1 rules); from Dec 1 it just gets no tier % itself (totals() NOTIER). */
   function countsForKit(k) {
     if (N && N.saleOn && N.SALE) return true;
+    if (N && N.isLrsKey && N.isLrsKey(k)) return false;
     if (N && N.MULTI && N.MULTI.skip && N.MULTI.skip.test(k)) return false;
+    if (/laboratory reagent/i.test(k)) return false;
     return true;
   }
   function countOf(m) { let n = 0; for (const [k, q] of m) if (countsForKit(k)) n += q; return n; }
@@ -181,7 +183,7 @@
   }
 
   /* ---------- suggestions: only available vials, within capQ, nothing excluded ---------- */
-  const suggestable = (k) => okStock(k) && countsForKit(k) && !/reconstitution/i.test(k) && !/^HCG\b/i.test(k) && !(ssNoteOn() && SS(k)); /* from Dec 1 SS-31 gets no kit discount, so "Complete my kit" never fills a kit with it */
+  const suggestable = (k) => okStock(k) && countsForKit(k) && !(N.isLrsKey && N.isLrsKey(k)) && !/reconstitution|laboratory reagent/i.test(k) && !/^HCG\b/i.test(k) && !(ssNoteOn() && SS(k)); /* from Dec 1 SS-31 gets no kit discount, so "Complete my kit" never fills a kit with it */
   function purityOf(d) { const v = (N.coaList ? N.coaList(d) : []).map((c) => parseFloat(c.purity)).filter((x) => x > 0); return v.length ? Math.max(...v) : 0; }
   function suggestOrder() {
     const out = [];
@@ -541,7 +543,7 @@
   function isBac(row) {
     const rec = recOf(row);
     if (rec && N.nxPP && N.nxPP.isBacLiq) return N.nxPP.isBacLiq(rec);
-    return !!(row && row.it && /reconstitution solution/i.test(row.it.name));
+    return !!(row && row.it && ((N.isLrsItem && N.isLrsItem(row.it)) || /reconstitution|laboratory reagent/i.test(row.it.name) || (row.it.doses || []).some((d) => (d.ids || []).includes("reconstitution-solution-10ml"))));
   }
   function priceEl(it, d) {
     const p = priceOfKey(it, d);
